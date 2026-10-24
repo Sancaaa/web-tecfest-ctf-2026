@@ -1,0 +1,158 @@
+{#
+  TECART — profil publik pengguna.
+  Mengikuti frame Figma "Halaman Users" (node 60:137).
+#}
+{% extends "layout.html" %}
+
+{% block content %}
+  {% set title = user.name %}
+  {% include "components/page_head.html" %}
+
+  <div class="container board-page">
+    {% include "components/errors.html" %}
+
+    <div class="profile-card">
+      <div class="profile-card__head">
+        <h1 class="profile-card__title">{{ user.name }}</h1>
+
+        {% if user.team_id %}
+          <a href="{{ url_for('teams.public', team_id=user.team_id) }}" class="pixel-badge">
+            <i class="fas fa-users" aria-hidden="true"></i>
+            {{ user.team.name }}
+          </a>
+        {% endif %}
+
+        {% if user.affiliation %}
+          <span class="pixel-badge">{{ user.affiliation }}</span>
+        {% endif %}
+
+        {% if user.country %}
+          <span class="pixel-badge">
+            <i class="flag-{{ user.country.lower() }}" aria-hidden="true"></i>
+            {{ lookup_country_code(user.country) }}
+          </span>
+        {% endif %}
+
+        {% if user.website and (user.website.startswith('http://') or user.website.startswith('https://')) %}
+          <a class="roster__ext" href="{{ user.website }}" target="_blank" rel="noopener"
+             title="{{ user.website }}" aria-label="{{ user.website }}">
+            <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+          </a>
+        {% endif %}
+      </div>
+
+      <div class="profile-card__stats">
+        {% if account.place %}
+          <div class="profile-card__stat">
+            <div class="profile-card__stat-label">{% trans %}Peringkat{% endtrans %}</div>
+            <div class="profile-card__stat-value">#{{ account.place }}</div>
+          </div>
+        {% endif %}
+
+        <div class="profile-card__stat">
+          <div class="profile-card__stat-label">{% trans %}Total Skor{% endtrans %}</div>
+          <div class="profile-card__stat-value">{{ account.score or 0 }} <small>EXP</small></div>
+        </div>
+
+        {% if user.bracket_id %}
+          <div class="profile-card__stat">
+            <div class="profile-card__stat-label">{% trans %}Bracket{% endtrans %}</div>
+            <div class="profile-card__stat-value" style="font-size: 13px; color: var(--c-wood);">{{ user.bracket.name }}</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% set solves = user.solves %}
+    {% set awards = user.awards %}
+
+    {% if solves or awards %}
+      {% if awards %}
+        <div class="pixel-panel mb-4">
+          <h2 class="mb-3" style="font-family: var(--font-display); font-size: 16px; color: var(--c-border);">{% trans %}Awards{% endtrans %}</h2>
+          <div class="row g-3">
+            {% for award in awards %}
+              <div class="col-md-3 col-sm-6 text-center">
+                <i class="award-icon award-{{ award.icon }} fa-2x text-accent mb-2"></i>
+                <h3 style="font-family: var(--font-display); font-size: 11px;">{{ award.name }}</h3>
+                <p class="font-body mb-0" style="font-size: 12px; color: var(--c-text-muted);">{{ award.description or "" }}</p>
+                <span class="badge bg-success mt-1">+{{ award.value }} EXP</span>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="pixel-panel mb-4">
+        <h2 class="mb-3" style="font-family: var(--font-display); font-size: 16px; color: var(--c-border);">{% trans %}Solves{% endtrans %} ({{ solves | length }})</h2>
+        <div class="pixel-table-wrap">
+          <table class="pixel-table">
+            <thead>
+              <tr>
+                <th>{% trans %}Challenge{% endtrans %}</th>
+                <th class="d-none d-md-table-cell">{% trans %}Category{% endtrans %}</th>
+                <th>{% trans %}Value{% endtrans %}</th>
+                <th>{% trans %}Time{% endtrans %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for solve in solves %}
+                <tr>
+                  <td>
+                    <a href="{{ url_for('challenges.listing') }}#{{ solve.challenge.name }}-{{ solve.challenge.id }}">
+                      {{ solve.challenge.name }}
+                    </a>
+                  </td>
+                  <td class="d-none d-md-table-cell">{{ solve.challenge.category }}</td>
+                  <td>{{ solve.challenge.value }} EXP</td>
+                  <td class="solve-time">
+                    <span data-time="{{ solve.date | isoformat }}"></span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {# ECharts / UserGraphs container preserved for script compatibility #}
+      <div class="pixel-panel mb-4 d-none d-md-block" x-data="UserGraphs">
+        <div class="row">
+          <div class="col-md-6 py-2">
+            <div class="progress" style="height: 16px; border: 1.5px solid var(--c-border); border-radius: 4px;">
+              <div class="progress-bar bg-success" role="progressbar" :style="{ width: `${getSolvePercentage()}%` }"></div>
+              <div class="progress-bar bg-danger" role="progressbar" :style="{ width: `${getFailPercentage()}%` }"></div>
+            </div>
+            <div class="mt-2 font-body" style="font-size: 11px;">
+              <span class="text-success me-3"><i class="fas fa-circle"></i> Solves (<span x-text="`${getSolvePercentage()}%`"></span>)</span>
+              <span class="text-danger"><i class="fas fa-circle"></i> Fails (<span x-text="`${getFailPercentage()}%`"></span>)</span>
+            </div>
+          </div>
+          <div class="col-md-6 py-2">
+            <div id="score-graph" x-ref="scoregraph" class="w-100" style="min-height: 200px;">
+              <div class="text-center w-100 py-4">
+                <i class="fas fa-circle-notch fa-spin fa-2x text-muted"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="pixel-panel text-center py-5">
+        <p class="mb-0 text-muted font-body">{% trans %}Belum ada challenge yang diselesaikan.{% endtrans %}</p>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    window.USER = {{ {
+      'type': 'user',
+      'id': user.id,
+      'name': user.name,
+      'account_id': user.id,
+    } | tojson }};
+  </script>
+  {{ Assets.js("assets/js/users/public.js") }}
+{% endblock %}

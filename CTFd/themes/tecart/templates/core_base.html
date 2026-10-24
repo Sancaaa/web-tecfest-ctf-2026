@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>{{ title or Configs.ctf_name }}</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="{{ url_for('views.themes_beta', theme='tecart', path='img/favicon.png') }}">
+  <link rel="shortcut icon" href="{{ url_for('views.themes_beta', theme='tecart', path='img/favicon.ico') }}" type="image/x-icon">
+  <link rel="apple-touch-icon" href="{{ url_for('views.themes_beta', theme='tecart', path='img/favicon.png') }}">
+
+  {{ meta | safe }}
+
+  {% block stylesheets %}
+    {{ Assets.css("assets/scss/main.scss") }}
+  {% endblock %}
+
+  {{ Plugins.styles }}
+
+  {{ Assets.js("assets/js/color_mode_switcher.js", type=None) }}
+
+  <script type="text/javascript">
+      window.init = {
+          'urlRoot': "{{ request.script_root }}",
+          'csrfNonce': "{{ Session.nonce }}",
+          'userMode': "{{ Configs.user_mode }}",
+          'userId': {{ Session.id }},
+          'userName': {{ User.name | tojson }},
+          'userEmail': {{ User.email | tojson }},
+          'userVerified': {{ User.verified | tojson }},
+          'teamId': {{ Team.id | tojson }},
+          'teamName': {{ Team.name | tojson }},
+          'start': {{ Configs.start | tojson }},
+          'end': {{ Configs.end | tojson }},
+          'themeSettings': {{ Configs.theme_settings | tojson }},
+          'eventSounds': [
+            "/themes/core/static/sounds/notification.webm",
+            "/themes/core/static/sounds/notification.mp3",
+          ],
+      };
+
+      // Nonaktifkan Server-Sent Events (SSE) agar tab browser tidak berada dalam status loading permanen.
+      // Notifikasi tetap tersedia dan dapat dibaca melalui halaman /notifications.
+      if (window.EventSource) {
+        var _NativeEventSource = window.EventSource;
+        window.EventSource = function (url, options) {
+          if (typeof url === "string" && (url === "/events" || url.endsWith("/events") || url.indexOf("/events") !== -1)) {
+            return {
+              url: url,
+              readyState: 2, // CLOSED
+              onopen: null,
+              onmessage: null,
+              onerror: null,
+              addEventListener: function () {},
+              removeEventListener: function () {},
+              dispatchEvent: function () { return false; },
+              close: function () {}
+            };
+          }
+          return new _NativeEventSource(url, options);
+        };
+        window.EventSource.prototype = _NativeEventSource.prototype;
+        window.EventSource.CONNECTING = _NativeEventSource.CONNECTING;
+        window.EventSource.OPEN = _NativeEventSource.OPEN;
+        window.EventSource.CLOSED = _NativeEventSource.CLOSED;
+      }
+  </script>
+
+  {{ Configs.theme_header }}
+</head>
+<body>
+{% include "components/navbar.html" %}
+
+{# Disisipkan di sini, bukan di tiap template, karena core_base.html adalah
+   satu-satunya berkas yang dilewati SEMUA halaman — beranda, challenges,
+   papan skor, halaman statis, sampai halaman error. Komponennya menyembunyikan
+   diri sendiri kalau papan skor tidak sedang dibekukan. #}
+{% include "components/freeze_banner.html" %}
+
+<main role="main">
+  {% block content %}
+  {% endblock %}
+</main>
+
+{% include "components/snackbar.html" %}
+
+{% include "components/footer.html" %}
+
+{% include "components/notifications.html" %}
+
+{% block scripts %}
+  {{ Assets.js("assets/js/page.js") }}
+{% endblock %}
+
+{{ Plugins.scripts }}
+
+{{ Configs.theme_footer }}
+</body>
+</html>

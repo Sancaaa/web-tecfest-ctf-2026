@@ -1,0 +1,34 @@
+{#
+  TECART — kepala halaman dalam (bukan beranda).
+
+  Desain Figma memakai satu pola berulang untuk semua halaman dalam:
+
+      [ navbar ]
+      [ pita kayu bertekstur + judul besar ]   <- komponen ini
+      [ isi halaman berlatar krem ]
+
+  Catatan soal aset pita:
+
+  Di Figma pitanya diisi sprite makanan/barang kecil (tomat, cabai, tong).
+  Sprite itu TIDAK ikut terekspor ke repositori ini — yang ada hanya
+  ilustrasi besar (pohon, kaktus, karakter). Karena itu pita di sini dibangun
+  dari tekstur kayu bergaris yang digambar dengan CSS, bukan dari sprite yang
+  tidak kita miliki. Hasilnya tetap terbaca sebagai papan kayu seperti desain,
+  tanpa memalsukan aset yang tidak ada.
+
+  Judul sengaja memakai elemen <h1> sungguhan supaya struktur dokumen tetap
+  benar untuk pembaca layar dan mesin pencari.
+#}
+<header class="page-head{% if tone %} page-head--{{ tone }}{% endif %}">
+  <div class="page-head__banner" aria-hidden="true">
+    <span class="page-head__plank"></span>
+    <span class="page-head__plank"></span>
+    <span class="page-head__plank"></span>
+  </div>
+  <div class="container page-head__inner">
+    <h1 class="page-head__title">{{ title }}</h1>
+    {% if subtitle %}
+      <p class="page-head__subtitle">{{ subtitle }}</p>
+    {% endif %}
+  </div>
+</header>

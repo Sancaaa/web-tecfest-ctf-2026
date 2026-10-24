@@ -1,0 +1,485 @@
+/* ==========================================================================
+   TECART Design Tokens
+   Diekstrak dari Figma: UI-UX-Website-TecArt (fileKey mK7R7Z0Ip9t0sQgidwWsUn)
+   Sumber: get_design_context node 49:626 (Navbar), 86:102 (Halaman Challenges),
+           node 39:1307 (Colour, Font Style — palette resmi desainer)
+
+   Catatan: nilai di bawah diambil verbatim dari output Figma, bukan perkiraan.
+   ========================================================================== */
+
+/* Font di-vendor lokal (bukan CDN) supaya CTF tetap tampil benar di jaringan
+   lomba yang tertutup. Di-generate oleh tools/fetch_fonts.py. */
+@import url("fonts.css");
+
+:root {
+  /* --- Tipografi -------------------------------------------------------- */
+  /* Panel "Font Style" di Figma mendefinisikan TIGA peran font:
+       Body     -> font sans tebal-condensed (dipakai untuk body, label, angka)
+       Heading  -> serif bergaris luar (judul dekoratif di hero)
+       Heading2 -> pixel font (nama challenge, tombol, menu)
+     Heading (serif dekoratif) tidak tersedia di Google Fonts dan tidak
+     di-vendor; pada desain yang benar-benar dipakai, judul memakai Heading2.
+     Jadi semua peran heading di sini dipetakan ke font pixel, sesuai
+     tampilan nyata frame-frame halaman. */
+  --font-display: "Press Start 2P", monospace; /* Heading2 — pixel */
+  --font-body: "Nunito", system-ui, -apple-system, sans-serif; /* Body */
+
+  /* Skala font — dari node Figma, dalam px */
+  --fs-display: 64px;   /* Heading 1 di hero halaman */
+  --fs-h1: 24px;
+  --fs-h2: 18px;
+  --fs-h3: 13px;        /* label kategori */
+  --fs-nav: 12px;       /* menu navbar */
+  --fs-btn: 12px;       /* tombol aksi */
+  --fs-body: 15px;      /* nama challenge */
+  --fs-body-sm: 14px;   /* link footer */
+  --fs-small: 13px;     /* font teks pendukung / capture hint */
+  --fs-caption: 11px;   /* label kecil, "PROGRESS" */
+  --fs-tiny: 10px;      /* badge, "SOLVED" */
+  --fs-micro: 10px;     /* "Cybersecurity Competition" */
+  --fs-nano: 10px;      /* minimum readable font size */
+
+  --lh-display: 58px;
+  --lh-heading: 19.5px;
+  --lh-body: 21px;
+  --lh-tight: 15px;
+  --ls-display: 0;
+  --ls-pixel: 0.02em;
+  --ls-badge: 0.5px;
+
+  /* --- Warna Inti (Figma Node 39:1307 Colour, Font Style) ----------------- */
+  --c-page: #FAE995;              /* Rectangle 4167: latar halaman hero/landing */
+  --c-page-alt: #F6E6CC;          /* Rectangle 4168: latar kartu sekunder / modal / parchment cream */
+  --c-wood: #A06A3F;              /* Rectangle 4166: warm wood brown (navbar, footer) */
+  --c-wood-dark: #825633;         /* Rectangle 4163: chocolate wood dark (header panel, container outline) */
+  --c-border: #4D3D33;            /* Rectangle 4169: espresso dark brown (outline utama & pixel border) */
+  --c-accent-green: #93E281;      /* Frame 39:1307 fill: grassy green Stardew canvas */
+  --c-gold: #E6A700;              /* Rectangle 4164: gold / amber yellow (item aktif, trophy) */
+  --c-accent: var(--c-gold, #E6A700); /* Aksen aktif */
+  --c-primary: var(--c-wood, #A06A3F); /* Warna primer brand / theme fallback */
+  --c-black: #000000;             /* Rectangle 4170: pure black */
+  --c-white: #FFFFFF;             /* Rectangle 4171: pure white */
+
+  /* Warna Antarmuka Pendukung */
+  --c-card: #FCF8F2;              /* Kartu challenge belum solved */
+  --c-card-solved: #D4E5C4;       /* Kartu solved (sage green) */
+  --c-icon-bg: #F6E6CC;           /* Kotak ikon belum solved */
+  --c-icon-bg-solved: #E8F1DC;    /* Kotak ikon solved */
+  --c-text: #4D3D33;              /* Teks utama di atas kartu */
+  --c-text-muted: #7D6B5E;        /* Teks sekunder, label "PROGRESS" */
+  --c-text-on-wood: #F6E6CC;      /* Teks di atas latar kayu (navbar/footer) */
+  --c-accent-soft: #F6C57F;       /* Subtitle eyebrow, caption footer */
+  --c-success: #2E7D32;           /* Angka poin solved */
+  --c-score: #1D3557;             /* Angka poin belum solved (navy blue) */
+  --c-danger: #C0392B;            /* Tombol close, alert merah */
+  --c-danger-hover: #D94534;      /* Hover tombol danger */
+  --c-progress-track: #E6C2A1;
+  --c-progress-fill: #1FAA00;
+  --c-shadow: #4D3D33;
+
+  /* Warna Tombol Spesifik (Figma [37:1247] & [37:1249]) */
+  --c-btn-primary: #4C85AB;       /* Tombol primer CTA ("Mulai Challenge" blue) */
+  --c-btn-primary-hover: #5A94BC;
+  --c-btn-secondary: #F6E6CC;     /* Tombol sekunder ("Lihat Scoreboard" parchment) */
+  --c-btn-secondary-border: #7D6B5E;
+  --c-btn-secondary-hover: #FAEEE0;
+
+  /* Overlay — dipakai di navbar & kartu */
+  --c-overlay-dark: rgba(48, 23, 5, 0.6);   /* highlight menu aktif */
+  --c-overlay-soft: rgba(246, 230, 204, 0.22); /* tombol ikon gear/speaker */
+  --c-overlay-profile: rgba(0, 0, 0, 0.2);  /* chip profil */
+  --c-overlay-badge: rgba(0, 0, 0, 0.25);   /* badge angka kategori */
+  --c-overlay-divider: rgba(0, 0, 0, 0.3);
+  --c-border-soft: rgba(246, 230, 204, 0.4);
+  --c-border-faint: rgba(246, 230, 204, 0.3);
+  --c-nav-bg-subtle: rgba(246, 230, 204, 0.15);
+
+  /* --- Warna Kategori Challenge ---------------------------------------- */
+  /* Dipakai untuk header kategori DAN garis horizontal di sebelahnya */
+  --c-cat-crypto: #c66584;
+  --c-cat-forensics: #6c5b7b;
+  --c-cat-web: #729b51;
+  --c-cat-pwn: #c92e2e;
+  --c-cat-rev: #4c85ab;
+  --c-cat-misc: #a8a878;
+
+  /* --- Border & Shadow (signature pixel-art) ---------------------------- */
+  /* Shadow keras tanpa blur — inilah yang memberi kesan pixel/retro.
+     JANGAN diganti jadi box-shadow ber-blur. */
+  --bw: 3px;                /* border utama (2.442px di Figma, dibulatkan) */
+  --bw-nav: 2.667px;        /* border navbar & footer */
+  --bw-btn: 2.667px;        /* border tombol primer/sekunder Figma 37:1247/1249 */
+  --bw-accent: 2px;         /* border chip di navbar */
+  --shadow-hard: 3px 3px 0 var(--c-shadow, #4D3D33);
+  --shadow-hard-black: 3px 3px 0 #000000;
+  --shadow-hard-4: 4px 4px 0 var(--c-shadow, #4D3D33);
+  --shadow-hard-sm: 2px 2px 0 var(--c-shadow, #4D3D33);
+  --shadow-hard-lg: 6px 6px 0 var(--c-shadow, #4D3D33);
+  --shadow-nav: 0 4px 0 var(--c-shadow, #4D3D33);
+  --shadow-logo: 2.5px 2.5px 0 #000000;
+  --shadow-input-inner: inset 2px 2px 0 #D4B08E;
+  --shadow-panel: 0 0 0 3px var(--c-wood), 6px 6px 0 rgba(0, 0, 0, 0.25);
+  --shadow-btn-nav: 0 2px 0 var(--c-accent);
+
+  /* --- Radius ----------------------------------------------------------- */
+  --r-sm: 3px;   /* badge angka kategori */
+  --r-md: 6px;   /* chip footer */
+  --r-lg: 8px;   /* tombol menu navbar */
+  --r-xl: 10px;  /* kartu, panel, tombol utama */
+  --r-pill: 9999px;
+
+  /* --- Spacing ---------------------------------------------------------- */
+  --sp-1: 4px;
+  --sp-2: 5px;
+  --sp-3: 8px;
+  --sp-4: 10px;
+  --sp-5: 12px;
+  --sp-6: 14px;
+  --sp-7: 18px;
+  --sp-8: 20px;
+  --sp-9: 22px;
+  --sp-10: 30px;
+  --sp-11: 34px;
+  --sp-12: 44px;
+  --sp-13: 56px;
+
+  /* --- Layout ----------------------------------------------------------- */
+  --w-design: 909px;        /* lebar desain Figma — breakpoint master */
+  --w-content-max: 1360px;
+  --h-navbar: 80px;
+  --h-hero: 440px;
+  --grid-challenge-cols: 4;
+  --grid-gap: 20px;
+}
+
+/* ==========================================================================
+   Override Bootstrap 5 (core theme CTFd)
+   CTFd core memakai Bootstrap 5 + Alpine.js. Kita petakan variabel Bootstrap
+   ke token di atas supaya tombol, form, tabel, alert, dan modal otomatis
+   mengikuti gaya TECART tanpa harus meng-override tiap komponen.
+   ========================================================================== */
+
+:root {
+  --bs-body-bg: var(--c-page);
+  --bs-body-color: var(--c-text);
+  --bs-body-font-family: var(--font-body);
+  --bs-border-color: var(--c-border);
+  --bs-border-width: var(--bw);
+
+  --bs-primary: var(--c-wood);
+  --bs-primary-rgb: 160, 106, 63;
+  --bs-success: var(--c-progress-fill);
+  --bs-danger: var(--c-danger);
+
+  --bs-link-color: var(--c-wood);
+  --bs-link-hover-color: var(--c-accent);
+
+  --bs-border-radius: var(--r-xl);
+  --bs-border-radius-sm: var(--r-md);
+  --bs-border-radius-lg: var(--r-xl);
+}
+
+/* Judul memakai font pixel */
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  font-family: var(--font-display);
+  line-height: 1.4;
+  color: var(--c-text);
+}
+
+/* Angka & label teknis memakai font pixel */
+code, kbd, samp, pre, .font-display {
+  font-family: var(--font-display);
+}
+
+/* ==========================================================================
+   Button System (Figma [37:1247], [37:1249], [122:385])
+   ========================================================================== */
+
+/* Base Button Structure */
+.btn,
+.home-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2, 5px);
+  padding: 10px 22px;
+  border-radius: var(--r-lg, 8px);
+  border-width: var(--bw-btn, 2.667px);
+  border-style: solid;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: var(--fs-body-sm, 14px);
+  line-height: var(--lh-body, 21px);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.1s ease, border-color 0.1s ease;
+}
+
+/* Primary Button (Figma [37:1247] "Mulai Challenge") */
+.btn--primary,
+.home-btn--primary {
+  background-color: var(--c-btn-primary, #4C85AB);
+  border-color: var(--c-black, #000000);
+  border-width: var(--bw-btn, 2.667px);
+  border-style: solid;
+  border-radius: var(--r-lg, 8px);
+  color: var(--c-white, #FFFFFF) !important;
+  box-shadow: var(--shadow-hard-black, 3px 3px 0 #000000);
+}
+
+.btn--primary:hover,
+.home-btn--primary:hover {
+  background-color: var(--c-btn-primary-hover, #5A94BC);
+  border-color: var(--c-black, #000000);
+  color: var(--c-white, #FFFFFF) !important;
+  box-shadow: var(--shadow-hard-black, 3px 3px 0 #000000);
+}
+
+.btn--primary:active,
+.home-btn--primary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000000;
+}
+
+.btn--primary:focus-visible,
+.home-btn--primary:focus-visible {
+  outline: 3px solid var(--c-gold, #E6A700);
+  outline-offset: 2px;
+}
+
+/* Secondary Button / Ghost (Figma [37:1249] "Lihat Scoreboard") */
+.btn--secondary,
+.home-btn--secondary,
+.home-btn--ghost {
+  background-color: var(--c-page-alt, #F6E6CC);
+  border-color: var(--c-btn-secondary-border, #7D6B5E);
+  border-width: var(--bw-btn, 2.667px);
+  border-style: solid;
+  border-radius: var(--r-lg, 8px);
+  color: var(--c-text, #4D3D33) !important;
+  box-shadow: var(--shadow-hard, 3px 3px 0 var(--c-shadow, #4D3D33));
+}
+
+.btn--secondary:hover,
+.home-btn--secondary:hover,
+.home-btn--ghost:hover {
+  background-color: var(--c-btn-secondary-hover, #FAEEE0);
+  border-color: var(--c-border, #4D3D33);
+  color: var(--c-text, #4D3D33) !important;
+  box-shadow: var(--shadow-hard, 3px 3px 0 var(--c-shadow, #4D3D33));
+}
+
+.btn--secondary:active,
+.home-btn--secondary:active,
+.home-btn--ghost:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--c-shadow, #4D3D33);
+}
+
+.btn--secondary:focus-visible,
+.home-btn--secondary:focus-visible,
+.home-btn--ghost:focus-visible {
+  outline: 3px solid var(--c-gold, #E6A700);
+  outline-offset: 2px;
+}
+
+/* Wood Form Submit Button (Figma [122:385] & Bootstrap .btn-primary fallback) */
+.btn--wood,
+.btn-primary,
+.auth__submit {
+  background-color: var(--c-wood, #A06A3F);
+  border-color: var(--c-border, #4D3D33);
+  border-width: var(--bw-btn, 2.667px);
+  border-style: solid;
+  border-radius: var(--r-lg, 8px);
+  color: var(--c-text-on-wood, #F6E6CC) !important;
+  box-shadow: var(--shadow-hard-4, 4px 4px 0 var(--c-shadow, #4D3D33));
+}
+
+.btn--wood:hover,
+.btn-primary:hover,
+.auth__submit:hover {
+  background-color: #8B5A34;
+  border-color: var(--c-border, #4D3D33);
+  color: var(--c-text-on-wood, #F6E6CC) !important;
+  box-shadow: var(--shadow-hard-4, 4px 4px 0 var(--c-shadow, #4D3D33));
+}
+
+.btn--wood:active,
+.btn-primary:active,
+.auth__submit:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--c-shadow, #4D3D33);
+}
+
+.btn--wood:focus-visible,
+.btn-primary:focus-visible,
+.auth__submit:focus-visible {
+  outline: 3px solid var(--c-gold, #E6A700);
+  outline-offset: 2px;
+}
+
+/* Bootstrap .btn-secondary mapping */
+.btn-secondary {
+  background-color: var(--c-page-alt, #F6E6CC);
+  border-color: var(--c-btn-secondary-border, #7D6B5E);
+  border-width: var(--bw-btn, 2.667px);
+  border-style: solid;
+  border-radius: var(--r-lg, 8px);
+  color: var(--c-text, #4D3D33) !important;
+  box-shadow: var(--shadow-hard, 3px 3px 0 var(--c-shadow, #4D3D33));
+}
+
+.btn-secondary:hover {
+  background-color: var(--c-btn-secondary-hover, #FAEEE0);
+  border-color: var(--c-border, #4D3D33);
+  color: var(--c-text, #4D3D33) !important;
+}
+
+.btn-secondary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--c-shadow, #4D3D33);
+}
+
+/* Pixel Font Button Modifier */
+.btn--pixel,
+.btn-pixel {
+  font-family: var(--font-display);
+  font-size: var(--fs-btn, 10px);
+  letter-spacing: var(--ls-pixel, 0.02em);
+}
+
+/* Danger Button */
+.btn-danger,
+.btn--danger {
+  background-color: var(--c-danger, #C0392B);
+  border-color: var(--c-border, #4D3D33);
+  border-width: var(--bw-btn, 2.667px);
+  border-style: solid;
+  border-radius: var(--r-lg, 8px);
+  color: var(--c-white, #FFFFFF) !important;
+  box-shadow: var(--shadow-hard, 3px 3px 0 var(--c-shadow, #4D3D33));
+}
+
+.btn-danger:hover,
+.btn--danger:hover {
+  background-color: var(--c-danger-hover, #D94534);
+  border-color: var(--c-border, #4D3D33);
+  color: var(--c-white, #FFFFFF) !important;
+  box-shadow: var(--shadow-hard, 3px 3px 0 var(--c-shadow, #4D3D33));
+}
+
+.btn-danger:active,
+.btn--danger:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--c-shadow, #4D3D33);
+}
+
+.btn-danger:focus-visible,
+.btn--danger:focus-visible {
+  outline: 3px solid var(--c-gold, #E6A700);
+  outline-offset: 2px;
+}
+
+/* Disabled State */
+.btn:disabled,
+.btn.disabled,
+.btn--primary:disabled,
+.btn--secondary:disabled,
+.home-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Kartu & panel */
+.card, .modal-content, .alert {
+  border: var(--bw) solid var(--c-border);
+  border-radius: var(--r-xl);
+  background-color: var(--c-card);
+  box-shadow: var(--shadow-hard);
+}
+
+/* Form */
+.form-control, .form-select {
+  border: var(--bw) solid var(--c-border);
+  border-radius: var(--r-md);
+  background-color: var(--c-card);
+  font-family: var(--font-body);
+  font-weight: 600;
+  color: var(--c-text);
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--c-accent);
+  box-shadow: 0 0 0 3px rgba(230, 167, 0, 0.35);
+  background-color: var(--c-card);
+}
+
+.form-label {
+  font-family: var(--font-display);
+  font-size: var(--fs-caption);
+  color: var(--c-text);
+  letter-spacing: 0.5px;
+}
+
+/* Tabel — dipakai halaman Users & Teams */
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--c-text);
+  --bs-table-border-color: var(--c-border);
+  font-family: var(--font-body);
+}
+
+.table thead th {
+  font-family: var(--font-display);
+  font-size: var(--fs-tiny);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  background-color: var(--c-wood);
+  color: var(--c-text-on-wood);
+  border-bottom: var(--bw) solid var(--c-border);
+}
+
+/* Badge */
+.badge {
+  font-family: var(--font-display);
+  font-size: var(--fs-tiny);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-sm);
+}
+
+/* Aksesibilitas: hormati preferensi pengguna */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Fokus keyboard harus selalu terlihat — desain asli tidak mendefinisikannya */
+:focus-visible {
+  outline: 3px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Aset
+   Semua gambar diambil dari Figma dan di-key backdrop-nya oleh
+   tools/key_background.py (Figma mengekspor latar #686868 sebagai piksel
+   opaque, bukan transparan).
+
+   Ilustrasi di Figma beresolusi besar (mis. pohon 703x1171 px) karena dipakai
+   sebagai layer parallax berukuran penuh. Ukuran di CSS di bawah adalah
+   ukuran tampil, bukan ukuran berkas.
+   ========================================================================== */
+
+:root {
+  --img-dir: "../img/";
+  --parallax-opacity: 0.9;
+}

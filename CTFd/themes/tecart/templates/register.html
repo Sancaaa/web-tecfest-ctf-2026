@@ -1,0 +1,75 @@
+{# TECART — halaman daftar.
+
+   Sama seperti login.html: struktur formulir core dipertahankan (termasuk
+   render_extra_fields untuk field tambahan yang dibuat panitia lewat admin).
+
+   Catatan: meski Figma menampilkan alur pendaftaran, panitia menyatakan
+   kredensial tim dibagikan langsung, sehingga pendaftaran mandiri kemungkinan
+   besar dimatikan lewat setelan CTFd. Template ini tetap dibuat karena
+   `registration_visible()` hanya menentukan tautannya tampil atau tidak;
+   halaman harus tetap ada dan benar bila panitia mengaktifkannya. #}
+{% extends "auth_layout.html" %}
+
+{% block auth_welcome %}{% trans %}Halo, petualang baru{% endtrans %}{% endblock %}
+{% block auth_title %}{% trans %}Daftar ke Desa{% endtrans %}{% endblock %}
+{% block auth_subtitle %}{% trans %}Buat akunmu dan mulai kumpulkan flag.{% endtrans %}{% endblock %}
+{% block auth_headline %}{% trans %}Bergabung dengan para petualang.{% endtrans %}{% endblock %}
+
+{% block auth_form %}
+  {% if integrations.mlc() %}
+    <a class="btn btn-secondary w-100 mb-3" href="{{ url_for('auth.oauth_login') }}">
+      {% trans %}Login with Major League Cyber{% endtrans %}
+    </a>
+    <hr>
+  {% endif %}
+
+  {% with form = Forms.auth.RegistrationForm() %}
+    {% from "macros/forms.html" import render_extra_fields %}
+
+    <form method="post" accept-charset="utf-8" role="form" class="auth__form">
+      <div class="auth__field">
+        <label class="auth__label" for="{{ form.name.id }}">{% trans %}Username{% endtrans %}</label>
+        {{ form.name(class="form-control auth__input", placeholder=_("Nama petualangmu"), value=name, autocomplete="username") }}
+      </div>
+
+      <div class="auth__field">
+        <label class="auth__label" for="{{ form.email.id }}">{% trans %}Email{% endtrans %}</label>
+        {{ form.email(class="form-control auth__input", placeholder=_("nama@contoh.com"), value=email, autocomplete="email") }}
+      </div>
+
+      <div class="auth__field">
+        <label class="auth__label" for="{{ form.password.id }}">{% trans %}Password{% endtrans %}</label>
+        <div class="auth__input-wrap">
+          {{ form.password(class="form-control auth__input", placeholder=_("Kunci rahasiamu"), value=password, autocomplete="new-password") }}
+          <button type="button" class="auth__reveal" data-reveal="{{ form.password.id }}"
+                  data-label-show="{{ _('Show') }}" data-label-hide="{{ _('Hide') }}"
+                  aria-pressed="false" aria-label="{% trans %}Show password{% endtrans %}">
+            {% trans %}Show{% endtrans %}
+          </button>
+        </div>
+      </div>
+
+      {{ form.nonce() }}
+      {{ render_extra_fields(form.extra) }}
+
+      {{ form.submit(class="btn btn-primary auth__submit", value=_("Daftar Sekarang")) }}
+
+      {% if Configs.tos_or_privacy %}
+        <p class="auth__tos">
+          {% trans trimmed privacy_link=Configs.privacy_link, tos_link=Configs.tos_link %}
+          By registering, you agree to the
+          <a href="{{ privacy_link }}" target="_blank" rel="noopener">privacy policy</a>
+          and <a href="{{ tos_link }}" target="_blank" rel="noopener">terms of service</a>
+          {% endtrans %}
+        </p>
+      {% endif %}
+    </form>
+  {% endwith %}
+{% endblock %}
+
+{% block auth_alt %}
+  <p class="auth__alt">
+    {% trans %}Sudah punya akun?{% endtrans %}
+    <a class="auth__link" href="{{ url_for('auth.login') }}">{% trans %}Masuk{% endtrans %}</a>
+  </p>
+{% endblock %}

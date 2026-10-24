@@ -1,0 +1,43 @@
+{#
+  TECART — spanduk "papan skor dibekukan".
+
+  Komponen ini hanya mengeluarkan markup kalau `scoreboard_frozen` bernilai
+  benar. Variabel itu dihitung di Python oleh plugin tecart_extras, bukan di
+  sini, karena dua alasan:
+
+    * Jinja CTFd di-sandbox dan tidak punya akses ke waktu sekarang
+      (`now()` tidak tersedia — alasan yang sama membuat `current_year`
+      disuntik dari Python);
+    * `Configs.freeze` saja tidak cukup. Freeze di CTFd adalah WAKTU, bukan
+      saklar: sebelum waktunya tiba, skor masih berjalan normal dan spanduk
+      akan menyesatkan peserta.
+
+  Karena seluruh isinya dibungkus `{% if %}`, saat panitia belum menyetel
+  waktu freeze tidak ada satu byte pun yang terkirim ke peramban.
+
+  Disisipkan dari core_base.html supaya muncul di semua halaman sekaligus,
+  termasuk halaman error.
+#}
+{% if scoreboard_frozen %}
+  <div class="freeze-banner" role="status">
+    <div class="container freeze-banner__inner">
+      <span class="freeze-banner__icon" aria-hidden="true">
+        <i class="fas fa-snowflake"></i>
+      </span>
+
+      <span class="freeze-banner__body">
+        <strong class="freeze-banner__title">
+          {% trans %}Papan skor dibekukan{% endtrans %}
+        </strong>
+        <span class="freeze-banner__text">
+          {% trans %}Penyelesaian setelah waktu pembekuan tetap tercatat, tetapi belum dihitung di papan skor sampai kompetisi berakhir.{% endtrans %}
+        </span>
+      </span>
+
+      <a class="freeze-banner__link" href="{{ url_for('scoreboard.listing') }}">
+        {% trans %}Lihat papan skor{% endtrans %}
+        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+  </div>
+{% endif %}

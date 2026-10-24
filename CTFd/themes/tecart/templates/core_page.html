@@ -1,0 +1,54 @@
+{# TECART — salinan beku core/templates/page.html.
+
+   Satu perubahan dari aslinya: pewarisan diarahkan ke layout.html milik tema
+   ini, bukan ke base.html. Alasannya, kalau tetap `{% extends "base.html" %}`
+   maka blok `scripts` di file ini MENIMPA blok milik layout.html (bukan
+   menambahinya), sehingga theme.js tidak ikut termuat di halaman statis.
+
+   Dengan mengarah ke layout.html, rantainya tetap satu arah dan blok scripts
+   di bawah menjadi penambahan, bukan pengganti:
+
+     page.html -> core_page.html -> layout.html -> core_base.html
+
+   KONTEN: rute "/" dirender oleh template beranda milik tema, rute lain tetap
+   memakai kolom `content` dari database seperti aslinya.
+
+   Kenapa beranda tidak boleh ikut jalur `content`:
+   Beranda butuh hero parallax, komponen tema, dan panel Alpine. Isi halaman
+   dari database dilewatkan sanitizer yang membuang semua atribut Alpine
+   (`x-data`, `@click`, `:class` — hanya prefiks `data-`/`aria-` yang
+   diizinkan). Sanitasi sekarang memang mati, tapi itu saklar admin: begitu
+   panitia menyalakannya, seluruh beranda diam-diam rusak. Menaruhnya di
+   template tema menghilangkan ketergantungan itu sepenuhnya.
+
+   Kenapa `request.path` dan bukan `request.endpoint`:
+   `static_html` punya dua decorator route ("/" dan "/<path:route>"), jadi
+   endpoint-nya sama untuk SEMUA halaman statis. Hanya path yang bisa
+   membedakan beranda dari rules/about/contact. #}
+{% extends "layout.html" %}
+
+{% block content %}
+  {% if request.path == "/" %}
+    {% include "components/home.html" %}
+  {% else %}
+    <div class="container">
+      {{ content | safe }}
+    </div>
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  {{ Assets.js("assets/js/page.js") }}
+
+  {% if request.path == "/" %}
+    {# Komponen Alpine beranda. HARUS skrip klasik tanpa `defer` dan SEBELUM
+       bundle core, karena bundle itu yang memancarkan `alpine:init` di akhir
+       badannya. Membalik urutan ini membuat x-data="HomeScoreboard" tidak
+       dikenal dan panelnya kosong tanpa pesan galat. #}
+    <script src="{{ url_for('views.themes_beta', theme='tecart', path='js/home-scoreboard.js') }}"></script>
+  {% endif %}
+
+  {# Skrip tema: menu aktif + parallax. Ditaruh di sini supaya halaman statis
+     juga ikut, karena blok ini menggantikan blok layout.html. #}
+  <script defer src="{{ url_for('views.themes_beta', theme='tecart', path='js/theme.js') }}"></script>
+{% endblock %}

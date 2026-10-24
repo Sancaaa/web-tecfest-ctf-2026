@@ -1,0 +1,24 @@
+{% extends "admin/challenges/create.html" %}
+
+{#
+  Formulir "Create Challenge" untuk tipe TECART.
+
+  Isinya sengaja sama persis dengan tipe `standard` — tipe ini memang
+  standard, hanya saja jawabannya ikut membawa AI Source dan Solver/Script.
+  Karena itu tidak ada kolom khusus di sisi panitia: peserta yang mengisi
+  kedua kolom itu, bukan panitia yang mengaturnya.
+#}
+
+{% block header %}
+<div class="alert alert-secondary" role="alert">
+  Tipe <strong>TECART</strong> sama dengan <em>standard</em>: peserta
+  memasukkan flag seperti biasa, lalu menambahkan <strong>AI Source
+  (link)</strong> dan mengunggah <strong>Solver / Script</strong>. Keduanya
+  dikumpulkan di halaman <em>Admin &rarr; TECART Captures</em> untuk
+  diperiksa manual.
+</div>
+{% endblock %}
+
+{% block type %}
+<input type="hidden" value="tecart" name="type" id="chaltype">
+{% endblock %}

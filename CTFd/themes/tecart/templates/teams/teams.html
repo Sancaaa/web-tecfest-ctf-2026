@@ -1,0 +1,342 @@
+{#
+  TECART — daftar tim.
+
+  Menimpa teams/teams.html milik core. Struktur dan perilaku sama dengan
+  halaman pengguna; perbedaannya hanya pada kata benda dan berkas skrip
+  paginasi (teams/list.js, bukan users/list.js).
+
+  Seluruh perilaku core dipertahankan: PublicTeamSearchForm, teams.items,
+  scores_visible(), team.bracket, team.oauth_id, dan <select class="page-select">.
+#}
+{% extends "layout.html" %}
+
+{% block content %}
+  {% set title = _("Teams") %}
+  {% include "components/page_head.html" %}
+
+  <div class="container board-page">
+    {% include "components/errors.html" %}
+
+    <style>
+      /* Retro Dropdown Scoped CSS - Figma [111:274] & [111:288] */
+      .roster__submit {
+        min-height: 48px !important;
+        font-family: var(--font-display, 'Press Start 2P', monospace) !important;
+        font-size: 12px !important;
+        letter-spacing: 0.08em !important;
+      }
+      table.pixel-table > thead > tr > th {
+        font-family: var(--font-display, 'Press Start 2P', monospace) !important;
+        font-weight: 400 !important;
+        font-size: 10.5px !important;
+        letter-spacing: 0.08em !important;
+      }
+      .custom-dropdown {
+        position: relative !important;
+        display: inline-block !important;
+        user-select: none !important;
+      }
+      .custom-dropdown__toggle {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 12px !important;
+        min-width: 128px !important;
+        height: 100% !important;
+        min-height: 48px !important;
+        padding: 0 16px !important;
+        font-family: var(--font-display, 'Press Start 2P', monospace) !important;
+        font-size: 11px !important;
+        letter-spacing: 0.05em !important;
+        color: #f7efe2 !important;
+        background-color: #9a6337 !important;
+        border: 2.5px solid #4d3d33 !important;
+        border-radius: 8px !important;
+        box-shadow: 3px 3px 0 #4d3d33 !important;
+        cursor: pointer !important;
+        outline: none !important;
+        transition: background-color 0.12s ease, transform 0.1s ease, box-shadow 0.1s ease !important;
+      }
+      .custom-dropdown__toggle:hover,
+      .custom-dropdown__toggle:focus-visible {
+        background-color: #824f26 !important;
+        transform: translate(-1px, -1px) !important;
+        box-shadow: 4px 4px 0 #4d3d33 !important;
+      }
+      .custom-dropdown__toggle:active,
+      .custom-dropdown--open .custom-dropdown__toggle {
+        transform: translate(1px, 1px) !important;
+        box-shadow: 1px 1px 0 #4d3d33 !important;
+      }
+      .custom-dropdown__label {
+        font-family: inherit !important;
+        font-size: inherit !important;
+        line-height: 1 !important;
+        color: inherit !important;
+        white-space: nowrap !important;
+      }
+      .custom-dropdown__arrow {
+        display: inline-block !important;
+        width: 12px !important;
+        height: 12px !important;
+        color: #f7efe2 !important;
+        transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+        flex-shrink: 0 !important;
+      }
+      .custom-dropdown--open .custom-dropdown__arrow,
+      .custom-dropdown__arrow--open {
+        transform: rotate(180deg) !important;
+      }
+      .custom-dropdown__menu {
+        position: absolute !important;
+        top: calc(100% + 6px) !important;
+        left: 0 !important;
+        min-width: 195px !important;
+        background-color: #f7efe2 !important;
+        border: 2.5px solid #4d3d33 !important;
+        border-radius: 14px !important;
+        box-shadow: 4px 4px 0 #1c130d !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        list-style: none !important;
+        list-style-type: none !important;
+        z-index: 1000 !important;
+        overflow: hidden !important;
+        animation: dropdownPop 0.15s cubic-bezier(0.16, 1, 0.3, 1) !important;
+      }
+      .custom-dropdown__item {
+        display: flex !important;
+        align-items: center !important;
+        gap: 14px !important;
+        padding: 13px 18px !important;
+        font-family: var(--font-body, 'Nunito', sans-serif) !important;
+        font-weight: 700 !important;
+        font-size: 15.5px !important;
+        line-height: 1.2 !important;
+        color: #3c2e24 !important;
+        background-color: transparent !important;
+        cursor: pointer !important;
+        transition: background-color 0.12s ease !important;
+        border-bottom: 1.5px solid #e6d7c3 !important;
+        user-select: none !important;
+        list-style: none !important;
+        list-style-type: none !important;
+      }
+      .custom-dropdown__item:last-child {
+        border-bottom: none !important;
+      }
+      .custom-dropdown__item:hover,
+      .custom-dropdown__item:focus-visible {
+        background-color: #ecdcc6 !important;
+        color: #241710 !important;
+      }
+      .custom-dropdown__item--selected {
+        background-color: rgba(154, 99, 55, 0.14) !important;
+        font-weight: 800 !important;
+      }
+      .custom-dropdown__item-icon {
+        width: 22px !important;
+        height: 22px !important;
+        object-fit: contain !important;
+        image-rendering: auto !important;
+        flex-shrink: 0 !important;
+      }
+      .custom-dropdown__item-text {
+        font-family: inherit !important;
+        font-weight: inherit !important;
+        color: inherit !important;
+      }
+    </style>
+
+    <div class="roster">
+      {% with form = Forms.teams.PublicTeamSearchForm(field=field, q=q) %}
+        <form method="GET" class="roster__search" role="search">
+          <div class="roster__field custom-dropdown"
+               x-data="{
+                 open: false,
+                 currentField: '{{ field or 'name' }}',
+                 options: [
+                   { value: 'name', label: 'Name' },
+                   { value: 'affiliation', label: 'Affiliation' },
+                   { value: 'website', label: 'Website' }
+                 ],
+                 get currentLabel() {
+                   const opt = this.options.find(o => o.value === this.currentField);
+                   return opt ? opt.label : 'Name';
+                 },
+                 selectOption(val) {
+                   this.currentField = val;
+                   this.open = false;
+                   if (this.$refs.hiddenInput) {
+                     this.$refs.hiddenInput.value = val;
+                   }
+                 }
+               }"
+               @click.outside="open = false"
+               @keydown.escape.window="open = false">
+            <input type="hidden" name="field" id="field" x-ref="hiddenInput" :value="currentField" value="{{ field or 'name' }}">
+            <button type="button"
+                    class="custom-dropdown__toggle"
+                    style="display: inline-flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 128px; height: 100%; min-height: 48px; padding: 0 16px; font-family: 'Press Start 2P', monospace; font-size: 11px; letter-spacing: 0.05em; color: #f7efe2; background-color: #9a6337; border: 2.5px solid #4d3d33; border-radius: 8px; box-shadow: 3px 3px 0 #4d3d33; cursor: pointer; outline: none;"
+                    @click="open = !open"
+                    :aria-expanded="open.toString()"
+                    aria-haspopup="listbox"
+                    aria-label="{% trans %}Search field{% endtrans %}">
+              <span class="custom-dropdown__label" x-text="currentLabel">{{ 'Affiliation' if field == 'affiliation' else ('Website' if field == 'website' else 'Name') }}</span>
+              <svg class="custom-dropdown__arrow" :class="{ 'custom-dropdown__arrow--open': open }" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" style="display: inline-block; width: 12px; height: 12px; color: #f7efe2; flex-shrink: 0;">
+                <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+
+            <ul class="custom-dropdown__menu"
+                x-show="open"
+                role="listbox"
+                style="display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 195px; background-color: #f7efe2; border: 2.5px solid #4d3d33; border-radius: 14px; box-shadow: 4px 4px 0 #1c130d; margin: 0; padding: 0; list-style: none; list-style-type: none; z-index: 1000; overflow: hidden;">
+              <li role="option"
+                  data-value="name"
+                  :aria-selected="currentField === 'name'"
+                  class="custom-dropdown__item"
+                  :class="{ 'custom-dropdown__item--selected': currentField === 'name' }"
+                  style="display: flex; align-items: center; gap: 14px; padding: 13px 18px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 15.5px; color: #3c2e24; border-bottom: 1.5px solid #e6d7c3; cursor: pointer; list-style: none;"
+                  @click="selectOption('name')">
+                <img src="{{ url_for('views.themes_beta', theme='tecart', path='img/icons/dropdown/name.png') }}" alt="" class="custom-dropdown__item-icon" width="22" height="22" style="width: 22px; height: 22px; object-fit: contain; flex-shrink: 0;">
+                <span class="custom-dropdown__item-text">Name</span>
+              </li>
+              <li role="option"
+                  data-value="affiliation"
+                  :aria-selected="currentField === 'affiliation'"
+                  class="custom-dropdown__item"
+                  :class="{ 'custom-dropdown__item--selected': currentField === 'affiliation' }"
+                  style="display: flex; align-items: center; gap: 14px; padding: 13px 18px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 15.5px; color: #3c2e24; border-bottom: 1.5px solid #e6d7c3; cursor: pointer; list-style: none;"
+                  @click="selectOption('affiliation')">
+                <img src="{{ url_for('views.themes_beta', theme='tecart', path='img/icons/dropdown/affiliation.png') }}" alt="" class="custom-dropdown__item-icon" width="22" height="22" style="width: 22px; height: 22px; object-fit: contain; flex-shrink: 0;">
+                <span class="custom-dropdown__item-text">Affiliation</span>
+              </li>
+              <li role="option"
+                  data-value="website"
+                  :aria-selected="currentField === 'website'"
+                  class="custom-dropdown__item"
+                  :class="{ 'custom-dropdown__item--selected': currentField === 'website' }"
+                  style="display: flex; align-items: center; gap: 14px; padding: 13px 18px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 15.5px; color: #3c2e24; cursor: pointer; list-style: none;"
+                  @click="selectOption('website')">
+                <img src="{{ url_for('views.themes_beta', theme='tecart', path='img/icons/dropdown/website.png') }}" alt="" class="custom-dropdown__item-icon" width="22" height="22" style="width: 22px; height: 22px; object-fit: contain; flex-shrink: 0;">
+                <span class="custom-dropdown__item-text">Website</span>
+              </li>
+            </ul>
+          </div>
+          <div class="roster__query">
+            {{ form.q(class="roster__input", placeholder=form.q.description,
+                      **{"aria-label": _("Search query")}) }}
+          </div>
+          <button type="submit" class="roster__submit" style="min-height: 48px; font-family: 'Press Start 2P', monospace; font-size: 12px; letter-spacing: 0.08em;">
+            {% trans %}Search{% endtrans %}
+          </button>
+        </form>
+      {% endwith %}
+
+      {% if q and field %}
+        <p class="roster__meta">
+          {% trans %}Searching for teams with <strong>{{ field }}</strong> matching <strong>{{ q }}</strong>{% endtrans %}
+          &middot;
+          {% trans page=teams.page, total=teams.total %}Page {{ page }} of {{ total }} results{% endtrans %}
+        </p>
+      {% endif %}
+
+      <div class="pixel-table-wrap">
+        <table class="pixel-table">
+          <thead>
+            <tr>
+              <th>{% trans %}Team{% endtrans %}</th>
+              <th>{% trans %}Website{% endtrans %}</th>
+              <th class="d-none d-md-table-cell">{% trans %}Affiliation{% endtrans %}</th>
+              <th class="d-none d-md-table-cell">{% trans %}Country{% endtrans %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for team in teams.items %}
+              <tr>
+                <td>
+                  {% if scores_visible() %}
+                    <a href="{{ url_for('teams.public', team_id=team.id) }}">{{ team.name | truncate(50) }}</a>
+                  {% else %}
+                    <span>{{ team.name | truncate(50) }}</span>
+                  {% endif %}
+
+                  {% if team.bracket_id %}
+                    <span class="pixel-badge">{{ team.bracket.name }}</span>
+                  {% endif %}
+
+                  {% if team.oauth_id %}
+                    <a href="https://majorleaguecyber.org/t/{{ team.name }}">
+                      <span class="pixel-badge">{% trans %}Official{% endtrans %}</span>
+                    </a>
+                  {% endif %}
+                </td>
+
+                <td>
+                  {% if team.website and (team.website.startswith('http://') or team.website.startswith('https://')) %}
+                    <a class="roster__ext" href="{{ team.website }}" target="_blank" rel="noopener"
+                       title="{{ team.website }}" aria-label="{{ team.website }}">
+                      <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                    </a>
+                  {% endif %}
+                </td>
+
+                <td class="d-none d-md-table-cell">
+                  {% if team.affiliation %}
+                    {% if team.affiliation | length > 50 %}
+                      <span title="{{ team.affiliation }}">{{ team.affiliation | truncate(50) }}</span>
+                    {% else %}
+                      <span>{{ team.affiliation }}</span>
+                    {% endif %}
+                  {% endif %}
+                </td>
+
+                <td class="d-none d-md-table-cell roster__country">
+                  {% if team.country %}
+                    <span class="roster__flag flag-{{ team.country.lower() }}" aria-hidden="true"></span>
+                    {{ lookup_country_code(team.country) }}
+                  {% endif %}
+                </td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="4" class="roster__empty">{% trans %}No teams found{% endtrans %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if teams.pages > 1 %}
+        <nav class="board-pager" aria-label="{% trans %}Pagination{% endtrans %}">
+          {% if teams.page != 1 %}
+            <a class="board-pager__btn" href="{{ prev_page }}">&lsaquo; {% trans %}Prev{% endtrans %}</a>
+          {% else %}
+            <span class="board-pager__btn board-pager__btn--off" aria-disabled="true">&lsaquo; {% trans %}Prev{% endtrans %}</span>
+          {% endif %}
+
+          <span class="board-pager__state">
+            <select class="page-select board-pager__select" aria-label="{% trans %}Page{% endtrans %}">
+              {% for page in range(1, teams.pages + 1) %}
+                <option {% if teams.page == page %}selected{% endif %}>{{ page }}</option>
+              {% endfor %}
+            </select>
+            / {{ teams.pages }}
+          </span>
+
+          {% if teams.next_num %}
+            <a class="board-pager__btn" href="{{ next_page }}">{% trans %}Next{% endtrans %} &rsaquo;</a>
+          {% else %}
+            <span class="board-pager__btn board-pager__btn--off" aria-disabled="true">{% trans %}Next{% endtrans %} &rsaquo;</span>
+          {% endif %}
+        </nav>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ Assets.js("assets/js/teams/list.js") }}
+  <script defer src="{{ url_for('views.themes_beta', theme='tecart', path='js/theme.js') }}?v=tecart2026_rev5"></script>
+{% endblock %}

@@ -1,0 +1,165 @@
+{#
+  TECART — papan challenge.
+
+  PENTING soal Alpine:
+  Papan ini digerakkan oleh Alpine (assets/js/challenges.js milik core), jadi
+  seluruh binding di bawah HARUS dipertahankan apa adanya:
+
+    x-data="ChallengeBoard"          data + logika papan
+    @load-challenges.window           segarkan setelah submit flag
+    @load-challenge.window            buka modal challenge
+    x-ref="challengeWindow"           elemen modal tempat core menulis HTML
+    :value / @click="loadChallenge()" pembuka challenge per kartu
+    getCategories() / getChallenges() urutan kategori & challenge
+
+  Yang berubah hanya penandaannya (markup) dan gayanya. Kalau binding ini
+  diubah, challenge tidak akan termuat sama sekali.
+
+  Bentuk data tiap challenge (dari API /api/v1/challenges):
+    c.id, c.name, c.value, c.category, c.solved_by_me, c.solves, c.tags
+
+  Blok skrip tetap mengganti blok milik layout, jadi theme.js perlu
+  diletakkan ulang di sini. #}
+{% extends "layout.html" %}
+
+{% block content %}
+  {% set title = _("Challenges") %}
+  {% include "components/page_head.html" %}
+
+  <div class="container board-page">
+    {% include "components/errors.html" %}
+
+    <div
+      x-data="ChallengeBoard"
+      @load-challenges.window="loadChallenges()"
+      @load-challenge.window="loadChallenge($event.detail)"
+    >
+      <div
+          x-ref="challengeWindow" id="challenge-window" class="modal fade" tabindex="-1" role="dialog" x-data=""
+          x-html="$store.challenge.data.view"
+      ></div>
+
+      <div x-show="!loaded">
+        <div class="min-vh-50 d-flex align-items-center">
+          <div class="text-center w-100">
+            <i class="fas fa-circle-notch fa-spin fa-3x fa-fw spinner" aria-hidden="true"></i>
+            <span class="visually-hidden">{% trans %}Loading challenges{% endtrans %}</span>
+          </div>
+        </div>
+      </div>
+
+      <div x-show="loaded">
+        {# --- Script helper untuk memilih ikon challenge persis Figma [86:102] --- #}
+        <script>
+          window.tecartChallengeIcon = function(category, index) {
+            var cat = (category || '').toLowerCase().trim();
+            var iconsByCat = {
+              'crypto': ['91-101.svg', '91-120.svg', '91-135.svg', '91-151.svg'],
+              'forensics': ['91-183.svg', '91-199.svg', '91-214.svg', '91-228.svg'],
+              'forensic': ['91-183.svg', '91-199.svg', '91-214.svg', '91-228.svg'],
+              'web': ['91-260.svg', '91-120.svg', '91-101.svg'],
+              'pwn': ['91-120.svg', '91-183.svg', '91-214.svg'],
+              'binary-exploitation': ['91-120.svg', '91-183.svg', '91-214.svg'],
+              'reverse engineering': ['91-228.svg', '91-135.svg', '91-214.svg'],
+              'reverse-engineering': ['91-228.svg', '91-135.svg', '91-214.svg'],
+              'reverse': ['91-228.svg', '91-135.svg', '91-214.svg'],
+              'rev': ['91-228.svg', '91-135.svg', '91-214.svg'],
+              'misc': ['91-199.svg', '91-151.svg', '91-214.svg'],
+              'miscellaneous': ['91-199.svg', '91-151.svg', '91-214.svg']
+            };
+            var list = iconsByCat[cat];
+            if (!list) {
+              if (cat.indexOf('crypto') !== -1) list = iconsByCat['crypto'];
+              else if (cat.indexOf('web') !== -1) list = iconsByCat['web'];
+              else if (cat.indexOf('forensic') !== -1) list = iconsByCat['forensics'];
+              else if (cat.indexOf('pwn') !== -1) list = iconsByCat['pwn'];
+              else if (cat.indexOf('rev') !== -1) list = iconsByCat['rev'];
+              else if (cat.indexOf('misc') !== -1) list = iconsByCat['misc'];
+              else list = ['default.svg'];
+            }
+            var idx = Math.abs(parseInt(index, 10) || 0) % list.length;
+            return list[idx];
+          };
+        </script>
+
+        {# --- Ringkasan progres: terselesaikan / total (Figma [91:75]) ------ #}
+        <div class="board-progress">
+          <span class="board-progress__label">{% trans %}Progress{% endtrans %}</span>
+          <div class="board-progress__track"
+               role="progressbar"
+               :aria-valuenow="challenges.length ? Math.round(challenges.filter(c => c.solved_by_me).length / challenges.length * 100) : 0"
+               aria-valuemin="0" aria-valuemax="100">
+            <div class="board-progress__fill"
+                 :style="`width: ${challenges.length ? (challenges.filter(c => c.solved_by_me).length / challenges.length * 100) : 0}%`"></div>
+          </div>
+          <span class="board-progress__count">
+            <strong x-text="challenges.filter(c => c.solved_by_me).length"></strong>
+            <span aria-hidden="true">/</span>
+            <strong x-text="challenges.length"></strong>
+            <span class="board-progress__word">{% trans %}SOLVED{% endtrans %}</span>
+          </span>
+        </div>
+
+        {# --- Kategori ------------------------------------------------------ #}
+        <template x-for="(category, idx) in getCategories()" :key="idx">
+          <section class="challenge-group" :class="`challenge-group--${category.toLowerCase().replace(/[^a-z0-9]/g, '-')}`">
+            <header class="challenge-group__head">
+              <div class="challenge-group__badge">
+                <span class="challenge-group__badge-text" x-text="category"></span>
+                <span class="challenge-group__badge-count" x-text="getChallenges(category).length"></span>
+              </div>
+              <span class="challenge-group__rule" aria-hidden="true"></span>
+              <span class="challenge-group__meta">
+                <span x-text="getChallenges(category).filter(c => c.solved_by_me).length"></span>/<span x-text="getChallenges(category).length"></span>
+              </span>
+            </header>
+
+            <div class="challenge-grid">
+              <template x-for="(c, cidx) in getChallenges(category)" :key="c.id">
+                <button
+                    type="button"
+                    class="challenge-card"
+                    :class="[
+                      c.solved_by_me ? 'challenge-card--solved' : '',
+                      ...c.tags.map((tag) => `tag-${tag.value.replace(/ /g, '-')}`),
+                    ]"
+                    :value="c.id"
+                    @click="loadChallenge(c.id)"
+                    :aria-label="c.name + ' — ' + c.value + ' points'"
+                >
+                  {# Pita sudut SOLVED persis Figma node [106:2537] #}
+                  <div class="challenge-card__ribbon" x-show="c.solved_by_me" aria-hidden="true">
+                    <span>SOLVED</span>
+                  </div>
+
+                  {# Kotak ikon challenge persis Figma #}
+                  <div class="challenge-card__icon-box">
+                    <img :src="`{{ url_for('views.themes_beta', theme='tecart', path='img/icons/challenges/') }}${window.tecartChallengeIcon ? window.tecartChallengeIcon(category, cidx) : 'default.svg'}`"
+                         @error="$event.target.src='{{ url_for('views.themes_beta', theme='tecart', path='img/icons/challenges/default.svg') }}'"
+                         class="challenge-card__icon"
+                         width="32"
+                         height="32"
+                         alt="">
+                  </div>
+
+                  {# Judul tantangan (Nunito ExtraBold 14px, centered) #}
+                  <span class="challenge-card__name" x-text="c.name"></span>
+
+                  {# Poin tantangan (Press Start 2P 16px, centered) #}
+                  <span class="challenge-card__value">
+                    <span class="challenge-card__points" x-text="c.value"></span>
+                  </span>
+                </button>
+              </template>
+            </div>
+          </section>
+        </template>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ Assets.js("assets/js/challenges.js") }}
+  <script defer src="{{ url_for('views.themes_beta', theme='tecart', path='js/theme.js') }}?v=tecart2026_rev12"></script>
+{% endblock %}

@@ -1,0 +1,68 @@
+{#
+  TECART — kerangka halaman autentikasi (login, daftar, lupa password).
+
+  Desain Figma memakai satu tata letak untuk ketiganya:
+    kolom kiri  -> teks ajakan + catatan penjaga desa
+    kolom kanan -> panel kayu berisi formulir
+
+  Kolom kiri murni hiasan, jadi di layar sempit ia disembunyikan dan panel
+  formulir mengambil lebar penuh. Anak template cukup mengisi blok
+  `auth_form`, `auth_heading`, dan `auth_intro`.
+
+  Pewarisan: file ini extends layout.html langsung, bukan base.html, supaya
+  blok scripts milik tema tidak tertimpa.
+#}
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="auth">
+  <div class="container auth__grid">
+
+    <aside class="auth__aside">
+      <p class="auth__eyebrow">{% trans %}Your next quest awaits{% endtrans %}</p>
+      <h2 class="auth__headline">
+        {% block auth_headline %}{% trans %}Petualangan dimulai di sini.{% endtrans %}{% endblock %}
+      </h2>
+      <p class="auth__lede">
+        {% block auth_lede %}
+          {% trans %}Satu flag, satu langkah lebih jauh. Kembali ke desa, pecahkan misteri, dan tumbuh bersama para petualang TECART.{% endtrans %}
+        {% endblock %}
+      </p>
+
+      <blockquote class="auth__note">
+        <p class="auth__note-title">{% trans %}Village keeper's notes{% endtrans %}</p>
+        <p class="auth__note-body">
+          {% trans %}&ldquo;Setiap ahli pernah menjadi pemula. Ambil waktumu, nikmati prosesnya, dan jangan menyerah!&rdquo;{% endtrans %}
+        </p>
+        <cite class="auth__note-by">{% trans %}— Village keeper TECART{% endtrans %}</cite>
+      </blockquote>
+
+      <p class="auth__tags">
+        <span><i class="fas fa-flag" aria-hidden="true"></i> {% trans %}Capture the flag{% endtrans %}</span>
+        <span><i class="fas fa-arrow-up" aria-hidden="true"></i> {% trans %}Level up together{% endtrans %}</span>
+      </p>
+    </aside>
+
+    <div class="auth__panel pixel-panel">
+      <div class="auth__panel-inner">
+        <div class="auth__crest" aria-hidden="true">
+          <span class="auth__crest-line"></span>
+          <i class="fas fa-key"></i>
+          <span class="auth__crest-line"></span>
+        </div>
+
+        <p class="auth__welcome">{% block auth_welcome %}{% trans %}Welcome back{% endtrans %}{% endblock %}</p>
+        <h1 class="auth__title">{% block auth_title %}{% trans %}Masuk ke Desa{% endtrans %}{% endblock %}</h1>
+        <p class="auth__subtitle">{% block auth_subtitle %}{% trans %}Simpan progresmu. Lanjutkan petualanganmu.{% endtrans %}{% endblock %}</p>
+
+        {% include "components/errors.html" %}
+
+        {% block auth_form %}{% endblock %}
+
+        {% block auth_alt %}{% endblock %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

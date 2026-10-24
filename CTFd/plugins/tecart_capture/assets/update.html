@@ -1,0 +1,13 @@
+{% extends "admin/challenges/update.html" %}
+
+{# Formulir "Edit Challenge" untuk tipe TECART. Sama seperti create.html:
+   tidak ada setelan tambahan, jadi blok yang diubah hanya keterangan atas. #}
+
+{% block header %}
+<div class="alert alert-secondary" role="alert">
+  Jawaban peserta untuk challenge tipe <strong>TECART</strong> mencakup
+  <strong>AI Source (link)</strong> dan berkas <strong>Solver / Script</strong>.
+  Keduanya tersimpan otomatis dan bisa diperiksa di
+  <a href="{{ url_for('tecart_admin_captures') }}">TECART Captures</a>.
+</div>
+{% endblock %}

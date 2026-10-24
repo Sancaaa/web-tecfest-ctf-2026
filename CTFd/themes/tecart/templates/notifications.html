@@ -1,0 +1,44 @@
+{#
+  TECART — halaman notifikasi.
+  Mengikuti frame Figma "Halaman Notif" (node 106:1721).
+  Kotak pesan retro bergaya perkamen dengan bayangan pixel art.
+#}
+{% extends "layout.html" %}
+
+{% block content %}
+  {% set title = _("Notifications") %}
+  {% include "components/page_head.html" %}
+
+  <div class="container board-page">
+    {% include "components/errors.html" %}
+
+    <div class="notif-list">
+      {% if not notifications %}
+        <div class="pixel-panel text-center py-5">
+          <p class="mb-0 text-muted font-body">{% trans %}Belum ada notifikasi saat ini.{% endtrans %}</p>
+        </div>
+      {% endif %}
+
+      {% for notification in notifications %}
+        <article class="notif-card">
+          <header class="notif-card__head">
+            <h2 class="notif-card__title">
+              <i class="fas fa-bullhorn text-accent" aria-hidden="true"></i>
+              {{ notification.title }}
+            </h2>
+            <time class="notif-card__time" datetime="{{ notification.date | isoformat }}">
+              <span data-time="{{ notification.date | isoformat }}"></span>
+            </time>
+          </header>
+          <div class="notif-card__body">
+            {{ notification.html }}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ Assets.js("assets/js/notifications.js") }}
+{% endblock %}

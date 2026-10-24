@@ -1,0 +1,3606 @@
+/* ==========================================================================
+   TECART — gaya komponen
+   Bergantung pada tokens.css (variabel & font). Jangan muat file ini
+   sendirian; selalu lewat base.html yang urutannya sudah benar.
+   ========================================================================== */
+
+html {
+  overflow-x: hidden;
+}
+
+body {
+  background-color: var(--c-page);
+  font-family: var(--font-body);
+  color: var(--c-text);
+  /* Ruang untuk navbar fixed */
+  padding-top: var(--h-navbar);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+main {
+  flex: 1 0 auto;
+  padding-top: 0 !important;
+}
+
+/* ==========================================================================
+   Navbar
+   Desain Figma & screenshot: bar tekstur kayu setinggi 80px,
+   logo button rounded krem [TECART], menu font Nunito 13.5px, item aktif berlatar cokelat tua + teks gold.
+   ========================================================================== */
+
+.navbar {
+  background-color: #784017 !important;
+  background-image: url('../img/wood-navbar.png') !important;
+  background-repeat: repeat-x !important;
+  background-position: left top !important;
+  background-size: auto 100% !important;
+  image-rendering: pixelated;
+  border-bottom: 2px solid #2a0a03;
+  box-shadow: 0 4px 0 rgba(48, 23, 5, 0.45);
+  height: var(--h-navbar);
+  padding: 0;
+  z-index: 1030;
+}
+
+.navbar > .container {
+  height: 100%;
+  max-width: var(--w-content-max);
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  margin-right: var(--sp-6);
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+/* Button Logo Krem Rounded (Figma [60:1008] / [60:1009]) */
+.navbar-brand__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 4px 14px 4px 10px;
+  background-color: #f7ebd2;
+  border: 2.67px solid #000000;
+  border-radius: 10px;
+  box-shadow: 2.5px 2.5px 0 #000000;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  user-select: none;
+}
+
+.navbar-brand__btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3.5px 3.5px 0 #000000;
+}
+
+.navbar-brand__btn:active {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 1px 1px 0 #000000;
+}
+
+.navbar-brand__mark {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.navbar-brand__word {
+  font-family: var(--font-display);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: #4d3d33 !important;
+  font-weight: 400;
+}
+
+.navbar-nav {
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+@media (min-width: 768px) {
+  .navbar-collapse {
+    display: flex !important;
+    flex-basis: auto !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+
+  .navbar-nav.me-auto {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .navbar-nav.me-auto::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .navbar-nav.ms-md-auto {
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
+  }
+}
+
+.navbar-nav .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  color: #f6e6cc !important;
+  padding: 7px 12px;
+  border-radius: 7px;
+  border: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link:focus {
+  background-color: rgba(48, 23, 5, 0.45);
+  color: #ffffff !important;
+}
+
+.navbar-nav .nav-link:focus-visible {
+  outline: 2px solid var(--c-gold);
+  outline-offset: 2px;
+}
+
+/* Item aktif: background cokelat tua transparan + teks gold (Figma [60:1007]) */
+.navbar-nav .nav-link.active,
+.navbar-nav .nav-item.active > .nav-link {
+  background-color: rgba(48, 23, 5, 0.85) !important;
+  color: #e6a700 !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.navbar-nav .nav-link.active .nav-icon,
+.navbar-nav .nav-item.active > .nav-link .nav-icon {
+  background-color: #e6a700 !important;
+}
+
+.navbar-nav .nav-link i {
+  color: inherit;
+  font-size: 1.05em;
+}
+
+.nav-link__icon {
+  opacity: 0.9;
+}
+
+/* Tombol Utility Rounded Emas (Theme Switch & Sound) */
+.navbar-btn-util {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 24px;
+  background: rgba(246, 230, 204, 0.22);
+  border: 1px solid rgba(230, 167, 0, 0.4);
+  border-radius: 8px;
+  box-shadow: 0 2px 0 #e6a700;
+  color: #e6a700 !important;
+  padding: 0;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-size: 12px;
+}
+
+.navbar-btn-util:hover {
+  background: rgba(246, 230, 204, 0.35);
+  box-shadow: 0 2px 0 #ffc107;
+  color: #ffc107 !important;
+}
+
+.navbar-btn-util:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #e6a700;
+}
+
+/* Sound Switch Button States */
+.navbar-btn-util.sound-switch {
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+/* State: MUTED / OFF */
+.navbar-btn-util.sound-switch.is-muted {
+  background: rgba(30, 15, 5, 0.45) !important;
+  border: 1px solid rgba(135, 74, 27, 0.5) !important;
+  color: #a88a6d !important;
+  box-shadow: none !important;
+  opacity: 0.75;
+}
+
+.navbar-btn-util.sound-switch.is-muted:hover {
+  opacity: 1;
+  color: #f6e6cc !important;
+  border-color: rgba(230, 167, 0, 0.5) !important;
+  box-shadow: 0 1px 0 rgba(230, 167, 0, 0.3) !important;
+}
+
+/* State: PLAYING / ON */
+.navbar-btn-util.sound-switch.is-playing {
+  background: rgba(230, 167, 0, 0.28) !important;
+  border: 1px solid #e6a700 !important;
+  color: #ffc107 !important;
+  box-shadow: 0 0 8px rgba(230, 167, 0, 0.6), 0 2px 0 #e6a700 !important;
+  opacity: 1;
+}
+
+.navbar-btn-util.sound-switch.is-playing:hover {
+  background: rgba(230, 167, 0, 0.42) !important;
+  box-shadow: 0 0 12px rgba(255, 193, 7, 0.8), 0 2px 0 #ffc107 !important;
+}
+
+.navbar-btn-util.sound-switch.is-playing i {
+  animation: audioPulse 1.2s infinite ease-in-out;
+}
+
+@keyframes audioPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+
+
+
+/* Chip profil / notifikasi di kanan */
+.navbar-nav .badge-notification {
+  background-color: var(--c-danger) !important;
+  font-family: var(--font-display);
+  font-size: 9.5px;
+}
+
+.navbar-toggler {
+  border: var(--bw-accent) solid var(--c-border-soft);
+  padding: var(--sp-1) var(--sp-3);
+}
+
+.navbar-toggler:focus {
+  box-shadow: none;
+}
+
+/* Menu collapse di layar kecil: latar kayu */
+@media (max-width: 767.98px) {
+  .navbar {
+    height: auto;
+    min-height: var(--h-navbar);
+  }
+
+  .navbar-collapse {
+    background-color: #784017;
+    background-image: url('../img/wood-navbar.png');
+    background-repeat: repeat;
+    background-size: auto 80px;
+    border: 2px solid #2a0a03;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+    padding: 16px;
+    margin-top: 10px;
+    margin-bottom: 12px;
+  }
+
+  .navbar-nav {
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .navbar-nav .nav-link {
+    justify-content: flex-start;
+  }
+
+  .navbar-status {
+    margin-left: 0;
+    align-self: flex-start;
+  }
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+
+.footer {
+  flex-shrink: 0;
+  background-color: var(--c-wood);
+  color: var(--c-text-on-wood);
+  border-top: var(--bw-nav) solid var(--c-border);
+  padding: var(--sp-8) 0;
+  margin-top: var(--sp-13);
+}
+
+.footer a,
+.footer .text-secondary,
+.footer .text-muted {
+  color: var(--c-accent-soft) !important;
+  font-family: var(--font-display);
+  font-size: var(--fs-caption);
+  text-decoration: none;
+}
+
+.footer a:hover {
+  color: var(--c-accent) !important;
+}
+
+/* ==========================================================================
+   Parallax — dipakai di halaman hero
+   Lapisan diambil dari Figma (node 40:1340). Ilustrasinya besar karena
+   memang dirancang untuk latar berukuran penuh.
+   ========================================================================== */
+
+.parallax {
+  position: relative;
+  overflow: hidden;
+  /* Latar langit: gradasi dari p10 yang gelap ke p4 yang terang */
+  background-color: #1b2a41;
+}
+
+.parallax__layer {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat-x;
+  background-position: bottom center;
+  background-size: auto 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+.parallax__stars {
+  background-image: url("../img/parallax/p2.png");
+  background-size: auto 60%;
+  background-position: top center;
+  opacity: 0.8;
+}
+
+.parallax__far {
+  background-image: url("../img/parallax/p4.png");
+  opacity: calc(var(--parallax-opacity) * 0.5);
+}
+
+.parallax__mid {
+  background-image: url("../img/parallax/p6.png");
+  opacity: calc(var(--parallax-opacity) * 0.75);
+}
+
+.parallax__near {
+  background-image: url("../img/parallax/p8.png");
+  opacity: var(--parallax-opacity);
+}
+
+.parallax__content {
+  position: relative;
+  z-index: 2;
+}
+
+/* ==========================================================================
+   Dekorasi
+   Sprite dari Figma dipakai sebagai hiasan sudut. Posisinya absolut supaya
+   tidak menggeser aliran konten.
+   ========================================================================== */
+
+.deco {
+  position: absolute;
+  pointer-events: none;
+  image-rendering: pixelated;
+  user-select: none;
+}
+
+.deco--bottom-left { bottom: 0; left: 0; }
+.deco--bottom-right { bottom: 0; right: 0; }
+
+/* ==========================================================================
+   Kepala halaman dalam
+
+   Pita kayu bergaris dengan judul besar di atasnya. Teksturnya digambar
+   dengan CSS, bukan gambar: sprite makanan yang dipakai Figma tidak ikut
+   terekspor (lihat catatan di components/page_head.html).
+   ========================================================================== */
+
+.page-head {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-bottom: var(--bw-nav) solid var(--c-border);
+}
+
+.page-head__banner {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  flex-direction: column;
+  background-color: #7a1414;
+}
+
+/* Tiap papan: dasar kayu merah + garis gelap di tepi atas/bawah supaya
+   terbaca sebagai papan terpisah, seperti pita di Figma. */
+.page-head__plank {
+  flex: 1;
+  border-top: 3px solid rgba(0, 0, 0, 0.35);
+  border-bottom: 3px solid rgba(0, 0, 0, 0.35);
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 0 6px,
+    rgba(0, 0, 0, 0.05) 6px 12px
+  );
+}
+
+.page-head__plank:first-child {
+  border-top: 0;
+}
+
+.page-head__plank:last-child {
+  border-bottom: 0;
+}
+
+/* Lapisan gelap supaya judul putih tetap kontras di atas tekstur ramai */
+.page-head::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: rgba(60, 10, 10, 0.45);
+}
+
+.page-head--wood .page-head__banner {
+  background-color: var(--c-wood);
+}
+
+.page-head--wood::after {
+  background-color: rgba(48, 23, 5, 0.55);
+}
+
+.page-head__inner {
+  padding: var(--sp-13) 0;
+  text-align: center;
+}
+
+.page-head__title {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 4.2vw, 40px);
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+  margin: 0;
+  /* Bayangan keras, bukan blur, supaya konsisten dengan gaya pixel tema */
+  text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.6);
+}
+
+.page-head__subtitle {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--fs-body);
+  color: rgba(255, 255, 255, 0.9);
+  margin: var(--sp-5) 0 0;
+}
+
+/* ==========================================================================
+   Footer Sederhana (Strip Pagar & Rumput Seamless + Bar Kayu Kredensial)
+   ========================================================================== */
+
+.site-footer {
+  position: relative;
+  width: 100%;
+  margin-top: var(--sp-12);
+  padding: 0;
+  background-color: transparent;
+  border-top: none;
+  overflow: hidden;
+}
+
+.site-footer__ground {
+  position: relative;
+  width: 100%;
+  min-height: 222px;
+  background-repeat: repeat-x;
+  background-position: center bottom;
+  background-size: 909px 222px;
+  image-rendering: pixelated;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 20px;
+}
+
+.site-footer__container {
+  width: 100%;
+  max-width: var(--w-content-max);
+  padding-left: var(--sp-5);
+  padding-right: var(--sp-5);
+}
+
+.site-footer__credits {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: var(--sp-4);
+  padding: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+}
+
+.site-footer__org {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: #ffffff;
+  text-shadow:
+    -1.5px -1.5px 0 #2a0a03,
+     1.5px -1.5px 0 #2a0a03,
+    -1.5px  1.5px 0 #2a0a03,
+     1.5px  1.5px 0 #2a0a03,
+     2px    2px   0 #000000;
+  margin: 0;
+  text-transform: uppercase;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.site-footer__powered {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 13px;
+  color: #240d04;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75), 0 0 4px rgba(255, 230, 160, 0.9);
+  margin: 0;
+  line-height: 1.2;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.site-footer__powered a {
+  color: #8c3b00;
+  font-weight: 900;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease;
+}
+
+.site-footer__powered a:hover,
+.site-footer__powered a:focus-visible {
+  color: #000000;
+}
+
+@media (max-width: 767.98px) {
+  .site-footer__ground {
+    min-height: 230px;
+    padding-bottom: 14px;
+  }
+
+  .site-footer__credits {
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .site-footer__org,
+  .site-footer__powered {
+    text-align: center;
+    white-space: normal;
+  }
+}
+
+/* ==========================================================================
+   Halaman autentikasi
+   Dua kolom: ajakan di kiri, panel formulir di kanan.
+   ========================================================================== */
+
+.auth {
+  padding: var(--sp-12) 0;
+}
+
+.auth__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-11);
+  align-items: start;
+}
+
+.auth__eyebrow {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-text);
+  background-color: var(--c-card);
+  border: var(--bw) solid var(--c-border);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-hard);
+  padding: var(--sp-3) var(--sp-5);
+  margin: 0 0 var(--sp-7);
+}
+
+.auth__headline {
+  font-family: var(--font-display);
+  font-size: clamp(18px, 2.6vw, 30px);
+  line-height: 1.4;
+  color: var(--c-text);
+  margin: 0 0 var(--sp-6);
+}
+
+.auth__lede {
+  font-size: var(--fs-body);
+  line-height: 1.75;
+  color: var(--c-text);
+  max-width: 42ch;
+  margin: 0 0 var(--sp-8);
+}
+
+.auth__note {
+  margin: 0 0 var(--sp-8);
+  padding: var(--sp-6);
+  background-color: var(--c-card);
+  border: var(--bw) solid var(--c-border);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-hard);
+}
+
+.auth__note-title {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-text);
+  margin: 0 0 var(--sp-4);
+}
+
+.auth__note-title::before {
+  content: "\2726"; /* bintang kecil, seperti di Figma */
+  color: var(--c-accent);
+  margin-right: var(--sp-2);
+}
+
+.auth__note-body {
+  font-size: var(--fs-caption);
+  font-style: italic;
+  line-height: 1.7;
+  margin: 0 0 var(--sp-4);
+}
+
+.auth__note-by {
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--c-text-muted);
+}
+
+.auth__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-6);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--fs-nano);
+  color: var(--c-text);
+  margin: 0;
+}
+
+.auth__tags i {
+  color: var(--c-accent);
+}
+
+/* --- Panel formulir --- */
+
+.auth__panel {
+  padding: var(--sp-9) var(--sp-8) var(--sp-8);
+}
+
+.auth__crest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  color: var(--c-text);
+  margin-bottom: var(--sp-6);
+}
+
+.auth__crest i {
+  font-size: 18px;
+}
+
+.auth__crest-line {
+  flex: 1;
+  max-width: 96px;
+  height: 2px;
+  background-color: var(--c-border);
+  opacity: 0.35;
+}
+
+.auth__welcome {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--c-text-muted);
+  margin: 0 0 var(--sp-4);
+}
+
+.auth__title {
+  font-family: var(--font-display);
+  font-size: clamp(16px, 2vw, 22px);
+  line-height: 1.4;
+  text-align: center;
+  color: var(--c-text);
+  margin: 0 0 var(--sp-4);
+}
+
+.auth__subtitle {
+  font-size: var(--fs-caption);
+  line-height: 1.6;
+  text-align: center;
+  color: var(--c-text-muted);
+  margin: 0 0 var(--sp-8);
+}
+
+.auth__form {
+  display: grid;
+  gap: var(--sp-5);
+}
+
+.auth__field {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.auth__label {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: var(--fs-caption);
+  color: var(--c-text);
+}
+
+.auth__input {
+  width: 100%;
+  padding: var(--sp-4) var(--sp-5);
+  font-family: var(--font-body);
+  font-size: var(--fs-caption);
+  color: var(--c-text);
+  background-color: #fff;
+  border: var(--bw) solid var(--c-border);
+  border-radius: var(--r-md);
+}
+
+.auth__input::placeholder {
+  color: var(--c-text-muted);
+  opacity: 0.75;
+}
+
+.auth__input:focus {
+  border-color: var(--c-accent);
+  box-shadow: 0 0 0 3px rgba(230, 167, 0, 0.28);
+  outline: none;
+}
+
+/* Pembungkus untuk menaruh tombol "Lihat" di dalam kotak password */
+.auth__input-wrap {
+  position: relative;
+}
+
+.auth__input-wrap .auth__input {
+  padding-right: 72px;
+}
+
+.auth__reveal {
+  position: absolute;
+  top: 50%;
+  right: var(--sp-2);
+  transform: translateY(-50%);
+  padding: var(--sp-2) var(--sp-3);
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: var(--fs-nano);
+  color: var(--c-text);
+  background: none;
+  border: 0;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.auth__reveal:hover {
+  color: var(--c-accent);
+}
+
+.auth__row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.auth__link {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: var(--fs-caption);
+  color: var(--c-score);
+  text-decoration: underline;
+}
+
+.auth__link:hover {
+  color: var(--c-accent);
+}
+
+.auth__submit {
+  display: block;
+  width: 100%;
+  padding: var(--sp-5);
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: var(--fs-caption);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.auth__alt {
+  margin: var(--sp-7) 0 0;
+  padding-top: var(--sp-6);
+  border-top: 1px solid var(--c-border);
+  text-align: center;
+  font-size: var(--fs-caption);
+  color: var(--c-text-muted);
+}
+
+.auth__tos {
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--c-text-muted);
+  margin: 0;
+}
+
+/* --- Varian satu kolom (reset password) --- */
+
+.auth-simple {
+  padding: var(--sp-11) 0;
+  display: flex;
+  justify-content: center;
+}
+
+.auth-simple__panel {
+  width: 100%;
+  max-width: 560px;
+  padding: var(--sp-9) var(--sp-8) var(--sp-8);
+}
+
+@media (max-width: 899.98px) {
+  .auth__grid {
+    grid-template-columns: 1fr;
+    gap: var(--sp-8);
+  }
+
+  /* Kolom ajakan hanya hiasan; di layar sempit panel formulir lebih penting */
+  .auth__aside {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Kotak pesan (alert)
+
+   Bootstrap memberi alert-info warna teks yang terlalu pudar di atas latar
+   krem tema ini, sehingga pesan penting seperti "email belum dikonfigurasi"
+   nyaris tidak terbaca. Kita pertegas: latar terang, teks gelap, border tebal.
+   ========================================================================== */
+
+.alert {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--fs-caption);
+  line-height: 1.6;
+  color: var(--c-text);
+  background-color: var(--c-card);
+  border: var(--bw) solid var(--c-border);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-hard);
+  padding: var(--sp-6) var(--sp-7);
+}
+
+.alert-info {
+  border-left: 8px solid var(--c-accent);
+}
+
+.alert-danger {
+  border-left: 8px solid var(--c-danger);
+}
+
+.alert-success {
+  border-left: 8px solid var(--c-success);
+}
+
+.alert .btn-close {
+  opacity: 0.6;
+}
+
+.alert .btn-close:hover {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Papan challenge & papan skor
+   ========================================================================== */
+
+.board-page {
+  max-width: 920px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: var(--sp-10) var(--sp-4) var(--sp-13);
+}
+
+/* --- Ringkasan progres (Figma [91:75]) ----------------------------------- */
+
+.board-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  padding: 12px 18px;
+  margin-bottom: var(--sp-10);
+  background-color: var(--c-surface);
+  border: var(--bw) solid var(--c-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-hard);
+}
+
+.board-progress__label {
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #7d6b5e;
+  white-space: nowrap;
+}
+
+.board-progress__track {
+  flex: 1;
+  height: 16px;
+  background-color: #e6c2a1;
+  border: 1.5px solid #4d3d33;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.board-progress__fill {
+  height: 100%;
+  background-color: #1faa00;
+  border-right: 1.5px solid #4d3d33;
+  transition: width 0.35s ease;
+}
+
+.board-progress__count {
+  font-family: var(--font-display);
+  font-size: 10px;
+  color: #2e7d32;
+  white-space: nowrap;
+}
+
+.board-progress__count strong {
+  font-family: inherit;
+  font-weight: normal;
+}
+
+.board-progress__word {
+  margin-left: var(--sp-2);
+}
+
+@media (max-width: 575.98px) {
+  .board-progress {
+    flex-wrap: wrap;
+    gap: var(--sp-3);
+  }
+  .board-progress__track {
+    order: 3;
+    width: 100%;
+    flex-basis: 100%;
+  }
+}
+
+/* --- Kelompok kategori (Figma [91:84], [91:166], dll) -------------------- */
+
+.challenge-group {
+  --cat-color: #7d6b5e;
+  margin-bottom: var(--sp-10);
+}
+
+.challenge-group--crypto { --cat-color: #c66584; }
+.challenge-group--forensics,
+.challenge-group--forensic { --cat-color: #6c5b7b; }
+.challenge-group--web { --cat-color: #729b51; }
+.challenge-group--pwn,
+.challenge-group--binary-exploitation { --cat-color: #c92e2e; }
+.challenge-group--reverse-engineering,
+.challenge-group--reverse,
+.challenge-group--rev { --cat-color: #4c85ab; }
+.challenge-group--misc,
+.challenge-group--miscellaneous { --cat-color: #a8a878; }
+
+.challenge-group__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-6);
+}
+
+.challenge-group__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background-color: var(--cat-color);
+  color: #ffffff;
+  padding: 8px 18px;
+  border-radius: 10px;
+  box-shadow: 2px 2px 0 rgba(77, 61, 51, 0.4);
+}
+
+.challenge-group__badge-text {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.challenge-group__badge-count {
+  font-family: var(--font-display);
+  font-size: 9px;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 3px 8px;
+  border-radius: 6px;
+  color: #ffffff;
+}
+
+.challenge-group__rule {
+  flex: 1;
+  height: 4px;
+  background-color: var(--cat-color);
+  border-radius: 2px;
+  opacity: 0.85;
+}
+
+.challenge-group__meta {
+  font-family: var(--font-display);
+  font-size: 10px;
+  color: var(--c-text-muted);
+  white-space: nowrap;
+}
+
+/* --- Kisi tantangan: 4 kolom persis Figma [91:95] ------------------------ */
+
+.challenge-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 860px) {
+  .challenge-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .challenge-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .challenge-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+/* --- Kartu challenge (Figma [91:96], [91:133]) -------------------------- */
+
+.challenge-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 175px;
+  padding: 20px 14px 16px;
+  font-family: inherit;
+  text-align: center;
+  color: var(--c-text);
+  background-color: #fcf8f2;
+  border: 2px solid #4d3d33;
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 #4d3d33;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.challenge-card:hover,
+.challenge-card:focus-visible {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 #4d3d33;
+}
+
+.challenge-card:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 #4d3d33;
+}
+
+/* Sudah dipecahkan: latar hijau pucat persis Figma #D4E5C4 */
+.challenge-card--solved {
+  background-color: #d4e5c4;
+}
+
+/* Pita sudut SOLVED persis Figma [106:2537] */
+.challenge-card__ribbon {
+  position: absolute;
+  top: 13px;
+  right: -32px;
+  width: 110px;
+  transform: rotate(45deg);
+  background-color: #4caf50;
+  border-top: 1.2px solid #2e7d32;
+  border-bottom: 1.2px solid #2e7d32;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.challenge-card__ribbon span {
+  font-family: var(--font-display);
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: #ffffff;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* Kotak ikon retro di bagian atas kartu persis Figma [91:100] */
+.challenge-card__icon-box {
+  width: 58px;
+  height: 58px;
+  border: 2.5px solid #4d3d33;
+  border-radius: 10px;
+  background-color: #f6e6cc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease;
+}
+
+.challenge-card--solved .challenge-card__icon-box {
+  background-color: #e8f1dc;
+}
+
+.challenge-card__icon {
+  width: 32px;
+  height: 32px;
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* Judul challenge di tengah kartu (Nunito ExtraBold 14px) */
+.challenge-card__name {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1.25;
+  color: #4d3d33;
+  text-align: center;
+  margin: 10px 0 8px;
+  word-break: break-word;
+  max-width: 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Poin challenge di bawah kartu (Press Start 2P 16px) */
+.challenge-card__value {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.challenge-card__points {
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1;
+  color: #1d3557;
+  letter-spacing: 0.5px;
+}
+
+.challenge-card--solved .challenge-card__points {
+  color: #2e7d32;
+}
+
+/* --- Papan skor: bracket, hall of fame, daftar --------------------------- */
+
+.board-brackets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-9);
+}
+
+.board-brackets__btn {
+  font-family: var(--font-display);
+  font-size: 11px;
+  color: var(--c-text);
+  background-color: var(--c-card);
+  border: var(--bw) solid var(--c-border);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-hard);
+  padding: var(--sp-4) var(--sp-5);
+  cursor: pointer;
+}
+
+.board-brackets__btn--on {
+  color: var(--c-text-on-wood);
+  background-color: var(--c-wood);
+}
+
+.hall {
+  padding: var(--sp-9) var(--sp-7) var(--sp-7);
+  margin-bottom: var(--sp-10);
+  background-color: var(--c-card);
+  border: var(--bw) solid var(--c-border);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-hard);
+}
+
+.hall__title,
+.board-list__title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-5);
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-text);
+  margin: 0 0 var(--sp-9);
+}
+
+.hall__star {
+  color: var(--c-accent);
+}
+
+.hall__podium {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: end;
+  justify-items: center;
+  gap: var(--sp-5);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.hall__entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  text-align: center;
+}
+
+.hall__slot--2 .hall__crown { color: #b8c4cc; } /* perak */
+.hall__slot--1 .hall__crown { color: #e6a700; } /* emas  */
+.hall__slot--3 .hall__crown { color: #c47a3f; } /* perunggu */
+
+.hall__crown {
+  font-size: 22px;
+}
+
+.hall__name {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: var(--fs-caption);
+  color: var(--c-text);
+  word-break: break-word;
+}
+
+.hall__score {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--c-text-muted);
+}
+
+.hall__plinth {
+  display: grid;
+  place-items: start center;
+  width: 100%;
+  padding-top: var(--sp-4);
+  background-color: var(--c-wood);
+  border: var(--bw) solid var(--c-border);
+  border-bottom: 0;
+  border-radius: var(--r-md) var(--r-md) 0 0;
+}
+
+.hall__slot--1 .hall__plinth { height: 108px; }
+.hall__slot--2 .hall__plinth { height: 78px; }
+.hall__slot--3 .hall__plinth { height: 58px; }
+
+.hall__rank {
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  color: var(--c-text-on-wood);
+}
+
+.board-list__title {
+  margin-top: var(--sp-9);
+}
+
+.board-list__rule {
+  flex: 1;
+  max-width: 120px;
+  height: 2px;
+  background-color: var(--c-border);
+  opacity: 0.3;
+}
+
+.board-list__items {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-4) var(--sp-6);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.board-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-5);
+  background-color: var(--c-card);
+  border: var(--bw) solid var(--c-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-hard);
+}
+
+.board-row__rank {
+  flex: 0 0 24px;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--c-text-muted);
+  text-align: right;
+}
+
+.board-row__badge {
+  display: grid;
+  place-items: center;
+  flex: 0 0 26px;
+  height: 26px;
+  color: var(--c-text-on-wood);
+  background-color: var(--c-wood);
+  border-radius: var(--r-sm);
+  font-size: 12px;
+}
+
+.board-row__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.board-row__name {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: var(--fs-caption);
+  color: var(--c-text);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.board-row__name:hover {
+  color: var(--c-wood);
+  text-decoration: underline;
+}
+
+.board-row__bar {
+  height: 6px;
+  background-color: var(--c-progress-track);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.board-row__bar-fill {
+  display: block;
+  height: 100%;
+  background-color: var(--c-progress-fill);
+}
+
+.board-row__score {
+  flex: 0 0 auto;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: var(--fs-caption);
+  color: var(--c-score);
+}
+
+.board-row__score small {
+  font-size: 11px;
+  color: var(--c-text-muted);
+}
+
+.board-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-5);
+  margin-top: var(--sp-9);
+}
+
+.board-pager__btn {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 11px; /* Figma [111:300] Prev/Next */
+  letter-spacing: 0.04em;
+  color: var(--c-text-on-wood);
+  background-color: var(--c-wood);
+  border: var(--bw) solid var(--c-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-hard);
+  padding: 10px 18px;
+  cursor: pointer;
+}
+
+.board-pager__btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Halaman /users dan /teams memakai paginasi berbasis tautan (server-side),
+   bukan tombol Alpine. Karena itu gaya yang sama juga harus berlaku untuk
+   <a>, dan keadaan "mati" ditandai kelas --off. */
+a.board-pager__btn {
+  text-decoration: none;
+  display: inline-block;
+}
+
+.board-pager__btn--off {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Pemilih halaman bergaya chip kayu, senada tombol di sebelahnya. */
+.board-pager__select {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: var(--fs-caption);
+  color: var(--c-text-on-wood);
+  background-color: var(--c-wood);
+  border: var(--bw) solid var(--c-border);
+  border-radius: var(--r-sm);
+  padding: var(--sp-2) var(--sp-3);
+  cursor: pointer;
+}
+
+.board-pager__state {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 11px; /* Figma [111:302] 1 / 10 */
+  letter-spacing: 0.04em;
+  color: var(--c-text);
+}
+
+.board-empty {
+  font-family: var(--font-body);
+  font-weight: 700;
+  text-align: center;
+  color: var(--c-text-muted);
+  padding: var(--sp-13) 0;
+}
+
+@media (max-width: 767.98px) {
+  .board-list__items {
+    grid-template-columns: 1fr;
+  }
+
+  .challenge-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+
+  .hall__podium {
+    gap: var(--sp-2);
+  }
+
+  .hall__slot--1 .hall__plinth { height: 84px; }
+  .hall__slot--2 .hall__plinth { height: 62px; }
+  .hall__slot--3 .hall__plinth { height: 48px; }
+}
+
+/* ==========================================================================
+   Komponen umum bergaya pixel
+   ========================================================================== */
+
+.card,
+.pixel-panel {
+  background-color: var(--c-card);
+  border: var(--bw) solid var(--c-border);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-hard);
+}
+
+.btn-primary {
+  background-color: var(--c-wood);
+  border-color: var(--c-border);
+  color: var(--c-text-on-wood);
+}
+
+.btn-primary:hover {
+  background-color: #8b5a34;
+  border-color: var(--c-border);
+  color: var(--c-text-on-wood);
+}
+
+.btn-success {
+  background-color: var(--c-progress-fill);
+  border-color: var(--c-border);
+  color: #fff;
+}
+
+/* Judul bagian dengan garis pemisah, seperti di Figma */
+.section-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  color: var(--c-text);
+  margin-bottom: var(--sp-7);
+}
+
+hr {
+  border-color: var(--c-border);
+  opacity: 0.25;
+}
+
+/* ==========================================================================
+   Daftar peserta — dipakai bersama oleh /users dan /teams
+
+   Kedua halaman memakai struktur yang sama (kolom pencarian, tabel bergaris
+   zebra dengan kepala kayu, lalu paginasi). Gaya di bawah ini dipakai
+   bersama supaya keduanya tidak bisa berbeda diam-diam.
+
+   Catatan: pemilih `.table` di bawah menimpa tabel Bootstrap bawaan core,
+   jadi warna zebra dan kepala tabel ditentukan di sini, bukan oleh
+   `table-striped`.
+   ========================================================================== */
+
+.roster {
+  margin-bottom: var(--sp-10);
+}
+
+/* --- Baris pencarian ------------------------------------------------------ */
+
+.roster__search {
+  display: flex;
+  gap: var(--sp-4);
+  align-items: stretch;
+  margin-bottom: var(--sp-7);
+  flex-wrap: wrap;
+}
+
+.roster__field {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+/* --- Custom Retro Dropdown (Figma [111:274] & [111:288]) ------------------ */
+
+.custom-dropdown {
+  position: relative;
+  display: inline-block;
+  user-select: none;
+}
+
+.custom-dropdown__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 128px;
+  height: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  font-family: var(--font-display); /* Press Start 2P */
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: #f7efe2;
+  background-color: #9a6337; /* Warm wood brown matching Figma 111:274 */
+  border: 2.5px solid #4d3d33;
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 #4d3d33;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.12s ease, transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.custom-dropdown__toggle:hover,
+.custom-dropdown__toggle:focus-visible {
+  background-color: #824f26;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #4d3d33;
+}
+
+.custom-dropdown__toggle:active,
+.custom-dropdown--open .custom-dropdown__toggle {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #4d3d33;
+}
+
+.custom-dropdown__label {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.custom-dropdown__arrow {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  color: #f7efe2;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  flex-shrink: 0;
+}
+
+.custom-dropdown--open .custom-dropdown__arrow,
+.custom-dropdown__arrow--open {
+  transform: rotate(180deg);
+}
+
+/* Panel dropdown retro persis Figma [111:288] & nameDropdown */
+.custom-dropdown__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 195px;
+  background-color: #f7efe2; /* Light peach/cream parchment */
+  border: 2.5px solid #4d3d33;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #1c130d;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  z-index: 100;
+  overflow: hidden;
+  animation: dropdownPop 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes dropdownPop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.custom-dropdown__item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 18px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 15.5px;
+  line-height: 1.2;
+  color: #3c2e24;
+  background-color: transparent;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+  border-bottom: 1.5px solid #e6d7c3;
+  user-select: none;
+}
+
+.custom-dropdown__item:last-child {
+  border-bottom: none;
+}
+
+.custom-dropdown__item:hover,
+.custom-dropdown__item:focus-visible {
+  background-color: #ecdcc6;
+  color: #241710;
+}
+
+.custom-dropdown__item--selected {
+  background-color: rgba(154, 99, 55, 0.14);
+  font-weight: 800;
+}
+
+.custom-dropdown__item-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  image-rendering: auto;
+  flex-shrink: 0;
+}
+
+.custom-dropdown__item-text {
+  font-family: inherit;
+  font-weight: inherit;
+  color: inherit;
+}
+
+.roster__query {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+/* Pemilih kolom ("Name ▾") — dibuat seperti chip kayu, bukan select polos. */
+.roster__select {
+  height: 100%;
+  min-height: 44px;
+  padding: 0 var(--sp-6) 0 var(--sp-5);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--fs-caption);
+  color: var(--c-text-on-wood);
+  background-color: var(--c-wood);
+  border: var(--bw) solid var(--c-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-hard);
+  appearance: none;
+  background-image: none;
+  cursor: pointer;
+}
+
+.roster__input {
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
+  padding: 0 var(--sp-5);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  color: var(--c-text);
+  background-color: var(--c-card);
+  border: var(--bw) solid var(--c-border);
+  border-radius: var(--r-md);
+}
+
+.roster__input::placeholder {
+  color: var(--c-text-muted);
+}
+
+.roster__input:focus-visible,
+.roster__select:focus-visible {
+  outline: 3px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+.roster__submit {
+  flex: 0 0 auto;
+  min-width: 118px;
+  min-height: 48px;
+  padding: 0 20px;
+  font-family: var(--font-display);
+  font-size: 12px; /* Figma [111:287] CARI/SEARCH */
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-text-on-wood);
+  background-color: var(--c-wood);
+  border: var(--bw) solid var(--c-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-hard);
+  cursor: pointer;
+}
+
+.roster__submit:hover {
+  background-color: #8b5a34;
+}
+
+.roster__submit:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--c-shadow);
+}
+
+/* --- Hasil pencarian ------------------------------------------------------ */
+
+.roster__meta {
+  margin: calc(-1 * var(--sp-4)) 0 var(--sp-5);
+  font-size: var(--fs-caption);
+  color: var(--c-text-muted);
+  text-align: center;
+}
+
+/* --- Tabel ---------------------------------------------------------------- */
+
+.pixel-table-wrap {
+  border: var(--bw) solid var(--c-border);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-hard);
+  overflow: hidden;
+  background-color: var(--c-card);
+}
+
+table.pixel-table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  color: var(--c-text);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+}
+
+table.pixel-table > thead > tr > th {
+  padding: 14px 18px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 10.5px; /* Figma [111:222] TEAM, WEBSITE, AFFILIATION, COUNTRY */
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--c-text-on-wood);
+  background-color: #6f4527; /* kayu gelap, seperti kepala tabel di Figma */
+  border: 0;
+  border-bottom: var(--bw) solid var(--c-border);
+}
+
+/* Kolom angka/wang/wilayah rata tengah; kolom nama tetap kiri. */
+table.pixel-table > thead > tr > th:not(:first-child),
+table.pixel-table > tbody > tr > td:not(:first-child) {
+  text-align: center;
+}
+
+table.pixel-table > tbody > tr > td {
+  padding: 12px 18px;
+  font-size: 15px; /* Figma [111:232] 15px */
+  border: 0;
+  border-bottom: 1px solid rgba(77, 61, 51, 0.18);
+  vertical-align: middle;
+}
+
+table.pixel-table > tbody > tr:nth-child(even) > td {
+  background-color: #f3ece0; /* zebra lembut, senada kertas */
+}
+
+table.pixel-table > tbody > tr:last-child > td {
+  border-bottom: 0;
+}
+
+table.pixel-table a {
+  color: var(--c-score);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+table.pixel-table a:hover {
+  text-decoration: underline;
+}
+
+.roster__country {
+  white-space: nowrap;
+}
+
+.roster__flag {
+  margin-right: var(--sp-1);
+}
+
+.roster__ext {
+  color: var(--c-text-muted);
+}
+
+.roster__empty {
+  padding: var(--sp-9) var(--sp-5);
+  text-align: center;
+  color: var(--c-text-muted);
+}
+
+/* Lencana bracket / Official — dibuat chip kecil bergaya sama. */
+.pixel-badge {
+  display: inline-block;
+  margin-left: var(--sp-3);
+  padding: 3px 8px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-text-on-wood);
+  background-color: var(--c-wood);
+  border: 2px solid var(--c-border);
+  border-radius: var(--r-sm);
+  vertical-align: middle;
+}
+
+/* ==========================================================================
+   Modal detail challenge (Figma frame [113:347])
+   ========================================================================== */
+
+.challenge-modal {
+  max-width: 460px;
+  margin: 0 auto;
+  border: 3.5px solid #4d3d33;
+  border-radius: 10px;
+  background-color: #fcf8f2;
+  color: #4d3d33;
+  box-shadow: 0 7px 0 rgba(0, 0, 0, 0.25), 0 0 0 3px #a06a3f;
+  position: relative;
+}
+
+.challenge-modal .modal-body {
+  padding: 24px 28px 32px;
+}
+
+.challenge-modal__close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 10px;
+  color: #ffffff;
+  background-color: #c0392b;
+  border: 2.5px solid #4d3d33;
+  border-radius: 4px;
+  box-shadow: 0 2px 0 #7a1d13;
+  cursor: pointer;
+  z-index: 5;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.challenge-modal__close:hover {
+  filter: brightness(1.08);
+}
+
+.challenge-modal__close:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0 1px 0 #7a1d13;
+}
+
+/* --- Tab: Challenge | Solves | Solution (Figma [113:348]) --------------- */
+
+.challenge-modal__tabs {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  border-bottom: none;
+  margin-bottom: 20px;
+  padding: 0;
+}
+
+.challenge-modal__tabs .nav-link {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 2.5px solid #434343;
+  background-color: #ebe4cd;
+  color: #5d5d5d;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  transition: none;
+}
+
+.challenge-modal__tabs .nav-link.active {
+  background-color: #a06a3f;
+  color: #f6e6cc;
+  box-shadow: 0 3px 0 #6e4424;
+}
+
+/* --- Kepala panel utama (Figma [113:353]) ----------------------------- */
+
+.challenge-modal__name {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 26px;
+  color: #2d2d2d;
+  text-align: center;
+  margin-bottom: 4px;
+  line-height: 1.2;
+}
+
+.challenge-modal__value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 20px;
+  color: #2d2d2d;
+  margin-bottom: 10px;
+}
+
+.challenge-modal__tags {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.challenge-modal__tags .challenge-tag {
+  display: inline-block;
+  padding: 3px 14px;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 12px;
+  color: #f6e6cc;
+  background-color: #6c94f1;
+  border: 1.5px solid #434343;
+  border-radius: 40px;
+  text-transform: none;
+}
+
+.challenge-modal__ratings {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13px;
+  color: #4d3d33;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.challenge-modal__ratings-percentage {
+  color: #7d6b5e;
+}
+
+/* --- Isi: deskripsi & ilustrasi meme (Figma [118:1123], [118:1295]) --- */
+
+.challenge-modal__desc {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #4d3d33;
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+.challenge-modal__desc img,
+.challenge-desc__illustration img,
+.challenge-illustration-img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border: 2.67px solid #4d3d33;
+  border-radius: 8px;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.15);
+  margin: 10px 0;
+}
+
+.challenge-modal__author {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+  color: #7d6b5e;
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+.challenge-modal__conn,
+.challenge-modal__attempts {
+  margin-bottom: 12px;
+  text-align: left;
+  font-family: var(--font-body);
+  color: #4d3d33;
+}
+
+.challenge-modal__conn code {
+  display: inline-block;
+  padding: 4px 8px;
+  background-color: #f0e6d6;
+  border: 1.5px solid #4d3d33;
+  border-radius: 4px;
+  color: #4d3d33;
+}
+
+.challenge-modal__hints {
+  margin-bottom: 12px;
+}
+
+.challenge-modal__hints details {
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  background-color: #f0e6d6;
+  border: 1.5px solid #4d3d33;
+  border-radius: 6px;
+}
+
+.challenge-modal__hints summary {
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* --- Berkas lampiran / Attachment (Figma [118:1040]) -------------------- */
+
+.challenge-modal__files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  justify-content: flex-start;
+}
+
+.challenge-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 14px;
+  color: #ffffff;
+  background-color: #4c85ab;
+  border: 2.67px solid #4d3d33;
+  border-radius: 8px;
+  box-shadow: 0 4px 0 #325b77;
+  text-decoration: none;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.challenge-file:hover {
+  color: #ffffff;
+  background-color: #44779a;
+}
+
+.challenge-file:active {
+  transform: translate(1px, 2px);
+  box-shadow: 0 2px 0 #325b77;
+}
+
+.challenge-file span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Kolom AI Source + Solver/Script (Figma [118:1044], [118:1049]) ---- */
+
+.tecart-capture-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  text-align: left;
+}
+
+.tecart-capture__label {
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: #4d3d33;
+  margin-top: 6px;
+  margin-bottom: 2px;
+  text-transform: uppercase;
+}
+
+.tecart-capture__required {
+  color: #c0392b;
+  font-weight: bold;
+}
+
+.tecart-capture__text {
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13.5px;
+  color: #4d3d33;
+  background-color: #fcf8f2;
+  border: 2.67px solid #4d3d33;
+  border-radius: 8px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.tecart-capture__text:focus {
+  border-color: #a06a3f;
+  background-color: #ffffff;
+}
+
+.tecart-capture__text::placeholder {
+  color: #a39589;
+  font-size: 13px;
+}
+
+.tecart-solver-picker {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 42px;
+  background-color: #fcf8f2;
+  border: 2.67px solid #4d3d33;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.tecart-solver-picker__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 14px;
+  font-family: var(--font-display);
+  font-size: 9px;
+  letter-spacing: 0.02em;
+  color: #4d3d33;
+  background-color: #e6c2a1;
+  border: none;
+  border-right: 1.5px solid #4d3d33;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.tecart-solver-picker__name {
+  padding: 0 12px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+  color: #7d6b5e;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.tecart-capture__hint {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 12px;
+  color: #7d6b5e;
+  margin: 2px 0 0 0;
+}
+
+/* --- Baris jawaban: Flag + Submit (Figma [118:1063]) ------------------- */
+
+.challenge-modal__submit {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 10px;
+  width: 100%;
+}
+
+.challenge-modal__flag {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 42px;
+  padding: 0 14px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14px;
+  color: #4d3d33;
+  background-color: #fcf8f2;
+  border: 2.67px solid #4d3d33;
+  border-radius: 8px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.challenge-modal__flag:focus {
+  border-color: #a06a3f;
+  background-color: #ffffff;
+}
+
+.challenge-modal__go {
+  flex: 0 0 auto;
+  height: 42px;
+  padding: 0 20px;
+  min-width: 96px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  background-color: #c0392b;
+  border: 2.67px solid #4d3d33;
+  border-radius: 8px;
+  box-shadow: 0 4px 0 #7a1d13;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+  user-select: none;
+}
+
+.challenge-modal__go:hover {
+  background-color: #b53225;
+}
+
+.challenge-modal__go:active {
+  transform: translate(1px, 2px);
+  box-shadow: 0 2px 0 #7a1d13;
+}
+
+.challenge-modal__notice .alert {
+  margin-top: 14px;
+}
+
+/* Tabel di dalam modal (submissions/solves) rata tengah. */
+.pixel-table--center > thead > tr > th,
+.pixel-table--center > tbody > tr > td {
+  text-align: center;
+}
+
+@media (max-width: 767.98px) {
+  .challenge-modal .modal-body {
+    padding: 20px 16px 24px;
+  }
+
+  .challenge-modal__submit {
+    flex-direction: row;
+  }
+}
+
+/* ==========================================================================
+   Spanduk papan skor dibekukan
+
+   Muncul di bawah navbar saat panitia sudah menyetel waktu freeze dan waktu
+   itu sudah terlewat. Karena berada di aliran normal (bukan position: fixed),
+   ia mendorong konten ke bawah alih-alih menutupinya, dan ikut tergulung
+   bersama halaman.
+
+   Warna sengaja memakai aksen dingin (biru navy dari --c-score) supaya
+   terbedakan dari elemen kayu/emas di sekitarnya — ini informasi status,
+   bukan bagian dari navigasi.
+   ========================================================================== */
+
+.freeze-banner {
+  background-color: var(--c-score);
+  border-bottom: var(--bw-nav) solid var(--c-border);
+  color: #fff;
+}
+
+.freeze-banner__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  padding-top: var(--sp-4);
+  padding-bottom: var(--sp-4);
+}
+
+.freeze-banner__icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font-size: var(--fs-body);
+  color: var(--c-score);
+  background-color: #fff;
+  border: var(--bw-accent) solid var(--c-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.freeze-banner__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.freeze-banner__title {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 1px;
+  line-height: 1.5;
+}
+
+.freeze-banner__text {
+  font-size: var(--fs-body-sm);
+  /* Putih penuh di atas navy terlalu kontras untuk teks sekunder; turunkan
+     sedikit supaya judul tetap jadi yang pertama terbaca. */
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.freeze-banner__link {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-6);
+  font-family: var(--font-display);
+  font-size: var(--fs-btn);
+  text-decoration: none;
+  color: var(--c-text);
+  background-color: var(--c-accent);
+  border: var(--bw-accent) solid var(--c-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-hard-sm);
+  white-space: nowrap;
+}
+
+.freeze-banner__link:hover,
+.freeze-banner__link:focus-visible {
+  color: var(--c-text);
+  background-color: var(--c-accent-soft);
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--c-shadow);
+}
+
+/* Di layar sempit teks penjelasan turun ke baris sendiri, dan tombolnya
+   melebar penuh supaya tetap mudah ditekan. */
+@media (max-width: 767.98px) {
+  .freeze-banner__inner {
+    flex-wrap: wrap;
+  }
+
+  .freeze-banner__body {
+    flex-basis: calc(100% - 32px - var(--sp-5));
+  }
+
+  .freeze-banner__link {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+
+/* ==========================================================================
+   TECART — Proposisi Penambahan & Penyesuaian CSS Navbar, Dropdown & Shell
+   Untuk digabungkan ke CTFd/themes/tecart/static/css/theme.css
+   ========================================================================== */
+
+/* --- 1. Custom Figma SVG Masks untuk Icon Navbar --- */
+.nav-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  vertical-align: -2px;
+  flex-shrink: 0;
+}
+
+.nav-icon--users {
+  mask-image: url("../img/icons/users.svg");
+  -webkit-mask-image: url("../img/icons/users.svg");
+}
+
+.nav-icon--scoreboard {
+  mask-image: url("../img/icons/scoreboard.svg");
+  -webkit-mask-image: url("../img/icons/scoreboard.svg");
+}
+
+.nav-icon--challenges {
+  mask-image: url("../img/icons/flag.svg");
+  -webkit-mask-image: url("../img/icons/flag.svg");
+}
+
+.nav-icon--notifications {
+  mask-image: url("../img/icons/bell.svg");
+  -webkit-mask-image: url("../img/icons/bell.svg");
+}
+
+.nav-icon--teams {
+  mask-image: url("../img/icons/shield.svg");
+  -webkit-mask-image: url("../img/icons/shield.svg");
+}
+
+.nav-icon--gear,
+.nav-icon--settings {
+  mask-image: url("../img/icons/gear.svg");
+  -webkit-mask-image: url("../img/icons/gear.svg");
+}
+
+.nav-icon--profile {
+  mask-image: url("../img/icons/profile.svg");
+  -webkit-mask-image: url("../img/icons/profile.svg");
+}
+
+.nav-icon--team {
+  mask-image: url("../img/icons/team.svg");
+  -webkit-mask-image: url("../img/icons/team.svg");
+}
+
+.nav-icon--logout {
+  mask-image: url("../img/icons/logout.svg");
+  -webkit-mask-image: url("../img/icons/logout.svg");
+}
+
+/* --- 2. Profile Dropdown Toggle Chip --- */
+.navbar-profile-dropdown {
+  position: relative;
+}
+
+.navbar-profile-dropdown .dropdown-toggle::after {
+  display: none; /* Hilangkan default bootstrap caret karena kita pakai panah pixel di template */
+}
+
+.navbar-status.dropdown-toggle {
+  cursor: pointer;
+  background-color: rgba(0, 0, 0, 0.22) !important;
+  border: 2px solid rgba(246, 230, 204, 0.4) !important;
+  border-radius: 10px !important;
+  padding: 4px 14px 4px 8px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  color: #f6e6cc !important;
+}
+
+.navbar-status.dropdown-toggle:hover,
+.navbar-status.dropdown-toggle:focus,
+.navbar-status.dropdown-toggle.show,
+.navbar-profile-dropdown.show .navbar-status.dropdown-toggle {
+  border-color: var(--c-accent);
+  background-color: rgba(48, 23, 5, 0.85);
+}
+
+.navbar-status__avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: var(--r-sm);
+  background-color: var(--c-accent);
+  color: var(--c-border);
+  overflow: hidden;
+}
+
+.navbar-status__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.navbar-status__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  line-height: 1;
+}
+
+.navbar-status__name {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--fs-caption);
+  color: var(--c-text-on-wood);
+}
+
+.navbar-status__meta {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 11px; /* Figma [60:1058] */
+  color: var(--c-accent);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.navbar-status__arrow {
+  font-size: 8px;
+  color: var(--c-accent);
+  transition: transform 0.2s ease;
+}
+
+.navbar-status.dropdown-toggle.show .navbar-status__arrow,
+.navbar-profile-dropdown.show .navbar-status__arrow {
+  transform: rotate(180deg);
+}
+
+/* --- 3. Pixel Dropdown Menu (Figma [37:1183]) --- */
+.pixel-dropdown {
+  background-color: var(--c-card) !important; /* #F6E6CC */
+  border: var(--bw-nav) solid var(--c-border) !important;
+  border-radius: var(--r-lg) !important;
+  box-shadow: 4px 4px 0 #000000 !important;
+  padding: var(--sp-2) 0 !important;
+  min-width: 180px;
+  margin-top: var(--sp-2) !important;
+}
+
+.pixel-dropdown__item {
+  display: flex !important;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-5) !important;
+  font-family: var(--font-body) !important;
+  font-size: var(--fs-caption) !important;
+  font-weight: 700 !important;
+  color: var(--c-text) !important;
+  transition: background-color 0.1s ease, color 0.1s ease;
+  border-bottom: 1px solid var(--c-progress-track);
+}
+
+.pixel-dropdown li:last-child .pixel-dropdown__item {
+  border-bottom: none;
+}
+
+.pixel-dropdown__item:hover,
+.pixel-dropdown__item:focus {
+  background-color: #ead4b4 !important;
+  color: #301705 !important;
+}
+
+.pixel-dropdown__icon {
+  width: 18px;
+  height: 18px;
+  color: var(--c-wood);
+}
+
+.pixel-dropdown__item:hover .pixel-dropdown__icon {
+  color: #301705;
+}
+
+.pixel-dropdown__item--danger {
+  color: var(--c-danger) !important;
+}
+
+.pixel-dropdown__item--danger:hover {
+  background-color: #fbd5d5 !important;
+  color: #8b1e15 !important;
+}
+
+.pixel-dropdown__divider {
+  margin: 0 !important;
+  border-color: var(--c-progress-track) !important;
+  opacity: 1 !important;
+}
+
+/* --- 4. Mobile Responsiveness Drawer --- */
+@media (max-width: 767.98px) {
+  .navbar-collapse {
+    max-height: calc(100vh - 90px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .navbar-profile-dropdown {
+    width: 100%;
+  }
+
+  .navbar-profile-dropdown .navbar-status {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .navbar-profile-dropdown .pixel-dropdown {
+    position: static !important;
+    transform: none !important;
+    box-shadow: none !important;
+    border: var(--bw-accent) solid var(--c-border) !important;
+    margin-top: var(--sp-2) !important;
+    width: 100%;
+  }
+}
+
+/* --- 5. Footer Strip (Merged into .site-footer__ground) --- */
+
+/* --- 6. Pixel Alert Styling for Errors and Infos --- */
+.alert {
+  border: var(--bw) solid var(--c-border) !important;
+  border-radius: var(--r-md) !important;
+  box-shadow: var(--shadow-hard) !important;
+  font-family: var(--font-body) !important;
+  font-weight: 700 !important;
+  padding: var(--sp-4) var(--sp-6) !important;
+}
+
+.alert-danger {
+  background-color: #ffd8d8 !important;
+  border-color: var(--c-border) !important;
+  color: #721c24 !important;
+}
+
+.alert-info {
+  background-color: #e2f0fb !important;
+  border-color: var(--c-border) !important;
+  color: var(--c-score) !important;
+}
+
+.alert-success {
+  background-color: var(--c-card-solved) !important;
+  border-color: var(--c-border) !important;
+  color: var(--c-success) !important;
+}
+
+.alert-warning {
+  background-color: #fff3cd !important;
+  border-color: var(--c-border) !important;
+  color: #856404 !important;
+}
+
+/* Global Responsive Image Bounds & Mobile Overflow Protection */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+.home-panel__map,
+.home-info__icon img,
+.home-closing__icon img,
+.home-closing__ghost img,
+.home-hero__tree,
+.home-hero__cat {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+
+/* ==========================================================================
+   TECART - Halaman Beranda (Landing Page)
+   Diekstrak dari frame Figma "Home/Beranda" (node 3:3, 3:330, 3:609, 3:688, 3:809)
+   ========================================================================== */
+
+/* --- Hero Section & Actions ---------------------------------------------- */
+.home-hero {
+  position: relative;
+  min-height: 480px;
+  padding: 80px 0 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.home-hero__content {
+  position: relative;
+  z-index: 2;
+  max-width: 840px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 0 16px;
+}
+
+.home-hero__badge {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 9px;
+  line-height: 1.2;
+  padding: 6px 14px;
+  background-color: var(--c-accent, #e6a700);
+  color: var(--c-border, #4d3d33);
+  border: 2.67px solid var(--c-border, #4d3d33);
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 #000000;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.home-hero__title {
+  font-family: var(--font-display);
+  font-size: clamp(38px, 6.5vw, 64px);
+  line-height: 1.1;
+  color: #fcf8f2;
+  text-shadow: 4px 4px 0 var(--c-border, #4d3d33), 6px 6px 0 #000000;
+  margin-bottom: 14px;
+  letter-spacing: 2px;
+}
+
+.home-hero__tagline {
+  font-family: var(--font-display);
+  font-size: clamp(14px, 2.5vw, 20px);
+  color: var(--c-accent-soft, #f6c57f);
+  text-shadow: 2px 2px 0 var(--c-border, #4d3d33);
+  margin-bottom: 34px;
+}
+
+.home-hero__actions {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.home-hero__tree {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: min(220px, 25vw);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.home-hero__cat {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: min(180px, 20vw);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* --- Tombol Hero --------------------------------------------------------- */
+.home-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  padding: 13px 22px;
+  border-radius: 8px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  user-select: none;
+}
+
+.home-btn__icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.home-btn--primary {
+  background-color: #4c85ab;
+  color: #ffffff;
+  border: 2.67px solid #000000;
+  box-shadow: 3px 3px 0 #000000;
+}
+
+.home-btn--primary:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #000000;
+  color: #ffffff;
+}
+
+.home-btn--primary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000000;
+}
+
+.home-btn--secondary,
+.home-btn--ghost {
+  background-color: #f6e6cc;
+  color: #4d3d33;
+  border: 2.67px solid #7d6b5e;
+  box-shadow: 3px 3px 0 #4d3d33;
+}
+
+.home-btn--secondary:hover,
+.home-btn--ghost:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #4d3d33;
+  color: #4d3d33;
+}
+
+.home-btn--secondary:active,
+.home-btn--ghost:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #4d3d33;
+}
+
+/* --- Section Global ------------------------------------------------------ */
+.home-section {
+  padding: 44px 0 24px;
+}
+
+.home-eyebrow {
+  font-family: var(--font-display);
+  font-size: 10px;
+  color: var(--c-wood, #a06a3f);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+}
+
+.home-heading {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 3.5vw, 28px);
+  color: var(--c-border, #4d3d33);
+  margin-bottom: 8px;
+}
+
+.home-lede {
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--c-text-muted, #7d6b5e);
+  margin-bottom: 24px;
+}
+
+/* --- Panels (Route XXI & High Scores) ----------------------------------- */
+.home-panels {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  margin-top: 20px;
+}
+
+@media (min-width: 992px) {
+  .home-panels {
+    grid-template-columns: 1.35fr 1fr;
+  }
+}
+
+.home-panel {
+  background-color: #f6e6cc;
+  border: 2.67px solid #7d6b5e;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #000000;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.home-panel__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px dashed #d5be9b;
+}
+
+.home-panel__title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: #4d3d33;
+  margin: 0;
+}
+
+.home-panel__sub {
+  font-family: var(--font-display);
+  font-size: 9px;
+  color: #7d6b5e;
+}
+
+.home-panel__media {
+  margin-bottom: 14px;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 2px solid #7d6b5e;
+}
+
+.home-panel__map {
+  width: 100%;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.home-panel__caption {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: #4d3d33;
+  margin-bottom: 14px;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.home-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.home-cat {
+  font-family: var(--font-display);
+  font-size: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 2px solid #4d3d33;
+  color: #ffffff;
+  box-shadow: 2px 2px 0 #000000;
+}
+
+.home-cat--web { background-color: #729b51; }
+.home-cat--crypto { background-color: #c66584; }
+.home-cat--forensics { background-color: #6c5b7b; }
+.home-cat--rev { background-color: #d97736; }
+.home-cat--pwn { background-color: #4c85ab; }
+.home-cat--misc { background-color: #8c6a51; }
+
+/* --- High Scores Board --------------------------------------------------- */
+.home-board {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-grow: 1;
+}
+
+.home-board__loading {
+  text-align: center;
+  padding: 30px 0;
+  color: var(--c-wood);
+  font-size: 20px;
+}
+
+.home-board__empty {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: #7d6b5e;
+  text-align: center;
+  padding: 24px 12px;
+  background: #fcf8f2;
+  border: 2px dashed #7d6b5e;
+  border-radius: 8px;
+}
+
+.home-board__row {
+  display: flex;
+  align-items: center;
+  background-color: #fcf8f2;
+  border: 2px solid #4d3d33;
+  border-radius: 8px;
+  padding: 10px 14px;
+  box-shadow: 2px 2px 0 #4d3d33;
+}
+
+.home-board__pos {
+  font-family: var(--font-display);
+  font-size: 11px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #e6a700;
+  color: #4d3d33;
+  border: 1.5px solid #4d3d33;
+  border-radius: 4px;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+.home-board__name {
+  font-family: var(--font-display);
+  font-size: 10px;
+  color: #4d3d33;
+  text-decoration: none;
+  flex-grow: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-board__name:hover {
+  color: #a06a3f;
+}
+
+.home-board__score {
+  font-family: var(--font-display);
+  font-size: 10px;
+  color: #2e7d32;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.home-board__unit {
+  font-size: 8px;
+  color: #7d6b5e;
+}
+
+.home-panel__cta {
+  margin-top: 18px;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 9px;
+  color: #a06a3f;
+  text-decoration: none;
+  padding-bottom: 2px;
+  border-bottom: 2px dashed #a06a3f;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.home-panel__cta:hover {
+  color: #4d3d33;
+  border-color: #4d3d33;
+}
+
+/* --- Info Section Cards -------------------------------------------------- */
+.home-info {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  margin-top: 16px;
+}
+
+@media (min-width: 768px) {
+  .home-info {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.home-info__card {
+  background-color: #f6e6cc;
+  border: 2.67px solid #7d6b5e;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #000000;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.home-info__badge {
+  font-family: var(--font-display);
+  font-size: 8px;
+  align-self: flex-start;
+  padding: 5px 10px;
+  background-color: #4d3d33;
+  color: #fcf8f2;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  text-transform: uppercase;
+}
+
+.home-info__icon {
+  width: 80px;
+  height: 80px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.home-info__icon img {
+  max-height: 100%;
+  width: auto;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.home-info__title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: #4d3d33;
+  margin-bottom: 12px;
+}
+
+.home-info__text {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.55;
+  color: #4d3d33;
+  margin-bottom: 20px;
+  flex-grow: 1;
+}
+
+.home-info__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 9px;
+  color: #a06a3f;
+  text-decoration: none;
+  padding-bottom: 2px;
+  border-bottom: 2px dashed #a06a3f;
+  align-self: flex-start;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.home-info__cta:hover {
+  color: #4d3d33;
+  border-color: #4d3d33;
+}
+
+/* --- Cara Bermain (4 Steps) ---------------------------------------------- */
+.home-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  list-style: none;
+  padding: 0;
+  margin: 24px 0 0;
+}
+
+.home-step {
+  background-color: #f6e6cc;
+  border: 2.67px solid #7d6b5e;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #000000;
+  padding: 22px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.home-step__num {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: #d5be9b;
+  margin-bottom: 12px;
+}
+
+.home-step__icon {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 2px solid #4d3d33;
+  margin-bottom: 14px;
+  font-size: 15px;
+  color: #ffffff;
+  box-shadow: 2px 2px 0 #000000;
+}
+
+.home-step__icon--blue { background-color: #4c85ab; }
+.home-step__icon--gold { background-color: #e6a700; color: #4d3d33; }
+.home-step__icon--green { background-color: #729b51; }
+.home-step__icon--orange { background-color: #d97736; }
+
+.home-step__title {
+  font-family: var(--font-display);
+  font-size: 11px;
+  line-height: 1.4;
+  color: #4d3d33;
+  margin-bottom: 10px;
+}
+
+.home-step__text {
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4d3d33;
+  margin: 0;
+}
+
+/* --- Peraturan Kompetisi ------------------------------------------------- */
+.home-rules {
+  margin-top: 40px;
+}
+
+.home-rules__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-top: 24px;
+}
+
+.home-rules__card {
+  position: relative;
+  background-color: #fcf7ed;
+  border: 2.67px solid #7d6b5e;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #000000;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.home-rules__card:hover {
+  transform: translateY(-2px);
+  box-shadow: 4px 6px 0 #000000;
+}
+
+.home-rules__header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.home-rules__badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  font-size: 14px;
+  border: 2px solid #7d6b5e;
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 #7d6b5e;
+}
+
+.home-rules__badge--blue {
+  background-color: #4a90e2;
+  color: #ffffff;
+}
+
+.home-rules__badge--gold {
+  background-color: #f5a623;
+  color: #4d3d33;
+}
+
+.home-rules__badge--danger {
+  background-color: #d9534f;
+  color: #ffffff;
+}
+
+.home-rules__badge--green {
+  background-color: #729b51;
+  color: #ffffff;
+}
+
+.home-rules__title {
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: #4d3d33;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.home-rules__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.55;
+  color: #4d3d33;
+}
+
+.home-rules__list li {
+  position: relative;
+  padding-left: 18px;
+}
+
+.home-rules__list li::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #d97736;
+  font-family: var(--font-display);
+  font-size: 10px;
+}
+
+.home-rules__list code {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.9em;
+  background-color: rgba(160, 106, 63, 0.12);
+  color: #a06a3f;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid rgba(160, 106, 63, 0.25);
+}
+
+@media (max-width: 767.98px) {
+  .home-rules__grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+/* --- Penutup (Closing Banner) -------------------------------------------- */
+.home-closing {
+  background-color: #f6e6cc;
+  border: 2.67px solid #7d6b5e;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #000000;
+  padding: 28px 24px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 24px 0 40px;
+}
+
+.home-closing__icon {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-closing__icon img {
+  max-height: 100%;
+  width: auto;
+  image-rendering: pixelated;
+}
+
+.home-closing__body {
+  flex-grow: 1;
+}
+
+.home-closing__title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: #4d3d33;
+  margin-bottom: 8px;
+}
+
+.home-closing__text {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: #4d3d33;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.home-closing__ghost {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-closing__ghost img {
+  max-height: 100%;
+  width: auto;
+  image-rendering: pixelated;
+}
+
+@media (max-width: 576px) {
+  .home-closing {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+/* ==========================================================================
+   TECART - Halaman Notifikasi
+   Diekstrak dari frame Figma "Halaman Notif" (node 106:1721, 106:2549)
+   ========================================================================== */
+.notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 32px auto;
+  max-width: 860px;
+}
+
+.notif-card {
+  background-color: #fcf8f2;
+  border: 3.5px solid #4d3d33;
+  border-radius: 10px;
+  box-shadow: 0 7px 0 rgba(0, 0, 0, 0.25), 3px 3px 0 #4d3d33;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.notif-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px dashed #e6c2a1;
+}
+
+.notif-card__title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  color: #4d3d33;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.notif-card__time {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: #7d6b5e;
+  font-weight: 600;
+}
+
+.notif-card__body {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
+  color: #4d3d33;
+  margin: 0;
+}
+
+/* ==========================================================================
+   TECART - Halaman Profil Pengguna & Tim
+   Diekstrak dari frame Figma node 60:137 dan 108:2710
+   ========================================================================== */
+.profile-card {
+  background-color: #f6e6cc;
+  border: 2.67px solid #7d6b5e;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #000000;
+  padding: 28px;
+  margin-bottom: 28px;
+}
+
+.profile-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.profile-card__title {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 4vw, 28px);
+  color: #4d3d33;
+  margin: 0;
+}
+
+.profile-card__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.profile-card__stat {
+  background-color: #fcf8f2;
+  border: 2px solid #4d3d33;
+  border-radius: 8px;
+  padding: 12px 18px;
+  box-shadow: 2px 2px 0 #4d3d33;
+  min-width: 120px;
+}
+
+.profile-card__stat-label {
+  font-family: var(--font-display);
+  font-size: 11px;
+  color: #7d6b5e;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.profile-card__stat-value {
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: #2e7d32;
+  margin: 0;
+}

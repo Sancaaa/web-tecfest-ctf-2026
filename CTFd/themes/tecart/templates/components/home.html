@@ -1,0 +1,313 @@
+{#
+  TECART — beranda.
+
+  Dirender oleh core_page.html hanya untuk rute "/". Urutan bagiannya
+  mengikuti frame Figma "Home/Beranda" (node 3:3):
+
+      3:106  HeroSection        bahasa teks + parallax + dekorasi
+      3:330  ChallengeDashboard ARENA KOMPETISI: ROUTE XXI + HIGH SCORES
+      3:609  InfoSection        dua kartu: MEMAHAMI TECART / DIVISI KEAMANAN SIBER
+      3:688  HowToPlay          CARA BERMAIN, empat langkah
+      3:809  Penutup            SELAMAT BERKOMPETISI
+
+  Berkas ini adalah komponen, bukan template mandiri: ia di-include ke dalam
+  blok `content` core_page.html, jadi ia TIDAK boleh meng-extends apa pun dan
+  tidak boleh mendeklarasikan {% block %}.
+
+  Seluruh teks di bawah disalin apa adanya dari Figma, dengan SATU pengecualian
+  yang disengaja: langkah 01 CARA BERMAIN. Figma menulis "Daftar Tim", padahal
+  keputusan panitia adalah kredensial diberikan panitia dan peserta tidak
+  mendaftar sendiri. Teks beranda tidak boleh menjanjikan alur yang tidak ada.
+#}
+
+{# --------------------------------------------------------------------------
+   Hero
+   Tanpa JavaScript baru: initParallax() di js/theme.js sudah menggerakkan
+   lapisan apa pun yang punya [data-speed], dan sudah menghormati
+   prefers-reduced-motion. Menambah markup saja sudah cukup.
+   -------------------------------------------------------------------------- #}
+<section class="parallax home-hero">
+  <span class="parallax__layer parallax__stars" data-speed="0.06" aria-hidden="true"></span>
+  <span class="parallax__layer parallax__far" data-speed="0.14" aria-hidden="true"></span>
+  <span class="parallax__layer parallax__mid" data-speed="0.24" aria-hidden="true"></span>
+  <span class="parallax__layer parallax__near" data-speed="0.36" aria-hidden="true"></span>
+
+  {# Dekorasi bawah dari folder img/decorations. Kelas .deco sudah mengatur
+     position:absolute, pointer-events:none, dan image-rendering:pixelated. #}
+  <img class="deco deco--bottom-left home-hero__tree"
+       src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/tree.png') }}"
+       alt="" aria-hidden="true" width="703" height="1171">
+
+  <div class="container home-hero__content">
+    <p class="home-hero__badge">{% trans %}TECART Cybersecurity Competition{% endtrans %}</p>
+    <h1 class="home-hero__title">TECART</h1>
+    <p class="home-hero__tagline">{% trans %}Capture The Flag{% endtrans %}</p>
+
+    <div class="home-hero__actions">
+      {% if authed() %}
+        <a class="home-btn home-btn--primary" href="{{ url_for('challenges.listing') }}">
+          <img src="{{ url_for('views.themes_beta', theme='tecart', path='img/icons/video-fill.svg') }}" alt="" class="home-btn__icon" aria-hidden="true">
+          {% trans %}Mulai Challenge{% endtrans %}
+        </a>
+        <a class="home-btn home-btn--secondary" href="{{ url_for('scoreboard.listing') }}">
+          <img src="{{ url_for('views.themes_beta', theme='tecart', path='img/icons/trophy.svg') }}" alt="" class="home-btn__icon" aria-hidden="true">
+          {% trans %}Lihat Scoreboard{% endtrans %}
+        </a>
+      {% else %}
+        <a class="home-btn home-btn--primary" href="{{ url_for('auth.login') }}">
+          <img src="{{ url_for('views.themes_beta', theme='tecart', path='img/icons/video-fill.svg') }}" alt="" class="home-btn__icon" aria-hidden="true">
+          {% trans %}Masuk ke Desa{% endtrans %}
+        </a>
+        <a class="home-btn home-btn--secondary" href="{{ url_for('scoreboard.listing') }}">
+          <img src="{{ url_for('views.themes_beta', theme='tecart', path='img/icons/trophy.svg') }}" alt="" class="home-btn__icon" aria-hidden="true">
+          {% trans %}Lihat Scoreboard{% endtrans %}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <img class="deco deco--bottom-right home-hero__cat"
+       src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/cat-sleep.png') }}"
+       alt="" aria-hidden="true" width="1143" height="1204">
+</section>
+
+{# --------------------------------------------------------------------------
+   ARENA KOMPETISI — ROUTE XXI (dekoratif) + HIGH SCORES (data hidup)
+   -------------------------------------------------------------------------- #}
+<section class="container home-section">
+  <p class="home-eyebrow">{% trans %}Arena Kompetisi{% endtrans %}</p>
+  <h2 class="home-heading">{% trans %}Challenge Explorer{% endtrans %}</h2>
+
+  <div class="home-panels">
+    {# Panel kiri sengaja STATIS dan dekoratif. Panel yang memanggil
+       /api/v1/challenges akan gagal untuk pengunjung yang belum masuk, karena
+       challenge_visibility = 'private' (403 untuk JSON, 302 untuk HTML).
+       Beranda adalah halaman pertama yang dilihat calon peserta, jadi ia tidak
+       boleh bergantung pada data yang butuh login. #}
+    <article class="home-panel">
+      <header class="home-panel__head">
+        <h3 class="home-panel__title">Route XXI</h3>
+        <span class="home-panel__sub">{% trans %}Peta Petualangan{% endtrans %}</span>
+      </header>
+
+      <div class="home-panel__media">
+        <img class="home-panel__map"
+             src="{{ url_for('views.themes_beta', theme='tecart', path='img/map1.png') }}"
+             alt="{% trans %}Peta petualangan TECART{% endtrans %}"
+             width="2048" height="1229" loading="lazy">
+      </div>
+
+      <p class="home-panel__caption">
+        {% trans %}Stuck on a challenge? Take a run here and come back with a clear head.{% endtrans %}
+      </p>
+
+      <ul class="home-cats">
+        <li class="home-cat home-cat--web">Web</li>
+        <li class="home-cat home-cat--crypto">Crypto</li>
+        <li class="home-cat home-cat--forensics">Forensics</li>
+        <li class="home-cat home-cat--rev">Rev Eng</li>
+        <li class="home-cat home-cat--pwn">Pwn</li>
+        <li class="home-cat home-cat--misc">Misc</li>
+      </ul>
+    </article>
+
+    {# Panel kanan: data hidup dari papan skor.
+       Aman untuk anonim — score_visibility dan account_visibility keduanya
+       'public' di instance ini, jadi /api/v1/scoreboard tidak butuh login.
+
+       Catatan: Figma menulis subjudul "ROUTE XIX" di panel ini. Itu sisa
+       desain (panel sebelahnya "ROUTE XXI"), bukan makna — diganti dengan
+       teks yang benar. #}
+    <article class="home-panel" x-data="HomeScoreboard" x-init="init()">
+      <header class="home-panel__head">
+        <h3 class="home-panel__title">High Scores</h3>
+        <span class="home-panel__sub">{% trans %}Peringkat Sementara{% endtrans %}</span>
+      </header>
+
+      <div class="home-board" x-show="!loaded" aria-hidden="true">
+        <div class="home-board__loading">
+          <i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i>
+          <span class="visually-hidden">{% trans %}Memuat peringkat{% endtrans %}</span>
+        </div>
+      </div>
+
+      {# Keadaan kosong penting: sebelum ada solve, API mengembalikan data: []. #}
+      <p class="home-board__empty" x-show="loaded && !rows.length" x-cloak>
+        {% trans %}Belum ada peringkat. Jadilah tim pertama yang mencetak poin!{% endtrans %}
+      </p>
+
+      <ol class="home-board" x-show="loaded && rows.length" x-cloak>
+        <template x-for="row in rows" :key="row.pos">
+          <li class="home-board__row">
+            <span class="home-board__pos" x-text="row.pos"></span>
+            <a class="home-board__name" :href="row.account_url" x-text="row.name"></a>
+            <span class="home-board__score">
+              <span x-text="row.score"></span>
+              <span class="home-board__unit">EXP</span>
+            </span>
+          </li>
+        </template>
+      </ol>
+
+      <a class="home-panel__cta" href="{{ url_for('scoreboard.listing') }}">
+        {% trans %}Lihat Peringkat Lengkap{% endtrans %}
+        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+      </a>
+    </article>
+  </div>
+</section>
+
+{# --------------------------------------------------------------------------
+   CARA BERMAIN — empat langkah
+   -------------------------------------------------------------------------- #}
+<section class="container home-section">
+  <p class="home-eyebrow">{% trans %}Panduan{% endtrans %}</p>
+  <h2 class="home-heading">{% trans %}Cara Bermain{% endtrans %}</h2>
+  <p class="home-lede">
+    {% trans %}Empat langkah mudah untuk memulai petualangan CTF-mu{% endtrans %}
+  </p>
+
+  <ol class="home-steps">
+    {# Langkah 01 SENGAJA tidak mengikuti Figma. Figma menulis "Daftar Tim"
+       (membuat/bergabung tim sendiri), padahal keputusan panitia adalah
+       kredensial diberikan panitia. Kalau teksnya dibiarkan, peserta akan
+       mencari tombol daftar yang tidak pernah ada. #}
+    <li class="home-step">
+      <span class="home-step__num" aria-hidden="true">01</span>
+      <span class="home-step__icon home-step__icon--blue" aria-hidden="true">
+        <i class="fas fa-key"></i>
+      </span>
+      <h3 class="home-step__title">{% trans %}Terima Kredensial{% endtrans %}</h3>
+      <p class="home-step__text">
+        {% trans %}Terima kredensial tim dari panitia, lalu masuk menggunakan email yang terdaftar.{% endtrans %}
+      </p>
+    </li>
+
+    <li class="home-step">
+      <span class="home-step__num" aria-hidden="true">02</span>
+      <span class="home-step__icon home-step__icon--gold" aria-hidden="true">
+        <i class="fas fa-flag"></i>
+      </span>
+      <h3 class="home-step__title">{% trans %}Pilih Challenge{% endtrans %}</h3>
+      <p class="home-step__text">
+        {% trans %}Buka halaman Challenges dan pilih tantangan yang ingin diselesaikan sesuai kemampuanmu.{% endtrans %}
+      </p>
+    </li>
+
+    <li class="home-step">
+      <span class="home-step__num" aria-hidden="true">03</span>
+      <span class="home-step__icon home-step__icon--green" aria-hidden="true">
+        <i class="fas fa-magnifying-glass"></i>
+      </span>
+      <h3 class="home-step__title">{% trans %}Temukan Flag{% endtrans %}</h3>
+      <p class="home-step__text">
+        {% trans %}Analisis challenge, eksplorasi sistem, dan temukan flag yang tersembunyi di dalamnya.{% endtrans %}
+      </p>
+    </li>
+
+    <li class="home-step">
+      <span class="home-step__num" aria-hidden="true">04</span>
+      <span class="home-step__icon home-step__icon--orange" aria-hidden="true">
+        <i class="fas fa-trophy"></i>
+      </span>
+      <h3 class="home-step__title">{% trans %}Kirim &amp; Dapatkan EXP{% endtrans %}</h3>
+      <p class="home-step__text">
+        {% trans %}Submit flag yang benar untuk mendapatkan poin EXP dan menaikkan posisi tim di scoreboard!{% endtrans %}
+      </p>
+    </li>
+  </ol>
+</section>
+
+{# --------------------------------------------------------------------------
+   PERATURAN KOMPETISI — Diselipkan di bawah Cara Bermain
+   -------------------------------------------------------------------------- #}
+<section id="rules" class="container home-section home-rules">
+  <p class="home-eyebrow">{% trans %}Regulasi &amp; Etika{% endtrans %}</p>
+  <h2 class="home-heading">{% trans %}Peraturan Kompetisi{% endtrans %}</h2>
+  <p class="home-lede">
+    {% trans %}Patuhi seluruh peraturan demi terciptanya kompetisi yang adil, sportif, dan berintegritas.{% endtrans %}
+  </p>
+
+  <div class="home-rules__grid">
+    <article class="home-rules__card">
+      <div class="home-rules__header">
+        <span class="home-rules__badge home-rules__badge--blue" aria-hidden="true">
+          <i class="fas fa-users"></i>
+        </span>
+        <h3 class="home-rules__title">{% trans %}Peserta &amp; Tim{% endtrans %}</h3>
+      </div>
+      <ul class="home-rules__list">
+        <li>{% trans %}Peserta adalah pelajar/mahasiswa yang terdaftar pada TecFest.{% endtrans %}</li>
+        <li>{% trans %}Setiap tim beranggotakan 3 orang. Susunan anggota tidak dapat diubah setelah kompetisi dimulai.{% endtrans %}</li>
+        <li>{% trans %}Kredensial akun diberikan oleh panitia. Satu akun mewakili satu tim dan dilarang berbagi akun.{% endtrans %}</li>
+      </ul>
+    </article>
+
+    <article class="home-rules__card">
+      <div class="home-rules__header">
+        <span class="home-rules__badge home-rules__badge--gold" aria-hidden="true">
+          <i class="fas fa-flag"></i>
+        </span>
+        <h3 class="home-rules__title">{% trans %}Format Flag &amp; Submit{% endtrans %}</h3>
+      </div>
+      <ul class="home-rules__list">
+        <li>{% trans %}Format flag adalah <code>tecart{...}</code> dan bersifat <strong>case-sensitive</strong>.{% endtrans %}</li>
+        <li>{% trans %}Field <strong>AI Source</strong> dan <strong>Solver / Script</strong> wajib diisi saat pengumpulan flag.{% endtrans %}</li>
+        <li>{% trans %}Poin diberikan saat flag valid pertama kali dikirim. Duplikasi submit tidak menambah poin.{% endtrans %}</li>
+      </ul>
+    </article>
+
+    <article class="home-rules__card">
+      <div class="home-rules__header">
+        <span class="home-rules__badge home-rules__badge--danger" aria-hidden="true">
+          <i class="fas fa-ban"></i>
+        </span>
+        <h3 class="home-rules__title">{% trans %}Larangan Fairplay{% endtrans %}</h3>
+      </div>
+      <ul class="home-rules__list">
+        <li>{% trans %}Dilarang keras menyerang infrastruktur penyelenggara, server scoring, atau jaringan platform.{% endtrans %}</li>
+        <li>{% trans %}Dilarang menyerang, merusak, atau mengakses data milik tim peserta lain.{% endtrans %}</li>
+        <li>{% trans %}Dilarang berbagi flag, solver script, bocoran jawaban, atau writeup selama kompetisi berlangsung.{% endtrans %}</li>
+        <li>{% trans %}Dilarang brute-force, DoS/DDoS, atau pemindaian massal otomatis terhadap platform lomba.{% endtrans %}</li>
+      </ul>
+    </article>
+
+    <article class="home-rules__card">
+      <div class="home-rules__header">
+        <span class="home-rules__badge home-rules__badge--green" aria-hidden="true">
+          <i class="fas fa-scale-balanced"></i>
+        </span>
+        <h3 class="home-rules__title">{% trans %}Papan Skor &amp; Sanksi{% endtrans %}</h3>
+      </div>
+      <ul class="home-rules__list">
+        <li>{% trans %}Papan skor akan <strong>dibekukan (freeze)</strong> menjelang akhir kompetisi.{% endtrans %}</li>
+        <li>{% trans %}Panitia berhak mengurangi poin hingga <strong>diskualifikasi langsung</strong> bagi pelanggar aturan.{% endtrans %}</li>
+        <li>{% trans %}Kendala teknis atau indikasi kecurangan wajib dilaporkan melalui kanal panitia resmi.{% endtrans %}</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+{# --------------------------------------------------------------------------
+   Penutup
+   -------------------------------------------------------------------------- #}
+<section class="container home-section">
+  <div class="home-closing">
+    <span class="home-closing__icon" aria-hidden="true">
+      <img src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/bird.png') }}"
+           alt="" width="1143" height="792" loading="lazy">
+    </span>
+
+    <div class="home-closing__body">
+      <h2 class="home-closing__title">{% trans %}Selamat Berkompetisi!{% endtrans %}</h2>
+      <p class="home-closing__text">
+        {% trans %}Tetap sportif, hormati peserta lain, dan gunakan kemampuanmu secara etis. Serangan di luar lingkup challenge tidak diperbolehkan.{% endtrans %}
+      </p>
+    </div>
+
+    <span class="home-closing__ghost" aria-hidden="true">
+      <img src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/route2.png') }}"
+           alt="" width="286" height="411" loading="lazy">
+    </span>
+  </div>
+</section>

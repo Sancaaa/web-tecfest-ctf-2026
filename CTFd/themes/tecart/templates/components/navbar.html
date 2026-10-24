@@ -1,0 +1,191 @@
+{#
+  TECART — navbar.
+
+  Struktur mengikuti Figma (node navbar 49:626 & dropdown 37:1183 / 60:128) dan screenshot acuan panitia:
+    [logo button: TECART]  [Users] [Scoreboard] [Challenges] [Notifications] [Teams]   [Theme] [Sound] [Chip Profile ▾]
+
+  Karakteristik desain:
+    * Fixed-top: Menempel di atas layar dengan tinggi 80px dan tekstur kayu pixel.
+    * Logo: Button rounded krem (#f7ebd2) dengan icon kuda + wordmark "TECART" font pixel.
+    * Ikon menu: Ikon kustom Figma (users, scoreboard, flag, bell, shield) via CSS mask.
+    * Active menu: Berlatar cokelat tua pekat / groove transparan dengan teks emas.
+    * Profile Chip: Menampilkan avatar duotone, nama pengguna, dan skor + panah dropdown.
+    * Utility: Theme switcher & sound button dengan gaya rounded button emas.
+    * Menu Dropdown (37:1183): Muncul saat profile chip diklik (Admin, Profile, Team, Settings, Sign Out).
+    * Navigasi Responsif: Collapse drawer berlatar kayu pada layar < 768px.
+#}
+<nav class="navbar navbar-expand-md navbar-dark fixed-top">
+  <div class="container">
+    <a href="{{ url_for('views.static_html', route='/') }}" class="navbar-brand" title="{{ Configs.ctf_name }}">
+      <div class="navbar-brand__btn">
+        <img
+            class="navbar-brand__mark"
+            src="{{ url_for('views.themes_beta', theme='tecart', path='img/logo-cybersec.png') }}"
+            alt=""
+            aria-hidden="true"
+            width="22" height="22"
+        >
+        <span class="navbar-brand__word">TECART</span>
+      </div>
+    </a>
+
+    <button
+        class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#base-navbars"
+        aria-controls="base-navbars" aria-expanded="false" aria-label="{% trans %}Toggle navigation{% endtrans %}"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="base-navbars">
+      <ul class="navbar-nav me-auto">
+        {% for page in Plugins.user_menu_pages if page.route not in ['rules', 'about', 'contact', 'privacy-policy'] and page.title not in ['Peraturan Kompetisi', 'Tentang TECART', 'Kontak', 'Kebijakan Privasi'] %}
+          <li class="nav-item">
+            <a class="nav-link{{ ' active' if request.path == page.route }}" href="{{ page.route }}" {% if page.link_target %}target="{{ page.link_target }}"{% endif %}>
+              <i class="fas fa-scroll nav-link__icon"></i>{{ page.title }}
+            </a>
+          </li>
+        {% endfor %}
+
+        {% if Configs.account_visibility != 'admins' %}
+          <li class="nav-item">
+            <a class="nav-link{{ ' active' if request.path.startswith(url_for('users.listing')) }}" href="{{ url_for('users.listing') }}">
+              <span class="nav-icon nav-icon--users" aria-hidden="true"></span>
+              <span class="nav-link__text">{% trans %}Users{% endtrans %}</span>
+            </a>
+          </li>
+        {% endif %}
+
+        {% if Configs.account_visibility != 'admins' and Configs.score_visibility != 'admins' %}
+          <li class="nav-item">
+            <a class="nav-link{{ ' active' if request.path.startswith(url_for('scoreboard.listing')) }}" href="{{ url_for('scoreboard.listing') }}">
+              <span class="nav-icon nav-icon--scoreboard" aria-hidden="true"></span>
+              <span class="nav-link__text">{% trans %}Scoreboard{% endtrans %}</span>
+            </a>
+          </li>
+        {% endif %}
+
+        <li class="nav-item">
+          <a class="nav-link{{ ' active' if request.path.startswith(url_for('challenges.listing')) }}" href="{{ url_for('challenges.listing') }}">
+            <span class="nav-icon nav-icon--challenges" aria-hidden="true"></span>
+            <span class="nav-link__text">{% trans %}Challenges{% endtrans %}</span>
+          </a>
+        </li>
+
+        {% if authed() %}
+          <li class="nav-item">
+            <a class="nav-link{{ ' active' if request.path.startswith(url_for('views.notifications')) }}" href="{{ url_for('views.notifications') }}">
+              <span class="nav-icon nav-icon--notifications" aria-hidden="true"></span>
+              <span class="nav-link__text">{% trans %}Notifications{% endtrans %}</span>
+              <span x-data x-show="$store.unread_count > 0" x-text="$store.unread_count" class="badge rounded-pill bg-danger badge-notification"></span>
+            </a>
+          </li>
+        {% endif %}
+
+        {% if Configs.user_mode == 'teams' and Configs.account_visibility != 'admins' %}
+          <li class="nav-item">
+            <a class="nav-link{{ ' active' if request.path.startswith(url_for('teams.listing')) }}" href="{{ url_for('teams.listing') }}">
+              <span class="nav-icon nav-icon--teams" aria-hidden="true"></span>
+              <span class="nav-link__text">{% trans %}Teams{% endtrans %}</span>
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+
+      <hr class="d-md-none">
+
+      <ul class="navbar-nav ms-md-auto d-block d-sm-flex d-md-flex align-items-center">
+        {# Utility: Theme Switcher #}
+        <li class="nav-item me-1">
+          <button class="navbar-btn-util theme-switch" type="button" aria-label="{% trans %}Toggle theme{% endtrans %}" title="{% trans %}Toggle theme{% endtrans %}">
+            <i class="fas fa-sun" aria-hidden="true"></i>
+          </button>
+        </li>
+
+        {# Utility: Sound Switcher (Continuous BGM Toggle) #}
+        <li class="nav-item me-2">
+          <button class="navbar-btn-util sound-switch is-muted" type="button" aria-label="{% trans %}Toggle sound{% endtrans %}" title="{% trans %}Musik: Mati (Klik untuk menyalakan){% endtrans %}">
+            <i class="fas fa-volume-mute" aria-hidden="true"></i>
+          </button>
+        </li>
+
+        {% if authed() %}
+          {# Profile Chip dengan Dropdown Menu (Figma [60:128] / [37:1183]) #}
+          <li class="nav-item dropdown navbar-profile-dropdown">
+            <button class="nav-link navbar-status dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <span class="navbar-status__avatar">
+                <img src="{{ url_for('views.themes_beta', theme='tecart', path='img/icons/user-circle-duotone.svg') }}" alt="" width="22" height="22">
+              </span>
+              <span class="navbar-status__body">
+                <span class="navbar-status__name">{{ User.name }}</span>
+                <span class="navbar-status__meta">
+                  {{ User.score }} {% trans %}Points{% endtrans %} <span class="navbar-status__arrow" aria-hidden="true">&#9662;</span>
+                </span>
+              </span>
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end pixel-dropdown">
+              {% if is_admin() %}
+                <li>
+                  <a class="dropdown-item pixel-dropdown__item" href="{{ url_for('admin.view') }}">
+                    <span class="pixel-dropdown__icon nav-icon nav-icon--gear" aria-hidden="true"></span>
+                    <span>{% trans %}Admin{% endtrans %}</span>
+                  </a>
+                </li>
+              {% endif %}
+
+              <li>
+                <a class="dropdown-item pixel-dropdown__item" href="{{ url_for('users.private') }}">
+                  <span class="pixel-dropdown__icon nav-icon nav-icon--profile" aria-hidden="true"></span>
+                  <span>{% trans %}My Profile{% endtrans %}</span>
+                </a>
+              </li>
+
+              {% if Configs.user_mode == "teams" %}
+                <li>
+                  <a class="dropdown-item pixel-dropdown__item" href="{{ url_for('teams.private') }}">
+                    <span class="pixel-dropdown__icon nav-icon nav-icon--team" aria-hidden="true"></span>
+                    <span>{% trans %}My Team{% endtrans %}</span>
+                  </a>
+                </li>
+              {% endif %}
+
+              <li>
+                <a class="dropdown-item pixel-dropdown__item" href="{{ url_for('views.settings') }}">
+                  <span class="pixel-dropdown__icon nav-icon nav-icon--settings" aria-hidden="true"></span>
+                  <span>{% trans %}Settings{% endtrans %}</span>
+                </a>
+              </li>
+
+              <li><hr class="dropdown-divider pixel-dropdown__divider"></li>
+
+              <li>
+                <a class="dropdown-item pixel-dropdown__item pixel-dropdown__item--danger" href="{{ url_for('auth.logout') }}">
+                  <span class="pixel-dropdown__icon nav-icon nav-icon--logout" aria-hidden="true"></span>
+                  <span>{% trans %}Sign Out{% endtrans %}</span>
+                </a>
+              </li>
+            </ul>
+          </li>
+
+        {% else %}
+
+          {% if registration_visible() %}
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('auth.register') }}">
+                <span class="nav-icon nav-icon--users" aria-hidden="true"></span>
+                <span>{% trans %}Register{% endtrans %}</span>
+              </a>
+            </li>
+          {% endif %}
+
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('auth.login') }}">
+              <span class="nav-icon nav-icon--logout" style="transform: scaleX(-1);" aria-hidden="true"></span>
+              <span>{% trans %}Login{% endtrans %}</span>
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>

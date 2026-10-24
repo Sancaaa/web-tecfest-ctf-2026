@@ -1,0 +1,96 @@
+# ==========================================================================
+# TECART CTF — Development Environment
+#
+# Berbeda dari docker-compose.yml resmi CTFd:
+#   - Mount theme & plugin TECART sebagai volume terpisah (bukan seluruh repo)
+#   - Tanpa nginx (dev: akses langsung port 8000)
+#   - REVERSE_PROXY=false supaya scheme/IP benar tanpa proxy
+#   - UPLOAD_FOLDER di volume terpisah agar file soal tidak hilang saat rebuild
+#
+# Untuk produksi lihat docker-compose.prod.yml
+# ==========================================================================
+
+services:
+  ctfd:
+    image: ctfd/ctfd:3.8.8
+    restart: unless-stopped
+    ports:
+      - "8888:8000"
+    environment:
+      - UPLOAD_FOLDER=/var/uploads
+      - DATABASE_URL=mysql+pymysql://ctfd:ctfd@db/ctfd
+      - REDIS_URL=redis://cache:6379
+      - WORKERS=1
+      - LOG_FOLDER=/var/log/CTFd
+      - ACCESS_LOG=-
+      - ERROR_LOG=-
+      - REVERSE_PROXY=false
+      # Jangan fallback ke theme core kalau file tidak ada di theme kita —
+      # kita ingin tahu persis file mana yang belum di-override.
+      # Ubah ke true kalau ingin theme parsial mewarisi core.
+      - THEME_FALLBACK=true
+      # Matikan Server-Sent Events (SSE) agar koneksi /events tidak gantung dan tab browser tidak loading terus-menerus
+      - SERVER_SENT_EVENTS=false
+    volumes:
+      - ./.data/CTFd/logs:/var/log/CTFd
+      - ./.data/CTFd/uploads:/var/uploads
+      - ./CTFd/themes/tecart:/opt/CTFd/CTFd/themes/tecart:ro
+      # PENTING: JANGAN mount seluruh ./CTFd/plugins ke /opt/CTFd/CTFd/plugins.
+      # Mount masing-masing plugin secara spesifik sebagai subfolder agar plugin bawaan CTFd tetap utuh.
+      - ./CTFd/plugins/tecart_extras:/opt/CTFd/CTFd/plugins/tecart_extras
+      - ./CTFd/plugins/tecart_capture:/opt/CTFd/CTFd/plugins/tecart_capture
+    depends_on:
+      permissions:
+        condition: service_completed_successfully
+      db:
+        condition: service_started
+      cache:
+        condition: service_started
+    networks:
+      default:
+      internal:
+
+  # Container CTFd jalan sebagai UID 1001. Tanpa langkah chown ini, upload
+  # file (termasuk solver/script peserta) akan gagal diam-diam.
+  permissions:
+    image: alpine:3.20
+    user: root
+    volumes:
+      - ./.data/CTFd/logs:/var/log/CTFd
+      - ./.data/CTFd/uploads:/var/uploads
+    command: chown -R 1001:1001 /var/uploads /var/log/CTFd
+    networks:
+      internal:
+
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      - MARIADB_ROOT_PASSWORD=ctfd
+      - MARIADB_USER=ctfd
+      - MARIADB_PASSWORD=ctfd
+      - MARIADB_DATABASE=ctfd
+      - MARIADB_AUTO_UPGRADE=1
+    volumes:
+      - ./.data/mysql:/var/lib/mysql
+    networks:
+      internal:
+    command:
+      - mysqld
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --wait_timeout=28800
+      - --log-warnings=0
+
+  cache:
+    image: redis:4
+    restart: unless-stopped
+    volumes:
+      - ./.data/redis:/data
+    networks:
+      internal:
+
+networks:
+  default:
+  internal:
+    internal: true

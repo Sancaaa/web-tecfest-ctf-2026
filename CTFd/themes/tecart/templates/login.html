@@ -1,0 +1,63 @@
+{# TECART — halaman masuk.
+
+   Struktur formulir mengikuti core/login.html apa adanya (nama field,
+   autocomplete, nonce, integrasi MLC) supaya autentikasi tetap berperilaku
+   benar. Yang diubah hanya tata letak dan gayanya.
+
+   Field "Simpan progresmu" di Figma tidak dibuat: CTFd sudah punya opsi
+   "Ingat saya" sendiri lewat cookie sesi, dan menambah kotak centang kedua
+   yang tidak terhubung ke apa pun hanya akan menyesatkan peserta. #}
+{% extends "auth_layout.html" %}
+
+{% block auth_form %}
+  {% if integrations.mlc() %}
+    <a class="btn btn-secondary w-100 mb-3" href="{{ url_for('auth.oauth_login') }}">
+      {% trans %}Login with Major League Cyber{% endtrans %}
+    </a>
+    <hr>
+  {% endif %}
+
+  {% with form = Forms.auth.LoginForm() %}
+    <form method="post" accept-charset="utf-8" class="auth__form">
+      <div class="auth__field">
+        <label class="auth__label" for="{{ form.name.id }}">
+          {% trans %}Username atau email{% endtrans %}
+        </label>
+        {{ form.name(class="form-control auth__input", placeholder=_("Nama petualangmu"), value=name, autocomplete="username email") }}
+      </div>
+
+      <div class="auth__field">
+        <label class="auth__label" for="{{ form.password.id }}">
+          {% trans %}Password{% endtrans %}
+        </label>
+        <div class="auth__input-wrap">
+          {{ form.password(class="form-control auth__input", placeholder=_("Kunci rahasiamu"), value=password, autocomplete="current-password") }}
+          <button type="button" class="auth__reveal" data-reveal="{{ form.password.id }}"
+                  data-label-show="{{ _('Show') }}" data-label-hide="{{ _('Hide') }}"
+                  aria-pressed="false" aria-label="{% trans %}Show password{% endtrans %}">
+            {% trans %}Show{% endtrans %}
+          </button>
+        </div>
+      </div>
+
+      <div class="auth__row">
+        <a class="auth__link" href="{{ url_for('auth.reset_password') }}">
+          {% trans %}Forgot your password?{% endtrans %}
+        </a>
+      </div>
+
+      {{ form.submit(class="btn btn-primary auth__submit", value=_("Mulai Petualangan")) }}
+
+      {{ form.nonce() }}
+    </form>
+  {% endwith %}
+{% endblock %}
+
+{% block auth_alt %}
+  {% if registration_visible() %}
+    <p class="auth__alt">
+      {% trans %}Baru di desa ini?{% endtrans %}
+      <a class="auth__link" href="{{ url_for('auth.register') }}">{% trans %}Daftar sekarang{% endtrans %}</a>
+    </p>
+  {% endif %}
+{% endblock %}

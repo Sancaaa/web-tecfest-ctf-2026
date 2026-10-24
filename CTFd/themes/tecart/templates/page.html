@@ -1,0 +1,25 @@
+{# TECART — halaman statis (beranda, rules, dsb.).
+
+   Kenapa memakai core_page.html dan bukan "page.html":
+
+   Core mendefinisikan ulang `{% block scripts %}` di page.html dan hanya
+   memuat page.js, sehingga skrip tema (menu aktif + parallax) hilang di
+   beranda. Kalau di sini kita tulis `{% extends "page.html" %}` maka
+   ChoiceLoader menemukan file INI lebih dulu (theme tecart diperiksa sebelum
+   core), jadi pewarisan berputar ke dirinya sendiri -> RecursionError -> 500.
+   Persis jebakan yang sama seperti pada base.html.
+
+   Karena itu salinan beku core disimpan sebagai core_page.html, dan rantai
+   pewarisannya menjadi satu arah:
+
+     page.html -> core_page.html -> base.html -> layout.html -> core_base.html
+
+   Kalau nanti core mengubah page.html, salinan di core_page.html perlu
+   disesuaikan manual. #}
+{% extends "core_page.html" %}
+
+{% block scripts %}
+  {# super() mengembalikan isi blok dari layout.html, jadi page.js DAN
+     theme.js sama-sama termuat. #}
+  {{ super() }}
+{% endblock %}

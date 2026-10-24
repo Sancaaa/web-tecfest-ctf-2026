@@ -1,0 +1,53 @@
+{#
+  TECART — layout utama.
+
+  Kenapa lapisan ini ada:
+
+  CTFd menyusun template lewat ChoiceLoader dengan urutan
+  ThemeLoader(tecart) lalu ThemeLoader(core) sebagai fallback
+  (lihat CTFd/__init__.py + THEME_FALLBACK). Akibatnya file bernama
+  `templates/base.html` di theme kita akan MENUTUPI base.html milik core,
+  sehingga `{% extends "base.html" %}` menemukan dirinya sendiri dan
+  terjadi rekursi; Jinja menyerah dan halaman jadi kosong.
+
+  Solusinya dua lapis:
+    base.html   -> hanya berisi extends ke layout.html  (nama yang dicari CTFd)
+    layout.html -> extends core_base.html               (isi sebenarnya)
+    core_base.html -> salinan struktur base.html core   (frozen, satu arah)
+
+  Dengan begitu rantai pewarisan selalu menurun dan tidak pernah memutar.
+  Kalau nanti CTFd core mengubah base.html-nya, salinan di core_base.html
+  perlu disesuaikan manual — itu memang harga dari meng-override file ini.
+#}
+{% extends "core_base.html" %}
+
+{% block stylesheets %}
+  {# 1. Bootstrap 5 + komponen dasar dari theme core (fondasi) #}
+  {{ Assets.css("assets/scss/main.scss") }}
+
+  {# 2. Token desain TECART: warna, tipografi, border, shadow.
+        File ini juga meng-@import fonts.css yang memuat font lokal. #}
+  <link rel="stylesheet" href="{{ url_for('views.themes_beta', theme='tecart', path='css/tokens.css') }}?v=tecart2026_rev12">
+
+  {# 3. Gaya komponen TECART: navbar, footer, kartu, parallax.
+        HARUS setelah Bootstrap, kalau tidak variabelnya tertimpa. #}
+  <link rel="stylesheet" href="{{ url_for('views.themes_beta', theme='tecart', path='css/theme.css') }}?v=tecart2026_rev12">
+{% endblock %}
+
+{#
+  Catatan penting soal views.themes vs views.themes_beta:
+
+  Keduanya melayani /themes/<theme>/static/<path>, tapi `views.themes`
+  punya url_defaults yang (a) menambahkan `static/` lagi di depan path dan
+  (b) mengubah akhiran `.css`/`.js` menjadi `.min.css`/`.min.js`. Akibatnya
+  path yang kita tulis jadi /static/static/css/tokens.min.css -> 404.
+
+  `views.themes_beta` adalah salinan route yang sama TANPA dua transformasi
+  itu, dan memang disediakan CTFd untuk keperluan ini. Jadi untuk aset kita
+  sendiri selalu pakai themes_beta; `Assets.css()` tetap dipakai untuk
+  bundel Vite milik core yang memang punya berkas .min.
+#}
+{% block scripts %}
+  {{ Assets.js("assets/js/page.js") }}
+  <script defer src="{{ url_for('views.themes_beta', theme='tecart', path='js/theme.js') }}?v=tecart2026_rev12"></script>
+{% endblock %}

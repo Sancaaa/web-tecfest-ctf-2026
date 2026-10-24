@@ -1,0 +1,145 @@
+{#
+  TECART — papan skor.
+
+  Ada DUA komponen Alpine di halaman ini dan keduanya harus hidup berdampingan:
+
+    ScoreboardList   milik core (assets/js/scoreboard.js) -> mengisi `standings`
+                     dan `brackets`, plus menyegarkan tiap 5 menit.
+    ScoreboardPager  milik tema (static/js/scoreboard-pager.js) -> memotong
+                     `standings` jadi halaman-halaman, karena core tidak
+                     punya paginasi sedangkan desain Figma menampilkannya.
+
+  Pager tidak menyentuh data core; ia hanya membaca `standings` dari scope
+  induk. Jadi kalau core menyegarkan data, daftarnya ikut berubah sendiri.
+
+  `#score-graph` tetap dipertahankan: itu kanvas grafik ECharts milik core
+  (ScoreboardDetail). Desain Figma tidak memuat grafik, jadi wadahnya
+  disembunyikan — bukan dihapus, supaya core tetap punya tempat menulis dan
+  tidak melempar galat. #}
+{% extends "layout.html" %}
+
+{% block content %}
+  {% set title = _("Scoreboard") %}
+  {% include "components/page_head.html" %}
+
+  <div class="container board-page">
+    {% include "components/errors.html" %}
+
+    {# Grafik ECharts core: disembunyikan, bukan dihapus (lihat catatan atas). #}
+    <div id="score-graph" class="d-none" aria-hidden="true"
+         x-data="ScoreboardDetail" x-ref="scoregraph"
+         @bracket-change.window="activeBracket=$event.detail; update();"></div>
+
+    <div id="scoreboard" x-data="ScoreboardList">
+
+      {# --- Filter bracket, hanya bila CTF memakai bracket ---------------- #}
+      <template x-if="brackets.length && standings.length">
+        <nav class="board-brackets" aria-label="{% trans %}Brackets{% endtrans %}">
+          <button type="button" class="board-brackets__btn"
+                  :class="{'board-brackets__btn--on': !activeBracket}"
+                  :aria-pressed="!activeBracket"
+                  @click="activeBracket=null">{% trans %}All{% endtrans %}</button>
+          <template x-for="bracket in brackets" :key="bracket.id">
+            <button type="button" class="board-brackets__btn"
+                    :class="{'board-brackets__btn--on': activeBracket == bracket.id}"
+                    :aria-pressed="activeBracket == bracket.id"
+                    x-text="bracket.name"
+                    @click="activeBracket=bracket.id"></button>
+          </template>
+        </nav>
+      </template>
+
+      {# --- Hall of Fame: tiga besar ---------------------------------------- #}
+      <section class="hall" x-show="standings.length" x-data="ScoreboardPager">
+        <h2 class="hall__title">
+          <span class="hall__star" aria-hidden="true">&#9733;</span>
+          {% trans %}Hall of Fame{% endtrans %}
+          <span class="hall__star" aria-hidden="true">&#9733;</span>
+        </h2>
+
+        {# Urutan tampil 2 - 1 - 3 supaya juara satu di tengah, seperti Figma #}
+        <ol class="hall__podium">
+          <template x-for="place in [1, 0, 2]" :key="place">
+            <li class="hall__slot" :class="`hall__slot--${place + 1}`"
+                x-show="ranked.length > place">
+              <template x-if="ranked.length > place">
+                <div class="hall__entry">
+                  <span class="hall__crown" aria-hidden="true">
+                    <i class="fas fa-crown"></i>
+                  </span>
+                  <span class="hall__name" x-text="ranked[place] && ranked[place].name"></span>
+                  <span class="hall__score">
+                    <span x-text="ranked[place] && ranked[place].score"></span>
+                    <small>pts</small>
+                  </span>
+                  <span class="hall__plinth">
+                    <span class="hall__rank" x-text="place + 1"></span>
+                  </span>
+                </div>
+              </template>
+            </li>
+          </template>
+        </ol>
+      </section>
+
+      {# --- Daftar lengkap, dua kolom, berpaginasi -------------------------- #}
+      <section class="board-list" x-show="standings.length" x-data="ScoreboardPager">
+        <h2 class="board-list__title">
+          <span class="board-list__rule" aria-hidden="true"></span>
+          {% trans %}All participants{% endtrans %}
+          <span class="board-list__rule" aria-hidden="true"></span>
+        </h2>
+
+        <ol class="board-list__items">
+          <template x-for="standing in pageItems" :key="standing.account_url">
+            <li class="board-row">
+              <span class="board-row__rank" x-text="rankOf(standing)"></span>
+              <span class="board-row__badge" aria-hidden="true">
+                <i class="fas fa-users"></i>
+              </span>
+              <span class="board-row__body">
+                <a class="board-row__name" :href="standing.account_url" x-text="standing.name"></a>
+                <span class="board-row__bar" aria-hidden="true">
+                  <span class="board-row__bar-fill" :style="`width: ${barWidth(standing)}%`"></span>
+                </span>
+              </span>
+              <span class="board-row__score">
+                <span x-text="standing.score"></span>
+                <small>pts</small>
+              </span>
+            </li>
+          </template>
+        </ol>
+
+        <nav class="board-pager" x-show="pageCount > 1" aria-label="{% trans %}Pagination{% endtrans %}">
+          <button type="button" class="board-pager__btn"
+                  :disabled="page === 1" @click="prev()">
+            &lsaquo; {% trans %}Prev{% endtrans %}
+          </button>
+          <span class="board-pager__state">
+            <span x-text="page"></span> / <span x-text="pageCount"></span>
+          </span>
+          <button type="button" class="board-pager__btn"
+                  :disabled="page === pageCount" @click="next()">
+            {% trans %}Next{% endtrans %} &rsaquo;
+          </button>
+        </nav>
+      </section>
+
+      <p class="board-empty" x-show="! standings.length">
+        {% trans %}Scoreboard is empty{% endtrans %}
+      </p>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {# URUTAN PENTING: scoreboard-pager.js harus lebih dulu dan TANPA defer,
+     supaya listener `alpine:init`-nya terpasang sebelum bundle core
+     (type="module", berjalan setelah parsing) memanggil Alpine.start().
+     Kalau urutan ini dibalik, `x-data="ScoreboardPager"` tidak dikenal dan
+     papan skor tampil kosong. #}
+  <script src="{{ url_for('views.themes_beta', theme='tecart', path='js/scoreboard-pager.js') }}"></script>
+  {{ Assets.js("assets/js/scoreboard.js") }}
+  <script defer src="{{ url_for('views.themes_beta', theme='tecart', path='js/theme.js') }}?v=tecart2026_rev12"></script>
+{% endblock %}

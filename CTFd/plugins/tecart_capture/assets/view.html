@@ -1,0 +1,17 @@
+{% extends "challenge.html" %}
+
+{#
+  Tampilan peserta untuk challenge tipe TECART.
+
+  Berkas ini SENGAJA hanya mewarisi `challenge.html` milik tema.
+
+  `challenges.html` (daftar kartu) memuat berkas ini di dalam `<template>`
+  sebagai string, lalu modal memasukkannya. Kalau template ini berisi lebih
+  dari sekadar `{% extends %}`, markup itu akan ikut masuk ke setiap kartu di
+  papan dan merusak tampilannya.
+
+  Dua kolom tambahan (AI Source dan Solver/Script) karena itu tidak ditulis
+  di sini, melainkan disisipkan oleh plugin ke dalam HTML modal yang sudah
+  dirender — lihat `_inject_capture_fields()` di `__init__.py`. Dengan begitu
+  markup modal tetap satu sumber: `challenge.html` milik tema.
+#}
