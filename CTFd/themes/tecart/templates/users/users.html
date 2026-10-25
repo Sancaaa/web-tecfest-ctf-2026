@@ -17,7 +17,10 @@
 {% extends "layout.html" %}
 
 {% block content %}
-  {% set title = _("Users") %}
+  {% set title = _("USERS") %}
+  {% set video_name = "home.mp4" %}
+  {% set video_name_dark = "users.mp4" %}
+  {% set hero_key = "users-list" %}
   {% include "components/page_head.html" %}
 
   <div class="container board-page">
@@ -151,6 +154,24 @@
         font-family: inherit !important;
         font-weight: inherit !important;
         color: inherit !important;
+      }
+      [data-theme="dark"] .custom-dropdown__menu {
+        background-color: #1e2236 !important;
+        border-color: #3d466b !important;
+        box-shadow: 4px 4px 0 #0a0c14 !important;
+      }
+      [data-theme="dark"] .custom-dropdown__item {
+        color: #f3f0e8 !important;
+        border-bottom-color: #2e3552 !important;
+      }
+      [data-theme="dark"] .custom-dropdown__item:hover,
+      [data-theme="dark"] .custom-dropdown__item:focus-visible {
+        background-color: rgba(245, 185, 66, 0.16) !important;
+        color: #ffd166 !important;
+      }
+      [data-theme="dark"] .custom-dropdown__item--selected {
+        background-color: rgba(245, 185, 66, 0.22) !important;
+        color: #ffd166 !important;
       }
     </style>
 
@@ -346,5 +367,5 @@
 
 {% block scripts %}
   {{ Assets.js("assets/js/users/list.js") }}
-  <script defer src="{{ url_for('views.themes_beta', theme='tecart', path='js/theme.js') }}?v=tecart2026_rev5"></script>
+  <script defer src="{{ url_for('views.themes_beta', theme='tecart', path='js/theme.js') }}?v=tecart2026_rev16"></script>
 {% endblock %}

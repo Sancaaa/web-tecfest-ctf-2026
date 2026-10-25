@@ -7,6 +7,15 @@
   <link rel="icon" type="image/png" href="{{ url_for('views.themes_beta', theme='tecart', path='img/favicon.png') }}">
   <link rel="shortcut icon" href="{{ url_for('views.themes_beta', theme='tecart', path='img/favicon.ico') }}" type="image/x-icon">
   <link rel="apple-touch-icon" href="{{ url_for('views.themes_beta', theme='tecart', path='img/favicon.png') }}">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("tecart-theme") || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", t);
+        document.documentElement.setAttribute("data-bs-theme", t);
+      } catch (e) {}
+    })();
+  </script>
 
   {{ meta | safe }}
 

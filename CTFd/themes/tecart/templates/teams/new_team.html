@@ -1,0 +1,40 @@
+{# TECART — buat tim baru (/teams/new). #}
+{% extends "layout.html" %}
+
+{% block content %}
+  {% set title = _("CREATE TEAM") %}
+  {% set video_name = "team.mp4" %}
+  {% include "components/page_head.html" %}
+
+  <div class="container auth-simple">
+    <div class="auth-simple__panel pixel-panel">
+      {% include "components/errors.html" %}
+
+      {% with form = Forms.teams.TeamRegisterForm() %}
+        {% from "macros/forms.html" import render_extra_fields %}
+        <form method="POST" class="auth__form">
+          <div class="auth__field mb-3">
+            <b>{{ form.name.label(class="form-label auth__label") }}</b>
+            {{ form.name(class="form-control auth__input") }}
+          </div>
+          <div class="auth__field mb-3">
+            <b>{{ form.password.label(class="form-label auth__label") }}</b>
+            {{ form.password(class="form-control auth__input") }}
+          </div>
+
+          {{ render_extra_fields(form.extra) }}
+
+          <div class="row pt-2">
+            <div class="col-md-12">
+              <p class="auth__subtitle mb-3">
+                {% trans %}After creating your team, share the team name and password with your teammates so they can join your team.{% endtrans %}
+              </p>
+              {{ form.submit(class="btn btn-primary auth__submit float-end px-4") }}
+            </div>
+          </div>
+          {{ form.nonce() }}
+        </form>
+      {% endwith %}
+    </div>
+  </div>
+{% endblock %}

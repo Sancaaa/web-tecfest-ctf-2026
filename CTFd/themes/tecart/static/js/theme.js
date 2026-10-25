@@ -359,6 +359,62 @@
     }
   }
 
+
+  /* --------------------------------------------------------------------------
+     Theme Switcher (Day / Night Mode Toggle)
+     -------------------------------------------------------------------------- */
+  function initTheme() {
+    var STORAGE_KEY = "tecart-theme";
+    var savedTheme = localStorage.getItem(STORAGE_KEY);
+    var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var currentTheme = savedTheme || (prefersDark ? "dark" : "light");
+
+    function updateThemeUI(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      document.documentElement.setAttribute("data-bs-theme", theme);
+      if (document.body) {
+        document.body.setAttribute("data-theme", theme);
+        document.body.setAttribute("data-bs-theme", theme);
+      }
+      var btns = document.querySelectorAll(".theme-switch");
+      btns.forEach(function (btn) {
+        var icon = btn.querySelector("i");
+        if (theme === "dark") {
+          btn.setAttribute("title", "Mode Malam (Klik untuk Mode Siang)");
+          btn.setAttribute("aria-label", "Switch to light theme");
+          if (icon) {
+            icon.className = "fas fa-moon";
+          }
+        } else {
+          btn.setAttribute("title", "Mode Siang (Klik untuk Mode Malam)");
+          btn.setAttribute("aria-label", "Switch to dark theme");
+          if (icon) {
+            icon.className = "fas fa-sun";
+          }
+        }
+      });
+      // Ensure active hero video is playing smoothly on theme switch
+      var videos = document.querySelectorAll(".home-hero__video, .page-head__video");
+      videos.forEach(function (v) {
+        if (v.paused) {
+          var p = v.play();
+          if (p && typeof p.catch === "function") p.catch(function () {});
+        }
+      });
+    }
+
+    updateThemeUI(currentTheme);
+
+    document.addEventListener("click", function (e) {
+      var btn = e.target.closest(".theme-switch");
+      if (!btn) return;
+      var activeTheme = document.documentElement.getAttribute("data-theme") || "light";
+      var nextTheme = activeTheme === "dark" ? "light" : "dark";
+      localStorage.setItem(STORAGE_KEY, nextTheme);
+      updateThemeUI(nextTheme);
+    });
+  }
+
   function ready(fn) {
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", fn);
@@ -375,6 +431,7 @@
     initCustomDropdowns();
     installChallengeSubmitBridge();
     initAudioPlayer();
+    initTheme();
 
     // Listener otomatis label nama berkas solver
     document.addEventListener("change", function (e) {

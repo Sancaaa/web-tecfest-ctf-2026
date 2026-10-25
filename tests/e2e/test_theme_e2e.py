@@ -236,6 +236,110 @@ class TestThemeE2E(unittest.TestCase):
         self.assertEqual(self.page.locator(".navbar-status__name").count(), 0, "User status must disappear on logout")
         self.assertGreaterEqual(self.page.locator("a[href*='login']").count(), 1, "Login link must appear after logout")
 
+    def test_navbar_order_and_notifications_button(self):
+        """Tier 3: Verify navbar link ordering (Users -> Teams -> Scoreboard -> Challenges) & direct notification button."""
+        self.page.goto(f"{BASE_URL}/")
+        self.page.wait_for_selector(".navbar", timeout=5000)
+
+        left_links = self.page.locator(".navbar-nav.me-auto .nav-link")
+        link_texts = [left_links.nth(i).inner_text().strip().lower() for i in range(left_links.count())]
+
+        idx_users = -1
+        idx_teams = -1
+        idx_score = -1
+        idx_chall = -1
+        for i, t in enumerate(link_texts):
+            if "user" in t: idx_users = i
+            elif "team" in t: idx_teams = i
+            elif "score" in t: idx_score = i
+            elif "challenge" in t: idx_chall = i
+
+        self.assertNotEqual(idx_users, -1, "Users link missing")
+        self.assertNotEqual(idx_teams, -1, "Teams link missing")
+        self.assertNotEqual(idx_score, -1, "Scoreboard link missing")
+        self.assertNotEqual(idx_chall, -1, "Challenges link missing")
+        self.assertTrue(idx_users < idx_teams < idx_score < idx_chall,
+                        f"Expected order Users < Teams < Scoreboard < Challenges, got {link_texts}")
+
+        # Notification button in right utility group
+        notif_btn = self.page.locator(".navbar-nav.ms-md-auto .notif-switch")
+        theme_btn = self.page.locator(".navbar-nav.ms-md-auto .theme-switch")
+        self.assertGreaterEqual(notif_btn.count(), 1, "Notification switch missing in right nav")
+        self.assertGreaterEqual(theme_btn.count(), 1, "Theme switch missing in right nav")
+
+        notif_x = notif_btn.bounding_box()["x"]
+        theme_x = theme_btn.bounding_box()["x"]
+        self.assertLess(notif_x, theme_x, "Notification button must be positioned to the left of theme switch")
+        self.assertNotEqual(notif_btn.get_attribute("data-bs-toggle"), "dropdown", "Notification must not be a dropdown")
+
+    def test_theme_toggle_day_night(self):
+        """Tier 3: Verify Theme Switcher toggles light/dark mode and persists state."""
+        self.page.goto(f"{BASE_URL}/")
+        self.page.wait_for_selector(".theme-switch", timeout=5000)
+
+        # Initial state
+        initial_theme = self.page.evaluate("() => document.documentElement.getAttribute('data-theme') || 'light'")
+        theme_btn = self.page.locator(".navbar-nav.ms-md-auto .theme-switch")
+
+        # Toggle theme
+        theme_btn.click()
+        self.page.wait_for_timeout(300)
+        toggled_theme = self.page.evaluate("() => document.documentElement.getAttribute('data-theme')")
+        expected_toggled = "dark" if initial_theme != "dark" else "light"
+        self.assertEqual(toggled_theme, expected_toggled, f"Theme must toggle to {expected_toggled}")
+
+        stored = self.page.evaluate("() => localStorage.getItem('tecart-theme')")
+        self.assertEqual(stored, expected_toggled, "localStorage must persist theme")
+
+        # Toggle back
+        theme_btn.click()
+        self.page.wait_for_timeout(300)
+        final_theme = self.page.evaluate("() => document.documentElement.getAttribute('data-theme')")
+        self.assertEqual(final_theme, initial_theme, "Theme must toggle back to original")
+
+    def test_hero_videos_present(self):
+        """Tier 3: Verify background videos are rendered on home, inner pages, and auth pages."""
+        # Home: dual video (home.mp4 for light, users.mp4 for dark)
+        self.page.goto(f"{BASE_URL}/")
+        self.page.wait_for_selector(".home-hero__video--light", timeout=5000)
+        home_light_src = self.page.locator(".home-hero__video--light source").first.get_attribute("src")
+        home_dark_src = self.page.locator(".home-hero__video--dark source").first.get_attribute("src")
+        self.assertIn("home.mp4", home_light_src)
+        self.assertIn("users.mp4", home_dark_src)
+
+        # Users & Teams: dual video (home.mp4 for light, users.mp4 for dark)
+        for route in ["/users", "/teams"]:
+            with self.subTest(route=route):
+                self.page.goto(f"{BASE_URL}{route}")
+                self.page.wait_for_selector(".page-head__video--light", timeout=5000)
+                light_src = self.page.locator(".page-head__video--light source").first.get_attribute("src")
+                dark_src = self.page.locator(".page-head__video--dark source").first.get_attribute("src")
+                self.assertIn("home.mp4", light_src)
+                self.assertIn("users.mp4", dark_src)
+
+        # Single-video inner & auth pages
+        test_routes = [
+            ("/scoreboard", "scoreboard.mp4"),
+            ("/notifications", "notification.mp4"),
+            ("/login", "forgot-pass.mp4"),
+            ("/register", "forgot-pass.mp4"),
+            ("/reset_password", "forgot-pass.mp4"),
+            ("/teams/1", "team.mp4"),
+        ]
+        for route, expected_video in test_routes:
+            with self.subTest(route=route):
+                self.page.goto(f"{BASE_URL}{route}")
+                self.page.wait_for_selector(".page-head__video", timeout=5000)
+                v_src = self.page.locator(".page-head__video source").first.get_attribute("src")
+                self.assertIn(expected_video, v_src)
+
+    def test_notifications_page_announcements(self):
+        """Tier 3: Verify notifications page renders announcement cards and dummy data."""
+        self.page.goto(f"{BASE_URL}/notifications")
+        self.page.wait_for_selector(".notif-card", timeout=5000)
+        cards = self.page.locator(".notif-card")
+        self.assertGreaterEqual(cards.count(), 4, "Must render at least 4 notifications")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,36 @@
+{# TECART — konfirmasi email akun. #}
+{% extends "layout.html" %}
+
+{% block content %}
+  {% set title = _("CONFIRM") %}
+  {% set video_name = "forgot-pass.mp4" %}
+  {% include "components/page_head.html" %}
+
+  <div class="container auth-simple">
+    <div class="auth-simple__panel pixel-panel">
+      {% include "components/errors.html" %}
+
+      <p class="auth__subtitle text-center mb-4">
+        {% trans %}We've sent a confirmation email to your email address.{% endtrans %}
+        <br>
+        {% trans %}Please click the link in that email to confirm your account.{% endtrans %}
+      </p>
+
+      {% with form = Forms.auth.ConfirmForm() %}
+        <form method="post" action="{{ url_for('auth.confirm') }}" class="auth__form">
+          <div class="row g-3">
+            <div class="col-md-6">
+              {{ form.submit(class="btn btn-primary auth__submit w-100", value=_("Resend Confirmation Email")) }}
+            </div>
+            <div class="col-md-6">
+              <a href="{{ url_for('views.settings') }}" class="btn btn-secondary w-100">
+                {% trans %}Change Email Address{% endtrans %}
+              </a>
+            </div>
+          </div>
+          {{ form.nonce() }}
+        </form>
+      {% endwith %}
+    </div>
+  </div>
+{% endblock %}

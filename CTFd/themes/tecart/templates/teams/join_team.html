@@ -1,0 +1,35 @@
+{# TECART — gabung tim (/teams/join). #}
+{% extends "layout.html" %}
+
+{% block content %}
+  {% set title = _("JOIN TEAM") %}
+  {% set video_name = "team.mp4" %}
+  {% include "components/page_head.html" %}
+
+  <div class="container auth-simple">
+    <div class="auth-simple__panel pixel-panel">
+      {% include "components/errors.html" %}
+
+      {% with form = Forms.teams.TeamJoinForm() %}
+        <form method="POST" class="auth__form">
+          <div class="auth__field mb-3">
+            {{ form.name.label(class="form-label auth__label") }}
+            {{ form.name(class="form-control auth__input") }}
+          </div>
+
+          <div class="auth__field mb-3">
+            {{ form.password.label(class="form-label auth__label") }}
+            {{ form.password(class="form-control auth__input") }}
+          </div>
+
+          <div class="row pt-2">
+            <div class="col-md-12">
+              {{ form.submit(class="btn btn-primary auth__submit float-end px-4") }}
+            </div>
+          </div>
+          {{ form.nonce() }}
+        </form>
+      {% endwith %}
+    </div>
+  </div>
+{% endblock %}

@@ -492,7 +492,7 @@ main {
 }
 
 /* ==========================================================================
-   Footer Sederhana (Strip Pagar & Rumput Seamless + Bar Kayu Kredensial)
+   Footer (Figma 3:855 & 122:411 — Pixel Wood Trim + Retro Tavern Footer)
    ========================================================================== */
 
 .site-footer {
@@ -500,31 +500,239 @@ main {
   width: 100%;
   margin-top: var(--sp-12);
   padding: 0;
-  background-color: transparent;
-  border-top: none;
+  background-color: #8c562c;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
-.site-footer__ground {
+.site-footer__trim {
+  width: 100%;
+  height: 16px;
+  background-color: #784017;
+  background-image: url('../img/wood-navbar.png');
+  background-repeat: repeat-x;
+  background-position: left center;
+  background-size: auto 48px;
+  image-rendering: pixelated;
+  border-top: 3px solid #2a0a03;
+  border-bottom: 3px solid #2a0a03;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28);
+  position: relative;
+  z-index: 3;
+}
+
+.site-footer__body {
   position: relative;
   width: 100%;
-  min-height: 222px;
-  background-repeat: repeat-x;
-  background-position: center bottom;
-  background-size: 909px 222px;
+  background: linear-gradient(180deg, #9a6337 0%, #7d4c24 100%);
+  padding: 44px 0 28px;
+  isolation: isolate;
+}
+
+.site-footer__deco {
+  position: absolute;
+  bottom: 0;
+  width: clamp(110px, 10vw, 150px);
+  height: auto !important;
   image-rendering: pixelated;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: center;
-  padding-bottom: 20px;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+  opacity: 0.9;
+}
+
+.site-footer__deco--left {
+  left: 0;
+}
+
+.site-footer__deco--right {
+  right: 0;
 }
 
 .site-footer__container {
+  position: relative;
+  z-index: 2;
   width: 100%;
-  max-width: var(--w-content-max);
-  padding-left: var(--sp-5);
-  padding-right: var(--sp-5);
+  max-width: 1240px;
+  padding-left: clamp(24px, 9.5vw, 136px);
+  padding-right: clamp(24px, 9.5vw, 136px);
+}
+
+.site-footer__grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr 1.15fr;
+  gap: 40px;
+  align-items: start;
+}
+
+.site-footer__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px 8px 12px;
+  background-color: #f6e6cc;
+  border: 2.67px solid #000000;
+  border-radius: 10px;
+  box-shadow: 3.5px 3.5px 0 #000000;
+  text-decoration: none;
+  margin-bottom: 14px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.site-footer__brand:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4.5px 4.5px 0 #000000;
+}
+
+.site-footer__brand-mark {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.site-footer__brand-word {
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #4d3d33;
+  line-height: 1;
+}
+
+.site-footer__tagline {
+  font-family: var(--font-display);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f6c57f;
+  margin: 0 0 12px;
+}
+
+.site-footer__desc {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.65;
+  color: #f6e6cc;
+  max-width: 340px;
+  margin: 0 0 16px;
+}
+
+.site-footer__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.site-footer__tag {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  color: #f6e6cc;
+  background-color: rgba(246, 230, 204, 0.16);
+  border: 1.5px solid rgba(246, 230, 204, 0.38);
+  border-radius: 6px;
+  padding: 5px 11px;
+}
+
+.site-footer__heading {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ffc107;
+  text-shadow: 1.5px 1.5px 0 rgba(0, 0, 0, 0.45);
+  padding-bottom: 10px;
+  margin: 0 0 14px;
+  border-bottom: 1.5px solid rgba(246, 230, 204, 0.24);
+}
+
+.site-footer__links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.site-footer__links li a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 14px;
+  color: #f6e6cc;
+  text-decoration: none;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.site-footer__links li a::before {
+  content: "\25B8";
+  font-family: var(--font-display);
+  font-size: 10px;
+  color: #ffc107;
+}
+
+.site-footer__links li a:hover {
+  color: #ffd166;
+  transform: translateX(3px);
+}
+
+.site-footer__org-label {
+  font-family: var(--font-display);
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f6c57f;
+  margin: 0 0 8px;
+}
+
+.site-footer__org-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  background-color: rgba(0, 0, 0, 0.28);
+  border: 1.5px solid rgba(246, 230, 204, 0.28);
+  border-radius: 10px;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.site-footer__org-logo {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.site-footer__org-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.site-footer__org-name {
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  color: #f6e6cc;
+  letter-spacing: 0.05em;
+}
+
+.site-footer__org-sub {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 12px;
+  color: #f6c57f;
+}
+
+.site-footer__divider {
+  border: 0;
+  height: 2px;
+  background-color: rgba(0, 0, 0, 0.32);
+  margin: 28px 0 20px;
+  opacity: 1;
 }
 
 .site-footer__credits {
@@ -534,44 +742,33 @@ main {
   width: 100%;
   gap: var(--sp-4);
   padding: 0;
-  background: transparent !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  backdrop-filter: none !important;
 }
 
 .site-footer__org {
   font-family: var(--font-display);
-  font-size: 11px;
+  font-size: 9.5px;
   letter-spacing: 0.1em;
-  color: #ffffff;
-  text-shadow:
-    -1.5px -1.5px 0 #2a0a03,
-     1.5px -1.5px 0 #2a0a03,
-    -1.5px  1.5px 0 #2a0a03,
-     1.5px  1.5px 0 #2a0a03,
-     2px    2px   0 #000000;
+  color: #f6c57f;
+  text-shadow: 1.5px 1.5px 0 rgba(0, 0, 0, 0.55);
   margin: 0;
   text-transform: uppercase;
-  line-height: 1.2;
+  line-height: 1.3;
   text-align: left;
 }
 
 .site-footer__powered {
   font-family: var(--font-body);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 13px;
-  color: #240d04;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75), 0 0 4px rgba(255, 230, 160, 0.9);
+  color: rgba(246, 230, 204, 0.85);
   margin: 0;
-  line-height: 1.2;
+  line-height: 1.3;
   text-align: right;
-  white-space: nowrap;
 }
 
 .site-footer__powered a {
-  color: #8c3b00;
-  font-weight: 900;
+  color: #ffd166;
+  font-weight: 800;
   text-decoration: underline;
   text-underline-offset: 3px;
   transition: color 0.15s ease;
@@ -579,13 +776,18 @@ main {
 
 .site-footer__powered a:hover,
 .site-footer__powered a:focus-visible {
-  color: #000000;
+  color: #ffffff;
 }
 
 @media (max-width: 767.98px) {
-  .site-footer__ground {
-    min-height: 230px;
-    padding-bottom: 14px;
+  .site-footer__grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .site-footer__deco {
+    width: 90px;
+    opacity: 0.45;
   }
 
   .site-footer__credits {
@@ -2778,84 +2980,13 @@ img {
    Diekstrak dari frame Figma "Home/Beranda" (node 3:3, 3:330, 3:609, 3:688, 3:809)
    ========================================================================== */
 
-/* --- Hero Section & Actions ---------------------------------------------- */
-.home-hero {
-  position: relative;
-  min-height: 480px;
-  padding: 80px 0 90px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.home-hero__content {
-  position: relative;
-  z-index: 2;
-  max-width: 840px;
-  margin: 0 auto;
-  text-align: center;
-  padding: 0 16px;
-}
-
-.home-hero__badge {
-  display: inline-block;
-  font-family: var(--font-display);
-  font-size: 9px;
-  line-height: 1.2;
-  padding: 6px 14px;
-  background-color: var(--c-accent, #e6a700);
-  color: var(--c-border, #4d3d33);
-  border: 2.67px solid var(--c-border, #4d3d33);
-  border-radius: 8px;
-  box-shadow: 2px 2px 0 #000000;
-  margin-bottom: 20px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.home-hero__title {
-  font-family: var(--font-display);
-  font-size: clamp(38px, 6.5vw, 64px);
-  line-height: 1.1;
-  color: #fcf8f2;
-  text-shadow: 4px 4px 0 var(--c-border, #4d3d33), 6px 6px 0 #000000;
-  margin-bottom: 14px;
-  letter-spacing: 2px;
-}
-
-.home-hero__tagline {
-  font-family: var(--font-display);
-  font-size: clamp(14px, 2.5vw, 20px);
-  color: var(--c-accent-soft, #f6c57f);
-  text-shadow: 2px 2px 0 var(--c-border, #4d3d33);
-  margin-bottom: 34px;
-}
-
+/* --- Hero Section Actions ------------------------------------------------ */
 .home-hero__actions {
   display: flex;
   gap: 16px;
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
-}
-
-.home-hero__tree {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: min(220px, 25vw);
-  z-index: 1;
-  pointer-events: none;
-}
-
-.home-hero__cat {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: min(180px, 20vw);
-  z-index: 1;
-  pointer-events: none;
 }
 
 /* --- Tombol Hero --------------------------------------------------------- */
@@ -3603,4 +3734,707 @@ img {
   font-size: 16px;
   color: #2e7d32;
   margin: 0;
+}
+/* ==========================================================================
+   Hero & Header Video Background Extensions (Responsive Heights & Overlays)
+   ========================================================================== */
+
+/* Inner Page Heroes */
+.page-head--has-video {
+  position: relative;
+  width: 100%;
+  height: clamp(190px, 26vh, 240px);
+  min-height: 190px;
+  max-height: 240px;
+  aspect-ratio: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-bottom: var(--bw-nav) solid var(--c-border);
+  background-color: #161826;
+}
+
+.page-head--has-video::after {
+  display: none;
+}
+
+/* Users & Teams Listing: Shortened hero so search bar & roster table are visible */
+.page-head--has-video[data-hero="users-list"],
+.page-head--has-video[data-hero="teams-list"] {
+  height: clamp(170px, 23vh, 215px);
+  min-height: 170px;
+  max-height: 215px;
+}
+
+/* Scoreboard & Challenges: Trimmed top & bottom so podium/cards below are visible */
+.page-head--has-video[data-hero="scoreboard"],
+.page-head--has-video[data-hero="challenges"] {
+  height: clamp(185px, 25vh, 235px);
+  min-height: 185px;
+  max-height: 235px;
+}
+
+/* Notifications, Profile/Team/Settings (team.mp4), Auth/Login/Register/Reset (forgot-pass.mp4):
+   Shortened hero + dark brown low-opacity overlay */
+.page-head--has-video[data-hero="notification"],
+.page-head--has-video[data-hero="team"],
+.page-head--has-video[data-hero="forgot-pass"] {
+  height: clamp(165px, 22vh, 205px);
+  min-height: 165px;
+  max-height: 205px;
+}
+
+.page-head__video-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.page-head__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+}
+
+.page-head--has-video[data-hero="users-list"] .page-head__video,
+.page-head--has-video[data-hero="teams-list"] .page-head__video {
+  object-position: center 65%;
+}
+
+/* Dual Video Day/Night Switching (Home, Users, Teams) */
+.home-hero__video--light,
+.home-hero__video--dark,
+.page-head__video--light,
+.page-head__video--dark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.35s ease;
+}
+
+.home-hero__video--light,
+.page-head__video--light {
+  opacity: 1;
+  z-index: 1;
+}
+
+.home-hero__video--dark,
+.page-head__video--dark {
+  opacity: 0;
+  z-index: 0;
+}
+
+[data-theme="dark"] .home-hero__video--light,
+[data-theme="dark"] .page-head__video--light {
+  opacity: 0;
+  z-index: 0;
+}
+
+[data-theme="dark"] .home-hero__video--dark,
+[data-theme="dark"] .page-head__video--dark {
+  opacity: 1;
+  z-index: 1;
+}
+
+/* Page-Specific Vignette Overlays */
+.page-head__video-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(255, 255, 255, 0.14) 0%, rgba(0, 0, 0, 0.32) 100%);
+}
+
+.page-head--has-video[data-hero="users-list"] .page-head__video-overlay,
+.page-head--has-video[data-hero="teams-list"] .page-head__video-overlay {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0.36) 100%);
+}
+
+.page-head--has-video[data-hero="scoreboard"] .page-head__video-overlay {
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12)), rgba(70, 47, 30, 0.58);
+}
+
+.page-head--has-video[data-hero="challenges"] .page-head__video-overlay {
+  background: linear-gradient(25deg, rgba(255, 234, 100, 0.22) 0%, rgba(0, 0, 0, 0.28) 100%);
+}
+
+/* Dark Brown Low-Opacity Overlay for Notification, Profile/Team/Settings, and Auth Pages */
+.page-head--has-video[data-hero="notification"] .page-head__video-overlay,
+.page-head--has-video[data-hero="team"] .page-head__video-overlay,
+.page-head--has-video[data-hero="forgot-pass"] .page-head__video-overlay {
+  background: linear-gradient(180deg, rgba(42, 22, 8, 0.62) 0%, rgba(58, 32, 14, 0.72) 100%);
+}
+
+.page-head--has-video .page-head__inner {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.page-head--has-video .page-head__title {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 4.5vw, 54px);
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), 3px 3px 0 rgba(0, 0, 0, 0.55);
+  margin: 0;
+}
+
+.page-head--has-video[data-hero="forgot-pass"] .page-head__title {
+  font-size: clamp(20px, 4vw, 48px);
+}
+
+.page-head--has-video .page-head__subtitle {
+  color: var(--c-accent-soft, #f6c57f);
+  text-shadow: 2px 2px 0 #000;
+  margin-top: 8px;
+}
+
+/* Home Hero (Fullscreen-capable Village Scene with Native Aspect-Ratio Sprites) */
+.home-hero {
+  position: relative;
+  width: 100%;
+  height: clamp(500px, calc(100vh - var(--h-navbar, 68px)), 740px);
+  min-height: 500px;
+  aspect-ratio: auto;
+  padding: 0;
+  display: block;
+  overflow: hidden;
+  background-color: #0b1957;
+}
+
+.home-hero__video-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.home-hero__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 70%;
+  display: block;
+}
+
+/* Smooth full-height top vignette (no 50% horizontal seam/box!) */
+.home-hero__vignette-top {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.26) 0%, rgba(0, 0, 0, 0) 58%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Village Ground + 6 Decorative Sprites */
+.home-hero__scene {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Non-stretched repeating ground strip (909x222 native pixel dimensions) */
+.home-hero__ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 222px;
+  background-repeat: repeat-x;
+  background-position: center bottom;
+  background-size: 909px 222px;
+  image-rendering: pixelated;
+}
+
+/* Bottom 32px fade into page background */
+.home-hero__vignette-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 32px;
+  background: linear-gradient(180deg, rgba(250, 233, 149, 0) 0%, var(--c-page, #fae995) 100%);
+  z-index: 3;
+}
+
+[data-theme="dark"] .home-hero__vignette-bottom {
+  background: linear-gradient(180deg, rgba(18, 20, 32, 0) 0%, var(--c-page, #121420) 100%);
+}
+
+/* Centered village stage so sprites stay grouped nicely on ultrawide monitors */
+.home-hero__stage {
+  position: relative;
+  width: 100%;
+  max-width: 1140px;
+  height: 100%;
+  margin: 0 auto;
+}
+
+/* Native aspect-ratio sprites (width: auto !important prevents any "gepeng" distortion) */
+.home-hero__sprite {
+  position: absolute;
+  display: block;
+  width: auto !important;
+  max-width: none !important;
+  image-rendering: pixelated;
+  user-select: none;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.home-hero__sprite--shop {
+  left: 1%;
+  bottom: 53px;
+  height: 164px !important;
+}
+
+.home-hero__sprite--cat {
+  left: 26.5%;
+  bottom: 76px;
+  height: 39px !important;
+}
+
+.home-hero__sprite--board {
+  left: 32.5%;
+  bottom: 76px;
+  height: 61px !important;
+}
+
+.home-hero__sprite--route {
+  left: 55%;
+  bottom: 72px;
+  height: 57px !important;
+}
+
+.home-hero__sprite--tree {
+  left: 60%;
+  bottom: 76px;
+  height: 143px !important;
+}
+
+.home-hero__sprite--coop {
+  right: 1%;
+  left: auto;
+  bottom: 30px;
+  height: 189px !important;
+}
+
+@media (max-width: 767.98px) {
+  .home-hero {
+    height: clamp(420px, 75vh, 540px);
+    min-height: 420px;
+  }
+  .home-hero__sprite--shop { height: 120px !important; left: -2%; }
+  .home-hero__sprite--coop { height: 138px !important; right: -2%; }
+  .home-hero__sprite--tree { height: 105px !important; left: 58%; }
+  .home-hero__sprite--board { height: 48px !important; left: 30%; }
+  .home-hero__sprite--route { height: 45px !important; left: 50%; }
+  .home-hero__sprite--cat { height: 30px !important; left: 22%; }
+}
+
+/* Header text centered in upper sky, with zero box/background around container */
+.home-hero .home-hero__content {
+  position: absolute;
+  top: clamp(44px, 13%, 105px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  width: 100%;
+  max-width: 840px;
+  text-align: center;
+  padding: 0 16px;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Figma 3:284 Overlay+Border+Shadow+OverlayBlur */
+.home-hero .home-hero__badge {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: clamp(8px, 0.9vw, 11px);
+  line-height: 1.5;
+  padding: 7px 18px;
+  background-color: rgba(230, 167, 0, 0.92);
+  color: #1f1f1f;
+  border: 2px solid #000000;
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 #000000;
+  margin-bottom: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+/* Figma 3:288 Heading 1 -> TECART */
+.home-hero .home-hero__title {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 4.5vw, 56px);
+  line-height: 1.2;
+  color: #ffffff;
+  text-shadow: 0 4px 10px rgba(0, 0, 0, 0.35), 3px 3px 0 rgba(0, 0, 0, 0.45);
+  margin: 0 0 12px;
+  letter-spacing: 0.04em;
+}
+
+/* Figma 3:291 Capture The Flag */
+.home-hero .home-hero__tagline {
+  font-family: var(--font-display);
+  font-size: clamp(11px, 1.45vw, 18px);
+  line-height: 1.4;
+  color: #e6a700;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65), 2px 2px 0 rgba(0, 0, 0, 0.5);
+  margin: 0;
+  letter-spacing: 0.08em;
+}
+
+/* Active State for Utility Buttons */
+.navbar-btn-util.active,
+.navbar-btn-util:active {
+  background: rgba(230, 167, 0, 0.45) !important;
+  box-shadow: 0 1px 0 #b38200 !important;
+  transform: translateY(1px);
+}
+
+/* ==========================================================================
+   Dark Theme (Night Mode) Component Overrides
+   ========================================================================== */
+[data-theme="dark"],
+[data-bs-theme="dark"] {
+  color-scheme: dark;
+}
+
+[data-theme="dark"] body,
+[data-bs-theme="dark"] body {
+  background-color: var(--c-page);
+  color: var(--c-text);
+}
+
+/* Cards, Modals, and Panels */
+[data-theme="dark"] .notif-card,
+[data-theme="dark"] .profile-card,
+[data-theme="dark"] .pixel-card,
+[data-theme="dark"] .pixel-panel,
+[data-theme="dark"] .auth-box,
+[data-theme="dark"] .auth__box,
+[data-theme="dark"] .board-page .card,
+[data-theme="dark"] .modal-content,
+[data-theme="dark"] .hall,
+[data-theme="dark"] .board-row,
+[data-theme="dark"] .challenge-card,
+[data-theme="dark"] .home-panel,
+[data-theme="dark"] .home-info__card,
+[data-theme="dark"] .home-step,
+[data-theme="dark"] .home-rules__card,
+[data-theme="dark"] .home-closing {
+  background-color: #1e2236 !important;
+  color: #f3f0e8 !important;
+  border-color: #343c5c !important;
+  box-shadow: 0 6px 0 #0e1018, 0 10px 24px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* Challenge Cards */
+[data-theme="dark"] .challenge-card {
+  box-shadow: 3px 3px 0 #0e1018 !important;
+}
+
+[data-theme="dark"] .challenge-card__name {
+  color: #f3f0e8 !important;
+}
+
+[data-theme="dark"] .challenge-card__points {
+  color: #64b5f6 !important;
+}
+
+[data-theme="dark"] .challenge-card__icon-box {
+  background-color: #272c44 !important;
+  border-color: #3d466b !important;
+}
+
+[data-theme="dark"] .challenge-card--solved {
+  background-color: #22382e !important;
+  border-color: #2e7d32 !important;
+}
+
+[data-theme="dark"] .challenge-card--solved .challenge-card__icon-box {
+  background-color: #253f33 !important;
+}
+
+/* Headings in Dark Mode */
+[data-theme="dark"] .home-heading,
+[data-theme="dark"] .board-list__title,
+[data-theme="dark"] .hall__title,
+[data-theme="dark"] .home-panel__title,
+[data-theme="dark"] .home-panel__caption,
+[data-theme="dark"] .home-info__title,
+[data-theme="dark"] .home-step__title,
+[data-theme="dark"] .home-rules__title,
+[data-theme="dark"] .home-closing__title,
+[data-theme="dark"] .board-row__name,
+[data-theme="dark"] .hall__name {
+  color: #f3f0e8 !important;
+}
+
+[data-theme="dark"] .home-eyebrow,
+[data-theme="dark"] .notif-card__title {
+  color: var(--c-gold) !important;
+}
+
+[data-theme="dark"] .home-lede,
+[data-theme="dark"] .home-panel__sub,
+[data-theme="dark"] .home-info__text,
+[data-theme="dark"] .home-step__text,
+[data-theme="dark"] .home-rules__list,
+[data-theme="dark"] .home-closing__text,
+[data-theme="dark"] .notif-card__body,
+[data-theme="dark"] .profile-card__body,
+[data-theme="dark"] .challenge-desc {
+  color: #c4c9dc !important;
+}
+
+[data-theme="dark"] .notif-card__time {
+  color: #8c93ad !important;
+}
+
+[data-theme="dark"] .home-board__row {
+  background-color: #171a2a !important;
+  border-color: #2b324d !important;
+}
+
+[data-theme="dark"] .home-board__name {
+  color: #f3f0e8 !important;
+}
+
+[data-theme="dark"] .home-step__num {
+  color: #384266 !important;
+}
+
+/* Tables */
+[data-theme="dark"] .pixel-table-wrap,
+[data-theme="dark"] .table-responsive,
+[data-theme="dark"] .roster-table {
+  background-color: #1a1d2e !important;
+  border-color: #343c5c !important;
+}
+
+[data-theme="dark"] .pixel-table {
+  color: #f3f0e8 !important;
+}
+
+[data-theme="dark"] .pixel-table > tbody > tr > td {
+  color: #f3f0e8 !important;
+  border-bottom-color: #2b324d !important;
+}
+
+[data-theme="dark"] .pixel-table > tbody > tr:nth-child(even) > td {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+[data-theme="dark"] .pixel-table > tbody > tr:nth-child(odd) > td {
+  background-color: transparent !important;
+}
+
+[data-theme="dark"] .pixel-table a {
+  color: #64b5f6 !important;
+}
+
+[data-theme="dark"] .pixel-table a:hover {
+  color: var(--c-gold) !important;
+}
+
+[data-theme="dark"] .table {
+  color: #f3f0e8 !important;
+}
+
+[data-theme="dark"] .table > :not(caption) > * > * {
+  background-color: transparent;
+  color: #f3f0e8;
+  border-bottom-color: #2b324d;
+}
+
+[data-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) > * {
+  background-color: rgba(255, 255, 255, 0.035) !important;
+  color: #f3f0e8 !important;
+}
+
+[data-theme="dark"] .table-hover > tbody > tr:hover > * {
+  background-color: rgba(245, 185, 66, 0.12) !important;
+}
+
+/* Inputs & Forms */
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-select,
+[data-theme="dark"] .roster__query {
+  background-color: #131522 !important;
+  color: #f3f0e8 !important;
+  border-color: #343c5c !important;
+}
+
+[data-theme="dark"] .form-control:focus,
+[data-theme="dark"] .form-select:focus,
+[data-theme="dark"] .roster__query:focus {
+  border-color: var(--c-gold) !important;
+  box-shadow: 0 0 0 3px rgba(245, 185, 66, 0.25) !important;
+}
+
+/* Dropdown (User Profile Menu & Search Filter Menu in Dark Theme) */
+[data-theme="dark"] .pixel-dropdown {
+  background-color: #1e2236 !important;
+  border-color: #3d466b !important;
+  box-shadow: 4px 4px 0 #0a0c14 !important;
+}
+
+[data-theme="dark"] .pixel-dropdown__item {
+  color: #f3f0e8 !important;
+  border-bottom-color: #2e3552 !important;
+}
+
+[data-theme="dark"] .pixel-dropdown__icon {
+  color: #f5b942 !important;
+}
+
+[data-theme="dark"] .pixel-dropdown__item:hover,
+[data-theme="dark"] .pixel-dropdown__item:focus {
+  background-color: rgba(245, 185, 66, 0.16) !important;
+  color: #ffd166 !important;
+}
+
+[data-theme="dark"] .pixel-dropdown__item:hover .pixel-dropdown__icon,
+[data-theme="dark"] .pixel-dropdown__item:focus .pixel-dropdown__icon {
+  color: #ffd166 !important;
+}
+
+[data-theme="dark"] .pixel-dropdown__item--danger {
+  color: #ff6b6b !important;
+}
+
+[data-theme="dark"] .pixel-dropdown__item--danger .pixel-dropdown__icon {
+  color: #ff6b6b !important;
+}
+
+[data-theme="dark"] .pixel-dropdown__item--danger:hover,
+[data-theme="dark"] .pixel-dropdown__item--danger:focus {
+  background-color: rgba(255, 107, 107, 0.16) !important;
+  color: #ff8787 !important;
+}
+
+[data-theme="dark"] .pixel-dropdown__item--danger:hover .pixel-dropdown__icon,
+[data-theme="dark"] .pixel-dropdown__item--danger:focus .pixel-dropdown__icon {
+  color: #ff8787 !important;
+}
+
+[data-theme="dark"] .pixel-dropdown__divider {
+  border-color: #2e3552 !important;
+}
+
+/* Custom Search Dropdown (Users & Teams) in Dark Theme */
+[data-theme="dark"] .custom-dropdown__menu {
+  background-color: #1e2236 !important;
+  border-color: #3d466b !important;
+  box-shadow: 4px 4px 0 #0a0c14 !important;
+}
+
+[data-theme="dark"] .custom-dropdown__item {
+  color: #f3f0e8 !important;
+  border-bottom-color: #2e3552 !important;
+}
+
+[data-theme="dark"] .custom-dropdown__item:hover,
+[data-theme="dark"] .custom-dropdown__item:focus-visible {
+  background-color: rgba(245, 185, 66, 0.16) !important;
+  color: #ffd166 !important;
+}
+
+[data-theme="dark"] .custom-dropdown__item--selected {
+  background-color: rgba(245, 185, 66, 0.22) !important;
+  color: #ffd166 !important;
+}
+
+/* Footer in Dark Theme */
+[data-theme="dark"] .site-footer {
+  background-color: #141726;
+}
+
+[data-theme="dark"] .site-footer__body {
+  background: linear-gradient(180deg, #1b2034 0%, #111422 100%);
+}
+
+[data-theme="dark"] .site-footer__divider {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="dark"] .site-footer__org-badge {
+  background-color: #131624;
+  border-color: #343c5c;
+  box-shadow: 2px 2px 0 #0a0c14;
+}
+
+[data-theme="dark"] .site-footer__deco {
+  filter: brightness(0.75) saturate(0.85);
+}
+
+[data-theme="dark"] .text-muted {
+  color: #9aa2b8 !important;
+}
+
+[data-theme="dark"] .nav-tabs .nav-link {
+  color: #b0b6cc;
+}
+
+[data-theme="dark"] .nav-tabs .nav-link.active {
+  background-color: #1e2236;
+  border-color: #343c5c #343c5c #1e2236;
+  color: var(--c-gold);
+}
+
+/* Settings Nav Pills Retro Styling */
+.nav-pills .nav-link {
+  color: var(--c-text, #4d3d33);
+  border-radius: 8px;
+  padding: 10px 14px;
+  border: 2px solid transparent;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.nav-pills .nav-link:hover {
+  background-color: rgba(154, 99, 55, 0.15);
+  color: var(--c-text, #4d3d33);
+}
+
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link {
+  background-color: #9a6337 !important;
+  color: #f7efe2 !important;
+  border: 2px solid #4d3d33 !important;
+  box-shadow: 2px 2px 0 #4d3d33 !important;
+}
+
+[data-theme="dark"] .nav-pills .nav-link {
+  color: #f3f0e8;
+}
+
+[data-theme="dark"] .nav-pills .nav-link.active,
+[data-theme="dark"] .nav-pills .show > .nav-link {
+  background-color: var(--c-gold, #e6a700) !important;
+  color: #121420 !important;
+  border-color: #0e1018 !important;
+  box-shadow: 2px 2px 0 #0e1018 !important;
 }

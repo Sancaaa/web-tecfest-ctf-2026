@@ -483,3 +483,29 @@ code, kbd, samp, pre, .font-display {
   --img-dir: "../img/";
   --parallax-opacity: 0.9;
 }
+/* ==========================================================================
+   Dark Theme (Night Mode) Tokens
+   Mode malam retro RPG: langit malam, nuansa slate/navy, kayu temaram,
+   dan aksen emas berkilau.
+   ========================================================================== */
+[data-theme="dark"],
+[data-bs-theme="dark"] {
+  --c-page: #161824;
+  --c-page-alt: #202438;
+  --c-wood: #3a2a1e;
+  --c-wood-dark: #261b13;
+  --c-border: #0e1017;
+  --c-text: #f3f0e8;
+  --c-text-muted: #9aa2b8;
+  --c-gold: #f5b942;
+  --c-accent: var(--c-gold);
+  --c-card: #1e2236;
+  --c-card-solved: #22382e;
+  --c-icon-bg: #272c44;
+  --c-icon-bg-solved: #253f33;
+  --c-text-on-wood: #f3f0e8;
+  --c-btn-secondary: #272c44;
+  --c-btn-secondary-border: #3d466b;
+  --c-btn-secondary-hover: #323856;
+  --c-shadow: #0e1017;
+}

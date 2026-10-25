@@ -21,54 +21,52 @@
 #}
 
 {# --------------------------------------------------------------------------
-   Hero
-   Tanpa JavaScript baru: initParallax() di js/theme.js sudah menggerakkan
-   lapisan apa pun yang punya [data-speed], dan sudah menghormati
-   prefers-reduced-motion. Menambah markup saja sudah cukup.
+   Hero (Figma node 3:106 — 909x440)
+   Latar video langit/pegunungan + desa pagar bawah + 6 sprite dekorasi desa.
    -------------------------------------------------------------------------- #}
 <section class="parallax home-hero">
-  <span class="parallax__layer parallax__stars" data-speed="0.06" aria-hidden="true"></span>
-  <span class="parallax__layer parallax__far" data-speed="0.14" aria-hidden="true"></span>
-  <span class="parallax__layer parallax__mid" data-speed="0.24" aria-hidden="true"></span>
-  <span class="parallax__layer parallax__near" data-speed="0.36" aria-hidden="true"></span>
+  <div class="home-hero__video-wrap" aria-hidden="true">
+    <video class="home-hero__video home-hero__video--light" autoplay loop muted playsinline>
+      <source src="{{ url_for('views.themes_beta', theme='tecart', path='videos/home.mp4') }}" type="video/mp4">
+    </video>
+    <video class="home-hero__video home-hero__video--dark" autoplay loop muted playsinline>
+      <source src="{{ url_for('views.themes_beta', theme='tecart', path='videos/users.mp4') }}" type="video/mp4">
+    </video>
+    <div class="home-hero__vignette-top"></div>
+  </div>
 
-  {# Dekorasi bawah dari folder img/decorations. Kelas .deco sudah mengatur
-     position:absolute, pointer-events:none, dan image-rendering:pixelated. #}
-  <img class="deco deco--bottom-left home-hero__tree"
-       src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/tree.png') }}"
-       alt="" aria-hidden="true" width="703" height="1171">
+  <div class="home-hero__scene" aria-hidden="true">
+    <div class="home-hero__ground"
+         style="background-image: url('{{ url_for('views.themes_beta', theme='tecart', path='img/footer-strip.png') }}');"></div>
+    <div class="home-hero__vignette-bottom"></div>
 
-  <div class="container home-hero__content">
-    <p class="home-hero__badge">{% trans %}TECART Cybersecurity Competition{% endtrans %}</p>
-    <h1 class="home-hero__title">TECART</h1>
-    <p class="home-hero__tagline">{% trans %}Capture The Flag{% endtrans %}</p>
-
-    <div class="home-hero__actions">
-      {% if authed() %}
-        <a class="home-btn home-btn--primary" href="{{ url_for('challenges.listing') }}">
-          <img src="{{ url_for('views.themes_beta', theme='tecart', path='img/icons/video-fill.svg') }}" alt="" class="home-btn__icon" aria-hidden="true">
-          {% trans %}Mulai Challenge{% endtrans %}
-        </a>
-        <a class="home-btn home-btn--secondary" href="{{ url_for('scoreboard.listing') }}">
-          <img src="{{ url_for('views.themes_beta', theme='tecart', path='img/icons/trophy.svg') }}" alt="" class="home-btn__icon" aria-hidden="true">
-          {% trans %}Lihat Scoreboard{% endtrans %}
-        </a>
-      {% else %}
-        <a class="home-btn home-btn--primary" href="{{ url_for('auth.login') }}">
-          <img src="{{ url_for('views.themes_beta', theme='tecart', path='img/icons/video-fill.svg') }}" alt="" class="home-btn__icon" aria-hidden="true">
-          {% trans %}Masuk ke Desa{% endtrans %}
-        </a>
-        <a class="home-btn home-btn--secondary" href="{{ url_for('scoreboard.listing') }}">
-          <img src="{{ url_for('views.themes_beta', theme='tecart', path='img/icons/trophy.svg') }}" alt="" class="home-btn__icon" aria-hidden="true">
-          {% trans %}Lihat Scoreboard{% endtrans %}
-        </a>
-      {% endif %}
+    <div class="home-hero__stage">
+      <img class="home-hero__sprite home-hero__sprite--shop"
+           src="{{ url_for('views.themes_beta', theme='tecart', path='img/scene-shop.png') }}"
+           alt="" width="225" height="164">
+      <img class="home-hero__sprite home-hero__sprite--cat"
+           src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/cat-sleep.png') }}"
+           alt="" width="37" height="39">
+      <img class="home-hero__sprite home-hero__sprite--board"
+           src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/board.png') }}"
+           alt="" width="95" height="61">
+      <img class="home-hero__sprite home-hero__sprite--route"
+           src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/route2.png') }}"
+           alt="" width="88" height="57">
+      <img class="home-hero__sprite home-hero__sprite--tree"
+           src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/tree.png') }}"
+           alt="" width="223" height="143">
+      <img class="home-hero__sprite home-hero__sprite--coop"
+           src="{{ url_for('views.themes_beta', theme='tecart', path='img/scene-coop.png') }}"
+           alt="" width="209" height="189">
     </div>
   </div>
 
-  <img class="deco deco--bottom-right home-hero__cat"
-       src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/cat-sleep.png') }}"
-       alt="" aria-hidden="true" width="1143" height="1204">
+  <div class="container home-hero__content">
+    <p class="home-hero__badge">{% trans %}TECART CYBERSECURITY COMPETITION{% endtrans %}</p>
+    <h1 class="home-hero__title">TECART</h1>
+    <p class="home-hero__tagline">{% trans %}Capture The Flag{% endtrans %}</p>
+  </div>
 </section>
 
 {# --------------------------------------------------------------------------

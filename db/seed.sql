@@ -274,7 +274,7 @@ INSERT INTO `config` VALUES
 (23,'mail_useauth',NULL),
 (24,'setup','1'),
 (25,'version_latest','https://github.com/CTFd/CTFd/releases/tag/3.8.9'),
-(26,'next_update_check','1792885649'),
+(26,'next_update_check','1792972914'),
 (27,'ctf_logo','/themes/tecart/static/img/logo.svg'),
 (28,'ctf_small_icon','/themes/tecart/static/img/favicon.png'),
 (29,'server_sent_events','0');
@@ -484,7 +484,7 @@ CREATE TABLE `notifications` (
   KEY `user_id` (`user_id`),
   CONSTRAINT `notifications_ibfk_1` FOREIGN KEY (`team_id`) REFERENCES `teams` (`id`),
   CONSTRAINT `notifications_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -493,6 +493,11 @@ CREATE TABLE `notifications` (
 
 LOCK TABLES `notifications` WRITE;
 /*!40000 ALTER TABLE `notifications` DISABLE KEYS */;
+INSERT INTO `notifications` VALUES
+(1,'Selamat Datang di TecFest CyberSecurity 2026!','<p>Selamat datang para pejuang cyber di <strong>TecFest CyberSecurity 2026</strong>! Kompetisi resmi dibuka. Jelajahi tantangan dari berbagai kategori: <em>Web Exploitation, Cryptography, Reverse Engineering, Pwnable, Digital Forensics,</em> dan <em>Miscellaneous</em>.</p><p>Kumpulkan bendera (flags) sebanyak mungkin dan raih posisi teratas di <strong>Scoreboard</strong>. Selamat bertanding dan <em>Happy Hacking</em>!</p>','2026-10-25 18:00:00.000000',NULL,NULL),
+(2,'Petunjuk Tambahan (Hint) Kategori Web & Forensics Dirilis','<p>Panitia telah merilis hint tambahan untuk beberapa challenge. Peserta dapat melihat petunjuk ini langsung pada modal detail challenge masing-masing tanpa pengurangan poin.</p>','2026-10-25 19:30:00.000000',NULL,NULL),
+(3,'Pengingat: Aturan Flag Sharing & Freeze Time Scoreboard','<p>Dilarang keras melakukan sharing flag atau serangan DDoS pada infrastruktur platform. Papan skor (Scoreboard) akan mengalami <strong>Freeze Time</strong> 1 jam sebelum kompetisi berakhir untuk babak final.</p>','2026-10-25 20:45:00.000000',NULL,NULL),
+(4,'Fitur Baru: Musik Chiptune & Mode Gelap (Dark Mode)','<p>Kamu sekarang dapat menikmati musik 8-bit chiptune retro melalui tombol audio di navbar, serta beralih antara <strong>Mode Siang</strong> dan <strong>Mode Malam</strong> sesuai kenyamanan mata.</p>','2026-10-25 21:50:00.000000',NULL,NULL);
 /*!40000 ALTER TABLE `notifications` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -922,7 +927,7 @@ CREATE TABLE `teams` (
   KEY `bracket_id` (`bracket_id`),
   CONSTRAINT `team_captain_id` FOREIGN KEY (`captain_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `teams_ibfk_1` FOREIGN KEY (`bracket_id`) REFERENCES `brackets` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=45 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=46 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -975,7 +980,8 @@ INSERT INTO `teams` VALUES
 (41,NULL,'Squad_5ffe11',NULL,'$bcrypt-sha256$v=2,t=2b,r=12$NnEoFxM7Is9zbPZip6r7qO$ZSjGliW6p9F3jQXGxoZ1xCVbo/OhQwS',NULL,NULL,NULL,NULL,0,0,'2026-10-24 10:54:19.286739',48,NULL),
 (42,NULL,'Squad_07137e',NULL,'$bcrypt-sha256$v=2,t=2b,r=12$GLts66KoSOO3tar2sukZVu$4mSMsCYrEovquVExnPfFdY/WU7jtKxK',NULL,NULL,NULL,NULL,0,0,'2026-10-24 11:04:51.660143',49,NULL),
 (43,NULL,'Squad_1dabd2',NULL,'$bcrypt-sha256$v=2,t=2b,r=12$giVqUPBz1i0jVPYFd.iJru$kTUJZxepgGfgh7noR.76AbscRqXKCKm',NULL,NULL,NULL,NULL,0,0,'2026-10-24 11:29:34.414816',50,NULL),
-(44,NULL,'Squad_084def',NULL,'$bcrypt-sha256$v=2,t=2b,r=12$UYJvtgjhwoNLuqc2zyd5AO$waDifmbdT4a8eQhy14Sz4Nm1vdNseT2',NULL,NULL,NULL,NULL,0,0,'2026-10-24 11:38:31.019290',51,NULL);
+(44,NULL,'Squad_084def',NULL,'$bcrypt-sha256$v=2,t=2b,r=12$UYJvtgjhwoNLuqc2zyd5AO$waDifmbdT4a8eQhy14Sz4Nm1vdNseT2',NULL,NULL,NULL,NULL,0,0,'2026-10-24 11:38:31.019290',51,NULL),
+(45,NULL,'Squad_acda20',NULL,'$bcrypt-sha256$v=2,t=2b,r=12$/o3UA.E69xNrAmv3c7GcUu$ugcnUqbuKfcRhLFJyNM9OZYtzbFk.iu',NULL,NULL,NULL,NULL,0,0,'2026-10-24 11:49:32.447030',52,NULL);
 /*!40000 ALTER TABLE `teams` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1133,7 +1139,7 @@ CREATE TABLE `tracking` (
   PRIMARY KEY (`id`),
   KEY `tracking_ibfk_1` (`user_id`),
   CONSTRAINT `tracking_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=81 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=83 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1143,7 +1149,7 @@ CREATE TABLE `tracking` (
 LOCK TABLES `tracking` WRITE;
 /*!40000 ALTER TABLE `tracking` DISABLE KEYS */;
 INSERT INTO `tracking` VALUES
-(1,NULL,'172.25.0.1',1,'2026-10-24 10:06:05.732266',NULL),
+(1,NULL,'172.25.0.1',1,'2026-10-25 13:51:02.986263',NULL),
 (2,NULL,'127.0.0.1',1,'2026-10-24 09:59:39.920411',NULL),
 (3,NULL,'172.25.0.1',2,'2026-10-22 16:58:03.198430',NULL),
 (4,NULL,'172.25.0.1',3,'2026-10-22 16:58:15.431835',NULL),
@@ -1222,7 +1228,9 @@ INSERT INTO `tracking` VALUES
 (77,NULL,'172.25.0.1',50,'2026-10-24 11:29:34.211853',NULL),
 (78,'challenges.open','172.25.0.1',50,'2026-10-24 11:29:35.796503',1),
 (79,NULL,'172.25.0.1',51,'2026-10-24 11:38:30.823483',NULL),
-(80,'challenges.open','172.25.0.1',51,'2026-10-24 11:38:32.409285',1);
+(80,'challenges.open','172.25.0.1',51,'2026-10-24 11:38:32.409285',1),
+(81,NULL,'172.25.0.1',52,'2026-10-24 11:49:32.246739',NULL),
+(82,'challenges.open','172.25.0.1',52,'2026-10-24 11:49:33.834305',1);
 /*!40000 ALTER TABLE `tracking` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1291,7 +1299,7 @@ CREATE TABLE `users` (
   KEY `bracket_id` (`bracket_id`),
   CONSTRAINT `users_ibfk_1` FOREIGN KEY (`team_id`) REFERENCES `teams` (`id`),
   CONSTRAINT `users_ibfk_2` FOREIGN KEY (`bracket_id`) REFERENCES `brackets` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=52 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=53 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1351,7 +1359,8 @@ INSERT INTO `users` VALUES
 (48,NULL,'challenger_5ffe11','$bcrypt-sha256$v=2,t=2b,r=12$ltmgnFWL8FTFcx3Sj865PO$fbwsgc.xUXFndunLdio7pyOiIE/R.FW','challenger_5ffe11@tecfest.local','user',NULL,NULL,NULL,NULL,0,0,0,41,'2026-10-24 10:54:17.796875',NULL,NULL,0),
 (49,NULL,'challenger_07137e','$bcrypt-sha256$v=2,t=2b,r=12$fncBGqrFA1FPsVW6Yi.Isu$uS7n7NtmixPq39KNx0q59Qy.6e.c8F6','challenger_07137e@tecfest.local','user',NULL,NULL,NULL,NULL,0,0,0,42,'2026-10-24 11:04:50.178109',NULL,NULL,0),
 (50,NULL,'challenger_1dabd2','$bcrypt-sha256$v=2,t=2b,r=12$NJwur5fqxXs7MoVYBVEBEu$D9gI.IYkm8vHecU3WjWdFkRgfSOrC5q','challenger_1dabd2@tecfest.local','user',NULL,NULL,NULL,NULL,0,0,0,43,'2026-10-24 11:29:32.896685',NULL,NULL,0),
-(51,NULL,'challenger_084def','$bcrypt-sha256$v=2,t=2b,r=12$BnULAuvrsgsSSqbSUlGaau$Kh7YU1f0hxZABeogGQNvUIEzn6OXdba','challenger_084def@tecfest.local','user',NULL,NULL,NULL,NULL,0,0,0,44,'2026-10-24 11:38:29.565250',NULL,NULL,0);
+(51,NULL,'challenger_084def','$bcrypt-sha256$v=2,t=2b,r=12$BnULAuvrsgsSSqbSUlGaau$Kh7YU1f0hxZABeogGQNvUIEzn6OXdba','challenger_084def@tecfest.local','user',NULL,NULL,NULL,NULL,0,0,0,44,'2026-10-24 11:38:29.565250',NULL,NULL,0),
+(52,NULL,'challenger_acda20','$bcrypt-sha256$v=2,t=2b,r=12$X.Pt85hRx8ThW6vkIfi3AO$w2ChRI50tx1ml2IIvdoGX0cuxP9DqRy','challenger_acda20@tecfest.local','user',NULL,NULL,NULL,NULL,0,0,0,45,'2026-10-24 11:49:30.980774',NULL,NULL,0);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -1364,4 +1373,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-10-24 11:47:48
+-- Dump completed on 2026-10-25 14:03:23

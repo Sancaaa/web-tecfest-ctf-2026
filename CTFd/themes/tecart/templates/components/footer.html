@@ -1,16 +1,110 @@
 {#
-  TECART — Footer sederhana & rapi.
-  - Strip pagar, rumput, dan tanah (footer-strip.png) mengalir penuh sebagai latar footer.
-  - Teks kredensial ditempatkan langsung di atas gambar pada area tanah dengan visibilitas kontras tinggi:
-      * Organized by Cybersecurity TecArt
-      * Powered by CTFd · © 2026 TECART. All rights reserved.
+  TECART — Footer (Mengikuti frame Figma 3:855 & 122:411 dengan adaptasi Light/Dark Theme).
 #}
 <footer class="site-footer">
-  <div
-      class="site-footer__ground"
-      style="background-image: url('{{ url_for('views.themes_beta', theme='tecart', path='img/footer-strip.png') }}');"
-  >
+  <div class="site-footer__trim" aria-hidden="true"></div>
+
+  <div class="site-footer__body">
+    <img
+        class="site-footer__deco site-footer__deco--left"
+        src="{{ url_for('views.themes_beta', theme='tecart', path='img/parallax/p9.png') }}"
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+    >
+    <img
+        class="site-footer__deco site-footer__deco--right"
+        src="{{ url_for('views.themes_beta', theme='tecart', path='img/parallax/p10.png') }}"
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+    >
+
     <div class="container site-footer__container">
+      <div class="site-footer__grid">
+        {# Kolom 1: Identitas TECART #}
+        <div class="site-footer__col site-footer__col--brand">
+          <a href="{{ url_for('views.static_html', route='/') }}" class="site-footer__brand">
+            <img
+                class="site-footer__brand-mark"
+                src="{{ url_for('views.themes_beta', theme='tecart', path='img/logo-cybersec.png') }}"
+                alt=""
+                aria-hidden="true"
+                width="24" height="24"
+            >
+            <span class="site-footer__brand-word">TECART</span>
+          </a>
+
+          <p class="site-footer__tagline">{% trans %}Cybersecurity Competition{% endtrans %}</p>
+
+          <p class="site-footer__desc">
+            {% trans %}Platform kompetisi keamanan siber berbasis Capture The Flag untuk mahasiswa dan pecinta cybersecurity. Uji kemampuanmu di dunia TECART!{% endtrans %}
+          </p>
+
+          <div class="site-footer__tags" aria-label="{% trans %}Kategori utama{% endtrans %}">
+            <span class="site-footer__tag">WEB</span>
+            <span class="site-footer__tag">CTF</span>
+            <span class="site-footer__tag">SEC</span>
+          </div>
+        </div>
+
+        {# Kolom 2: Navigasi #}
+        <div class="site-footer__col">
+          <h4 class="site-footer__heading">{% trans %}Navigasi{% endtrans %}</h4>
+          <ul class="site-footer__links">
+            <li><a href="{{ url_for('views.static_html', route='/') }}">{% trans %}Home{% endtrans %}</a></li>
+            {% if Configs.account_visibility != 'admins' %}
+              <li><a href="{{ url_for('users.listing') }}">{% trans %}Users{% endtrans %}</a></li>
+              {% if Configs.user_mode == 'teams' %}
+                <li><a href="{{ url_for('teams.listing') }}">{% trans %}Teams{% endtrans %}</a></li>
+              {% endif %}
+            {% endif %}
+            {% if Configs.account_visibility != 'admins' and Configs.score_visibility != 'admins' %}
+              <li><a href="{{ url_for('scoreboard.listing') }}">{% trans %}Scoreboard{% endtrans %}</a></li>
+            {% endif %}
+            <li><a href="{{ url_for('challenges.listing') }}">{% trans %}Challenges{% endtrans %}</a></li>
+            <li><a href="{{ url_for('views.notifications') }}">{% trans %}Notifications{% endtrans %}</a></li>
+          </ul>
+        </div>
+
+        {# Kolom 3: Kompetisi & Penyelenggara #}
+        <div class="site-footer__col">
+          <h4 class="site-footer__heading">{% trans %}Kompetisi{% endtrans %}</h4>
+          <ul class="site-footer__links mb-4">
+            <li><a href="{{ url_for('views.static_html', route='/') }}#rules">{% trans %}Peraturan Kompetisi{% endtrans %}</a></li>
+            {% if authed() %}
+              <li><a href="{{ url_for('users.private') }}">{% trans %}My Profile{% endtrans %}</a></li>
+              {% if Configs.user_mode == 'teams' %}
+                <li><a href="{{ url_for('teams.private') }}">{% trans %}My Team{% endtrans %}</a></li>
+              {% endif %}
+              <li><a href="{{ url_for('views.settings') }}">{% trans %}Settings{% endtrans %}</a></li>
+            {% else %}
+              <li><a href="{{ url_for('auth.login') }}">{% trans %}Login{% endtrans %}</a></li>
+              {% if registration_visible() %}
+                <li><a href="{{ url_for('auth.register') }}">{% trans %}Register{% endtrans %}</a></li>
+              {% endif %}
+            {% endif %}
+          </ul>
+
+          <p class="site-footer__org-label">{% trans %}Organized By{% endtrans %}</p>
+          <div class="site-footer__org-badge">
+            <img
+                class="site-footer__org-logo"
+                src="{{ url_for('views.themes_beta', theme='tecart', path='img/logo-cybersec.png') }}"
+                alt=""
+                aria-hidden="true"
+                width="32" height="32"
+            >
+            <div class="site-footer__org-info">
+              <span class="site-footer__org-name">TecArtLab</span>
+              <span class="site-footer__org-sub">Cybersecurity Division</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <hr class="site-footer__divider">
+
       <div class="site-footer__credits">
         <p class="site-footer__org">
           {% trans %}Organized by Cybersecurity TecArt{% endtrans %}

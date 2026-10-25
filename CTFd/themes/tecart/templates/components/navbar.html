@@ -2,7 +2,7 @@
   TECART — navbar.
 
   Struktur mengikuti Figma (node navbar 49:626 & dropdown 37:1183 / 60:128) dan screenshot acuan panitia:
-    [logo button: TECART]  [Users] [Scoreboard] [Challenges] [Notifications] [Teams]   [Theme] [Sound] [Chip Profile ▾]
+    [logo button: TECART]  [Users] [Teams] [Scoreboard] [Challenges]   [Notifications] [Theme] [Sound] [Chip Profile ▾]
 
   Karakteristik desain:
     * Fixed-top: Menempel di atas layar dengan tinggi 80px dan tekstur kayu pixel.
@@ -55,6 +55,15 @@
           </li>
         {% endif %}
 
+        {% if Configs.user_mode == 'teams' and Configs.account_visibility != 'admins' %}
+          <li class="nav-item">
+            <a class="nav-link{{ ' active' if request.path.startswith(url_for('teams.listing')) }}" href="{{ url_for('teams.listing') }}">
+              <span class="nav-icon nav-icon--teams" aria-hidden="true"></span>
+              <span class="nav-link__text">{% trans %}Teams{% endtrans %}</span>
+            </a>
+          </li>
+        {% endif %}
+
         {% if Configs.account_visibility != 'admins' and Configs.score_visibility != 'admins' %}
           <li class="nav-item">
             <a class="nav-link{{ ' active' if request.path.startswith(url_for('scoreboard.listing')) }}" href="{{ url_for('scoreboard.listing') }}">
@@ -70,30 +79,22 @@
             <span class="nav-link__text">{% trans %}Challenges{% endtrans %}</span>
           </a>
         </li>
-
-        {% if authed() %}
-          <li class="nav-item">
-            <a class="nav-link{{ ' active' if request.path.startswith(url_for('views.notifications')) }}" href="{{ url_for('views.notifications') }}">
-              <span class="nav-icon nav-icon--notifications" aria-hidden="true"></span>
-              <span class="nav-link__text">{% trans %}Notifications{% endtrans %}</span>
-              <span x-data x-show="$store.unread_count > 0" x-text="$store.unread_count" class="badge rounded-pill bg-danger badge-notification"></span>
-            </a>
-          </li>
-        {% endif %}
-
-        {% if Configs.user_mode == 'teams' and Configs.account_visibility != 'admins' %}
-          <li class="nav-item">
-            <a class="nav-link{{ ' active' if request.path.startswith(url_for('teams.listing')) }}" href="{{ url_for('teams.listing') }}">
-              <span class="nav-icon nav-icon--teams" aria-hidden="true"></span>
-              <span class="nav-link__text">{% trans %}Teams{% endtrans %}</span>
-            </a>
-          </li>
-        {% endif %}
       </ul>
 
       <hr class="d-md-none">
 
       <ul class="navbar-nav ms-md-auto d-block d-sm-flex d-md-flex align-items-center">
+        {# Utility: Notifications Direct Button (not dropdown, positioned to the left of theme switcher) #}
+        <li class="nav-item me-1 position-relative">
+          <a class="navbar-btn-util notif-switch{{ ' active' if request.path.startswith(url_for('views.notifications')) }}"
+             href="{{ url_for('views.notifications') }}"
+             aria-label="{% trans %}Notifications{% endtrans %}"
+             title="{% trans %}Notifications{% endtrans %}">
+            <i class="fas fa-bell" aria-hidden="true"></i>
+            <span x-data x-show="$store.unread_count > 0" x-text="$store.unread_count" class="badge rounded-pill bg-danger badge-notification" style="position: absolute; top: -6px; right: -6px; font-size: 8px; padding: 2px 4px;"></span>
+          </a>
+        </li>
+
         {# Utility: Theme Switcher #}
         <li class="nav-item me-1">
           <button class="navbar-btn-util theme-switch" type="button" aria-label="{% trans %}Toggle theme{% endtrans %}" title="{% trans %}Toggle theme{% endtrans %}">

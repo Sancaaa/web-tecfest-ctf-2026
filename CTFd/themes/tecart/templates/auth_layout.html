@@ -15,6 +15,14 @@
 {% extends "layout.html" %}
 
 {% block content %}
+{% if "register" in request.path %}
+  {% set title = _("REGISTER") %}
+{% else %}
+  {% set title = _("LOGIN") %}
+{% endif %}
+{% set video_name = "forgot-pass.mp4" %}
+{% include "components/page_head.html" %}
+
 <div class="auth">
   <div class="container auth__grid">
 

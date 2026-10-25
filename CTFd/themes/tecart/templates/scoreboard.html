@@ -19,7 +19,8 @@
 {% extends "layout.html" %}
 
 {% block content %}
-  {% set title = _("Scoreboard") %}
+  {% set title = _("SCOREBOARD") %}
+  {% set video_name = "scoreboard.mp4" %}
   {% include "components/page_head.html" %}
 
   <div class="container board-page">
@@ -141,5 +142,5 @@
      papan skor tampil kosong. #}
   <script src="{{ url_for('views.themes_beta', theme='tecart', path='js/scoreboard-pager.js') }}"></script>
   {{ Assets.js("assets/js/scoreboard.js") }}
-  <script defer src="{{ url_for('views.themes_beta', theme='tecart', path='js/theme.js') }}?v=tecart2026_rev12"></script>
+  <script defer src="{{ url_for('views.themes_beta', theme='tecart', path='js/theme.js') }}?v=tecart2026_rev16"></script>
 {% endblock %}

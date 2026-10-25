@@ -1,30 +1,36 @@
 {#
   TECART — kepala halaman dalam (bukan beranda).
 
-  Desain Figma memakai satu pola berulang untuk semua halaman dalam:
-
-      [ navbar ]
-      [ pita kayu bertekstur + judul besar ]   <- komponen ini
-      [ isi halaman berlatar krem ]
-
-  Catatan soal aset pita:
-
-  Di Figma pitanya diisi sprite makanan/barang kecil (tomat, cabai, tong).
-  Sprite itu TIDAK ikut terekspor ke repositori ini — yang ada hanya
-  ilustrasi besar (pohon, kaktus, karakter). Karena itu pita di sini dibangun
-  dari tekstur kayu bergaris yang digambar dengan CSS, bukan dari sprite yang
-  tidak kita miliki. Hasilnya tetap terbaca sebagai papan kayu seperti desain,
-  tanpa memalsukan aset yang tidak ada.
+  Mendukung background video bergerak (.mp4) untuk masing-masing halaman hero,
+  dengan fallback ke pita kayu bertekstur CSS bila video_name tidak didefinisikan.
 
   Judul sengaja memakai elemen <h1> sungguhan supaya struktur dokumen tetap
   benar untuk pembaca layar dan mesin pencari.
 #}
-<header class="page-head{% if tone %} page-head--{{ tone }}{% endif %}">
-  <div class="page-head__banner" aria-hidden="true">
-    <span class="page-head__plank"></span>
-    <span class="page-head__plank"></span>
-    <span class="page-head__plank"></span>
-  </div>
+<header class="page-head{% if tone %} page-head--{{ tone }}{% endif %}{% if video_name %} page-head--has-video{% endif %}"{% if video_name %} data-hero="{{ hero_key | default(video_name | replace('.mp4', '')) }}"{% endif %}>
+  {% if video_name %}
+    <div class="page-head__video-wrap" aria-hidden="true">
+      {% if video_name_dark %}
+        <video class="page-head__video page-head__video--light" autoplay loop muted playsinline>
+          <source src="{{ url_for('views.themes_beta', theme='tecart', path='videos/' ~ video_name) }}" type="video/mp4">
+        </video>
+        <video class="page-head__video page-head__video--dark" autoplay loop muted playsinline>
+          <source src="{{ url_for('views.themes_beta', theme='tecart', path='videos/' ~ video_name_dark) }}" type="video/mp4">
+        </video>
+      {% else %}
+        <video class="page-head__video" autoplay loop muted playsinline>
+          <source src="{{ url_for('views.themes_beta', theme='tecart', path='videos/' ~ video_name) }}" type="video/mp4">
+        </video>
+      {% endif %}
+      <div class="page-head__video-overlay"></div>
+    </div>
+  {% else %}
+    <div class="page-head__banner" aria-hidden="true">
+      <span class="page-head__plank"></span>
+      <span class="page-head__plank"></span>
+      <span class="page-head__plank"></span>
+    </div>
+  {% endif %}
   <div class="container page-head__inner">
     <h1 class="page-head__title">{{ title }}</h1>
     {% if subtitle %}
