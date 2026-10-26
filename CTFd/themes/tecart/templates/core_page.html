@@ -46,9 +46,10 @@
        badannya. Membalik urutan ini membuat x-data="HomeScoreboard" tidak
        dikenal dan panelnya kosong tanpa pesan galat. #}
     <script src="{{ url_for('views.themes_beta', theme='tecart', path='js/home-scoreboard.js') }}"></script>
+    <script src="{{ url_for('views.themes_beta', theme='tecart', path='js/fishing-game.js') }}?v=tecart2026_rev21"></script>
   {% endif %}
 
   {# Skrip tema: menu aktif + parallax. Ditaruh di sini supaya halaman statis
      juga ikut, karena blok ini menggantikan blok layout.html. #}
-  <script defer src="{{ url_for('views.themes_beta', theme='tecart', path='js/theme.js') }}?v=tecart2026_rev16"></script>
+  <script defer src="{{ url_for('views.themes_beta', theme='tecart', path='js/theme.js') }}?v=tecart2026_rev20"></script>
 {% endblock %}

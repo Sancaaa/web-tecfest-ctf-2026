@@ -1,0 +1,18 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'>
+  <g fill='none' stroke='#784017' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>
+    <!-- Primary Sprout at (35, 35) -->
+    <path d='M35 52 V36 M35 40 C30 30 18 32 23 42 C28 47 35 40 35 40 M35 40 C40 30 52 32 47 42 C42 47 35 40 35 40'/>
+    <circle cx='35' cy='53' r='2' fill='#784017'/>
+    
+    <!-- Secondary Sprout at (105, 105) -->
+    <path d='M105 122 V106 M105 110 C100 100 88 102 93 112 C98 117 105 112 105 112 M105 110 C110 100 122 102 117 112 C112 117 105 112 105 112'/>
+    <circle cx='105' cy='123' r='2' fill='#784017'/>
+    
+    <!-- Accent Seedlings at (105, 35) and (35, 105) -->
+    <path d='M105 40 V32 C108 27 114 29 111 34 C109 36 105 34 105 34'/>
+    <circle cx='105' cy='41' r='1.5' fill='#784017'/>
+    
+    <path d='M35 110 V102 C32 97 26 99 29 104 C31 106 35 104 35 104'/>
+    <circle cx='35' cy='111' r='1.5' fill='#784017'/>
+  </g>
+</svg>

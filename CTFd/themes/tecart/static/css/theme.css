@@ -18,6 +18,26 @@ body {
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
+  position: relative;
+}
+
+/* Watermark Tekstur Latar Belakang (Stardew Valley Sprout Pattern — 140px, 15% opacity) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url('../img/bg-sprout-light.svg');
+  background-repeat: repeat;
+  background-size: 140px 140px;
+  opacity: 0.15;
+}
+
+[data-theme="dark"] body::before,
+[data-bs-theme="dark"] body::before {
+  background-image: url('../img/bg-sprout-dark.svg');
+  opacity: 0.15;
 }
 
 main {
@@ -2963,7 +2983,6 @@ img {
   height: auto;
 }
 
-.home-panel__map,
 .home-info__icon img,
 .home-closing__icon img,
 .home-closing__ghost img,
@@ -3089,6 +3108,9 @@ img {
 @media (min-width: 992px) {
   .home-panels {
     grid-template-columns: 1.35fr 1fr;
+    /* Panel Route XXI jauh lebih tinggi dari High Scores; jangan paksa
+       panel skor melar menjadi kotak kosong. */
+    align-items: start;
   }
 }
 
@@ -3124,54 +3146,766 @@ img {
   color: #7d6b5e;
 }
 
-.home-panel__media {
-  margin-bottom: 14px;
-  overflow: hidden;
-  border-radius: 8px;
-  border: 2px solid #7d6b5e;
+/* --- Route XXI: Mancing Mania (mini game ala Stardew Valley) ------------- */
+.home-panel--fishing {
+  /* Token lokal: cukup ubah di sini / di blok dark di bawah */
+  --fish-wood: #a06a3f;
+  --fish-wood-light: #c58b4f;
+  --fish-ink: #4d3d33;
+  --fish-cream: #f6e6cc; /* teks di atas kayu: tetap terang di mode malam */
+  --fish-paper: #f6e6cc;
+  --fish-paper-dark: #e4cfa6;
+  --fish-paper-text: #4d3d33;
+  --fish-paper-muted: #7d6b5e;
+  --fish-gold: #e6a700;
+  --fish-slot: #e8d3ac;
+  --fish-slot-line: #8a6a45;
+
+  position: relative;
+  gap: 14px;
+  padding: 16px;
+  color: var(--fish-cream);
+  background-color: var(--fish-wood);
+  background-image: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0) 0 22px, rgba(0, 0, 0, 0.13) 22px 24px);
+  border: 3px solid var(--fish-ink);
+  border-radius: 14px;
+  box-shadow:
+    4px 4px 0 #000000,
+    inset 0 0 0 3px var(--fish-wood-light),
+    inset 0 0 0 5px var(--fish-ink);
 }
 
-.home-panel__map {
+.fishing [hidden] {
+  display: none !important;
+}
+
+/* Kepala panel: papan nama kayu + HUD */
+.fishing__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 4px 4px 0;
+}
+
+.fishing__sign {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.home-panel--fishing .fishing__title {
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  color: var(--fish-cream);
+  text-shadow: 2px 2px 0 var(--fish-ink);
+}
+
+.home-panel--fishing .fishing__sub {
+  font-size: 9px;
+  color: #ffd166;
+  text-shadow: 1px 1px 0 var(--fish-ink);
+}
+
+.fishing__hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fishing__chip,
+.fishing__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  font-family: var(--font-display);
+  font-size: 9px;
+  line-height: 1;
+  color: var(--fish-paper-text);
+  background: var(--fish-paper);
+  border: 2px solid var(--fish-ink);
+  border-radius: 6px;
+  box-shadow: inset 2px 2px 0 var(--fish-paper-dark), 2px 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+.fishing__chip i {
+  color: #3d85a8;
+}
+
+.fishing__chip--gold i {
+  color: var(--fish-gold);
+}
+
+.fishing__chip strong {
+  display: inline-block;
+  min-width: 2ch;
+  font-size: 11px;
+  text-align: right;
+}
+
+.fishing__chip strong.is-bump {
+  animation: fishBump 0.35s ease-out;
+}
+
+@keyframes fishBump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); color: var(--fish-gold); }
+  100% { transform: scale(1); }
+}
+
+.fishing__icon-btn {
+  justify-content: center;
+  width: 34px;
+  height: 31px;
+  padding: 0;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.fishing__icon-btn:hover {
+  background: #ffffff;
+}
+
+.fishing__icon-btn:active {
+  transform: translate(1px, 1px);
+}
+
+.fishing__icon-btn[aria-pressed="false"] {
+  opacity: 0.7;
+}
+
+/* Bingkai arena */
+.fishing__frame {
+  padding: 5px;
+  background: var(--fish-wood-light);
+  border: 3px solid var(--fish-ink);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);
+}
+
+.fishing-stage {
+  position: relative;
   width: 100%;
-  height: auto;
+  aspect-ratio: 640 / 384;
+  overflow: hidden;
+  background: #1d3557;
+  border: 3px solid var(--fish-ink);
+  border-radius: 6px 6px 0 0;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fishing-stage:focus-visible {
+  outline: 3px solid var(--c-gold, #e6a700);
+  outline-offset: 2px;
+}
+
+.fishing-stage canvas {
   display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+
+/* Kotak dialog status (di bawah arena, tidak menutupi permainan) */
+.fishing-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 10px 14px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--fish-cream);
+  background: #3b2a20;
+  border: 3px solid var(--fish-ink);
+  border-top-width: 0;
+  border-radius: 0 0 6px 6px;
+  transition: background-color 0.15s ease;
+}
+
+.fishing-banner i {
+  flex: none;
+  width: 18px;
+  text-align: center;
+  font-size: 14px;
+  color: #ffd166;
+}
+
+.fishing-banner[data-tone="alert"] {
+  background: #c0392b;
+  animation: fishPulse 0.32s ease-in-out infinite alternate;
+}
+
+.fishing-banner[data-tone="alert"] i {
+  color: #ffffff;
+}
+
+.fishing-banner[data-tone="good"] {
+  background: #2e7d32;
+}
+
+.fishing-banner[data-tone="bad"] {
+  background: #7a3a2a;
+}
+
+.fishing-banner[data-tone="bad"] i {
+  color: #ffb4a8;
+}
+
+@keyframes fishPulse {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.25); }
+}
+
+/* Langkah bermain */
+.fishing-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fishing-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: rgba(246, 230, 204, 0.78);
+  background: rgba(43, 29, 20, 0.35);
+  border: 2px solid rgba(43, 29, 20, 0.55);
+  border-radius: 6px;
+  transition: transform 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+}
+
+.fishing-step__num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font-family: var(--font-display);
+  font-size: 9px;
+  color: var(--fish-cream);
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+}
+
+.fishing-step.is-done {
+  color: var(--fish-cream);
+}
+
+.fishing-step.is-done .fishing-step__num {
+  background: #2e7d32;
+}
+
+.fishing-step.is-active {
+  color: var(--fish-paper-text);
+  background: var(--fish-paper);
+  border-color: var(--fish-ink);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+  transform: translateY(-2px);
+}
+
+.fishing-step.is-active .fishing-step__num {
+  color: #000000;
+  background: var(--fish-gold);
+}
+
+/* Kontrol */
+.fishing-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.fishing-action-btn {
+  flex: 1 1 230px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 22px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
+  background: #4c85ab;
+  border: 3px solid #000000;
+  border-radius: 8px;
+  box-shadow: 0 4px 0 #000000;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.06s ease, box-shadow 0.06s ease, background-color 0.12s ease;
+}
+
+.fishing-action-btn:hover {
+  background: #5a94bc;
+}
+
+.fishing-action-btn:active,
+.fishing-action-btn.is-held {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #000000;
+}
+
+.fishing-action-btn.is-wait {
+  color: var(--fish-cream);
+  background: #8b6b4a;
+}
+
+.fishing-action-btn.is-wait:hover {
+  background: #9a7a57;
+}
+
+.fishing-action-btn.is-bite {
+  background: #d94534;
+  animation: fishPulse 0.3s ease-in-out infinite alternate;
+}
+
+.fishing-action-btn.is-reel {
+  background: #2e9e4a;
+}
+
+.fishing-action-btn[aria-disabled="true"] {
+  cursor: progress;
+  filter: saturate(0.7);
+}
+
+.fishing-keys {
+  flex: 1 1 160px;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: rgba(246, 230, 204, 0.9);
+}
+
+.fishing-keys kbd {
+  display: inline-block;
+  padding: 3px 6px;
+  font-family: var(--font-display);
+  font-size: 8px;
+  color: var(--fish-paper-text);
+  background: var(--fish-paper);
+  border: 2px solid var(--fish-ink);
+  border-radius: 4px;
+  box-shadow: 0 2px 0 var(--fish-ink);
+}
+
+/* Buku tangkapan */
+.fishing-book {
+  padding: 12px 14px 14px;
+  color: var(--fish-paper-text);
+  background: var(--fish-paper);
+  border: 3px solid var(--fish-ink);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 2px var(--fish-paper-dark), 3px 3px 0 rgba(0, 0, 0, 0.4);
+}
+
+.fishing-book__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.fishing-book__title {
+  margin: 0;
+  font-size: 11px;
+  color: var(--fish-paper-text);
+}
+
+.fishing-flag-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  font-family: var(--font-display);
+  font-size: 8px;
+  color: #000000;
+  background: #ffd166;
+  border: 2px solid #000000;
+  border-radius: 6px;
+  box-shadow: 2px 2px 0 #000000;
+  cursor: pointer;
+}
+
+.fishing-flag-btn:hover {
+  background: #ffe39a;
+}
+
+.fishing-flag-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #000000;
+}
+
+.fishing-slots {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fishing-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 6px;
+  background: var(--fish-slot);
+  border: 2px solid var(--fish-slot-line);
+  border-radius: 6px;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.16);
+}
+
+.fishing-slot img {
+  width: auto;
+  height: auto;
+  max-width: 78%;
+  max-height: 66%;
+  object-fit: contain;
   image-rendering: pixelated;
 }
 
-.home-panel__caption {
+.fishing-slot.is-found {
+  background: #f3dfb4;
+  border-color: var(--fish-ink);
+}
+
+.fishing-slot.is-locked img {
+  filter: brightness(0);
+  opacity: 0.22;
+}
+
+.fishing-slot__q {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 12px;
+  color: var(--fish-paper-muted);
+  opacity: 0.7;
+}
+
+.fishing-slot__count {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  padding: 2px 4px;
+  font-family: var(--font-display);
+  font-size: 7px;
+  line-height: 1;
+  color: var(--fish-cream);
+  background: var(--fish-ink);
+  border-radius: 3px;
+}
+
+.fishing-caption {
+  margin: 12px 0 0;
   font-family: var(--font-body);
-  font-size: 13px;
-  color: #4d3d33;
-  margin-bottom: 14px;
+  font-size: 12.5px;
   font-style: italic;
   line-height: 1.5;
+  color: var(--fish-paper-muted);
 }
 
-.home-cats {
+noscript .fishing-caption {
+  color: var(--fish-cream);
+}
+
+/* Hasil tangkapan (menutup seluruh panel, kartu di dekat arena) */
+.fishing-loot-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  list-style: none;
-  padding: 0;
-  margin: 0;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 78px 14px 14px;
+  background: rgba(20, 12, 6, 0.8);
+  border-radius: 11px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0s linear 0.2s;
 }
 
-.home-cat {
+.fishing-loot-modal.active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.2s ease;
+}
+
+.fishing-loot-card {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  padding: 20px 18px 16px;
+  text-align: center;
+  color: var(--fish-paper-text);
+  background: var(--fish-paper);
+  border: 3px solid var(--fish-ink);
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 #000000, inset 0 0 0 3px var(--fish-paper-dark);
+  animation: fishPop 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.fishing-loot-modal.is-perfect .fishing-loot-card {
+  border-color: var(--fish-gold);
+}
+
+@keyframes fishPop {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.fishing-loot-badge {
+  position: absolute;
+  top: -12px;
+  right: 14px;
+  padding: 5px 8px;
   font-family: var(--font-display);
   font-size: 8px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 2px solid #4d3d33;
   color: #ffffff;
+  background: #d94534;
+  border: 2px solid #000000;
+  border-radius: 4px;
+  transform: rotate(4deg);
   box-shadow: 2px 2px 0 #000000;
 }
 
-.home-cat--web { background-color: #729b51; }
-.home-cat--crypto { background-color: #c66584; }
-.home-cat--forensics { background-color: #6c5b7b; }
-.home-cat--rev { background-color: #d97736; }
-.home-cat--pwn { background-color: #4c85ab; }
-.home-cat--misc { background-color: #8c6a51; }
+.fishing-loot-icon {
+  display: grid;
+  place-items: center;
+  min-height: 72px;
+  margin-bottom: 8px;
+  animation: fishFloat 2s ease-in-out infinite;
+}
+
+.fishing-loot-icon img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  image-rendering: pixelated;
+}
+
+@keyframes fishFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.fishing-loot-title {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: #784017;
+}
+
+.fishing-loot-name {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.fishing-loot-desc {
+  margin: 6px 0 14px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.fishing-flag-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 8px 10px;
+  background: #121526;
+  border: 2px solid #ffd166;
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 #000000;
+}
+
+.fishing-flag-banner code {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  line-height: 1.6;
+  color: #ffd166;
+  word-break: break-all;
+  text-align: left;
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+.fishing-copy-btn {
+  flex: none;
+  padding: 6px 9px;
+  font-family: var(--font-display);
+  font-size: 8px;
+  color: #000000;
+  background: #ffd166;
+  border: 2px solid #000000;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.fishing-copy-btn:hover {
+  background: #ffffff;
+}
+
+.fishing-modal-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
+  background: #2e9e4a;
+  border: 3px solid #000000;
+  border-radius: 8px;
+  box-shadow: 0 4px 0 #000000;
+  cursor: pointer;
+  transition: transform 0.06s ease, box-shadow 0.06s ease;
+}
+
+.fishing-modal-close-btn:hover {
+  background: #38b058;
+}
+
+.fishing-modal-close-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #000000;
+}
+
+.fishing-action-btn:focus-visible,
+.fishing-modal-close-btn:focus-visible,
+.fishing-copy-btn:focus-visible,
+.fishing-flag-btn:focus-visible,
+.fishing__icon-btn:focus-visible {
+  outline: 3px solid var(--c-gold, #e6a700);
+  outline-offset: 2px;
+}
+
+@media (max-width: 575.98px) {
+  .home-panel--fishing {
+    padding: 12px;
+  }
+
+  .fishing__chip-label {
+    display: none;
+  }
+
+  .fishing-steps {
+    gap: 6px;
+  }
+
+  .fishing-step {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 8px 6px;
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .fishing-banner {
+    font-size: 9px;
+  }
+
+  .fishing-action-btn {
+    flex-basis: 100%;
+    font-size: 12px;
+  }
+
+  .fishing-keys {
+    flex-basis: 100%;
+    text-align: center;
+  }
+
+  .fishing-loot-modal {
+    padding-top: 64px;
+  }
+}
+
+/* Mode malam: kayu temaram + kertas slate */
+[data-theme="dark"] .home-panel.home-panel--fishing {
+  --fish-wood: #3a2a1e;
+  --fish-wood-light: #5a4230;
+  --fish-ink: #0e1017;
+  --fish-paper: #272c44;
+  --fish-paper-dark: #1d2136;
+  --fish-paper-text: #f3f0e8;
+  --fish-paper-muted: #9aa2b8;
+  --fish-gold: #f5b942;
+  --fish-slot: #1d2136;
+  --fish-slot-line: #3d466b;
+
+  background-color: #2a1d14 !important;
+  border-color: #0e1017 !important;
+  box-shadow:
+    4px 4px 0 #000000,
+    inset 0 0 0 3px #5a4230,
+    inset 0 0 0 5px #0e1017 !important;
+}
+
+[data-theme="dark"] .home-panel--fishing .fishing__sub {
+  color: #f5b942 !important;
+}
+
+[data-theme="dark"] .home-panel--fishing .fishing__title {
+  color: #f3f0e8 !important;
+}
+
+[data-theme="dark"] .fishing-slot.is-found {
+  background: #2b3150;
+}
+
+[data-theme="dark"] .fishing-slot.is-locked img {
+  filter: brightness(0) invert(1);
+  opacity: 0.12;
+}
+
+[data-theme="dark"] .fishing-loot-title {
+  color: #f5b942;
+}
+
+[data-theme="dark"] .fishing__chip i {
+  color: #64b5f6;
+}
+
+[data-theme="dark"] .fishing-step.is-active .fishing-step__num {
+  color: #000000;
+}
 
 /* --- High Scores Board --------------------------------------------------- */
 .home-board {
@@ -4183,7 +4917,6 @@ img {
 [data-theme="dark"] .board-list__title,
 [data-theme="dark"] .hall__title,
 [data-theme="dark"] .home-panel__title,
-[data-theme="dark"] .home-panel__caption,
 [data-theme="dark"] .home-info__title,
 [data-theme="dark"] .home-step__title,
 [data-theme="dark"] .home-rules__title,
