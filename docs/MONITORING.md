@@ -46,7 +46,7 @@ Seed mengganti isi tabel: jangan impor ulang ke database lomba yang sudah berisi
 
 Untuk web yang sudah berjalan, jalankan `docker compose up -d ctfd` agar konfigurasi environment dan plugin dimuat ulang. Jangan impor seed lagi.
 
-Masuk melalui `http://localhost:8888/login`, lalu buka `/admin/tecart/captures`. Kredensial demo dari seed adalah `admin` / `admin123`; ubah sebelum platform dapat diakses dari internet.
+Masuk melalui `http://localhost:6767/login`, lalu buka `/admin/tecart/captures`. Kredensial demo dari seed adalah `admin` / `admin123`; ubah sebelum platform dapat diakses dari internet.
 
 Server soal harus dapat menghubungi PC. `localhost` pada server soal mengarah ke server itu sendiri, bukan PC. Gunakan domain HTTPS yang diteruskan ke PC, atau IP PC yang terjangkau pada jaringan privat untuk pengujian HTTP. Untuk koneksi lintas internet, pakai HTTPS. Jangan membuka MariaDB/Redis ke jaringan publik.
 
@@ -80,20 +80,20 @@ TECART_MONITOR_KEY=SECRET_YANG_SAMA_DENGAN_SERVER_A_DI_PLATFORM
 TECART_MONITOR_ALLOW_HTTP=false
 WEB_CHALLENGE_ID=9
 TCP_CHALLENGE_ID=13
-WEB_PORT=6767
+WEB_PORT=6768
 TCP_PORT=31337
 ```
 
 ID 9 dan 13 cocok dengan seed demo repo ini. Jika memakai database lain, isi ID challenge yang benar-benar ada di CTFd. Token salah, ID tidak dikenal, atau jam server lebih maju dari 5 menit akan ditolak; outbox tetap tersimpan. Sinkronkan jam PC/server.
 
-Untuk pengujian **jaringan privat** tanpa HTTPS, URL dapat memakai `http://IP_PC:8888/tecart-monitor/ingest` dan `TECART_MONITOR_ALLOW_HTTP=true`. Saat semua contoh berjalan pada PC yang sama, container shipper dapat memakai `http://host.docker.internal:8888/tecart-monitor/ingest`.
+Untuk pengujian **jaringan privat** tanpa HTTPS, URL dapat memakai `http://IP_PC:6767/tecart-monitor/ingest` dan `TECART_MONITOR_ALLOW_HTTP=true`. Saat semua contoh berjalan pada PC yang sama, container shipper dapat memakai `http://host.docker.internal:6767/tecart-monitor/ingest`.
 
 ```bash
 docker compose -f compose.yml up -d
 docker compose -f compose.yml logs --tail=30 shipper
 ```
 
-Contoh menyediakan HTTP pada port host 6767 yang diteruskan ke port container 6969 (`6767:6969`), serta layanan TCP echo pada port 31337. Jika `.env` server masih berisi `WEB_PORT=8080`, ubah menjadi `WEB_PORT=6767` lalu jalankan ulang `docker compose -f compose.yml up -d` agar port dipasang ulang. Ini layanan uji konektivitas, bukan soal lomba. Pada server kedua gunakan secret berbeda dan `TECART_MONITOR_SERVER=server-b`.
+Web utama CTFd memakai `6767:6969` pada Compose di root repo. Collector challenge opsional pada bagian ini menyediakan HTTP di port host 6768 yang diteruskan ke port container 6969 (`6768:6969`), serta layanan TCP echo pada port 31337. Jika `.env` server challenge masih berisi `WEB_PORT=8080` atau `WEB_PORT=6767`, ubah menjadi `WEB_PORT=6768` lalu jalankan ulang `docker compose -f compose.yml up -d` agar port dipasang ulang. Ini layanan uji konektivitas, bukan soal lomba. Pada server kedua gunakan secret berbeda dan `TECART_MONITOR_SERVER=server-b`.
 
 ## 3. Uji alur peserta dan admin
 
@@ -101,8 +101,8 @@ Contoh menyediakan HTTP pada port host 6767 yang diteruskan ke port container 69
 2. Dari koneksi peserta yang sama, akses contoh soal:
 
    ```bash
-   curl http://IP_SERVER:6767/
-   curl http://IP_SERVER:6767/missing
+   curl http://IP_SERVER:6768/
+   curl http://IP_SERVER:6768/missing
    printf 'hello\n' | nc IP_SERVER 31337
    ```
 
@@ -148,9 +148,9 @@ Tes mencakup submission standard/tecart, kewajiban link AI dan solver nonkosong 
 Untuk smoke test jaringan menyeluruh, jalankan collector CTFd sementara dengan database in-memory dan akun fixture yang hanya ada di jaringan Docker pengujian:
 
 ```powershell
-$env:TECART_MONITOR_URL='http://collector:8000/tecart-monitor/ingest'
+$env:TECART_MONITOR_URL='http://collector:6969/tecart-monitor/ingest'
 $env:TECART_MONITOR_KEY='smoke-test-only-00000000000000000000000000000000'
-$env:WEB_PORT='6767'
+$env:WEB_PORT='6768'
 $env:TCP_PORT='18137'
 docker compose -p tecart-monitor-smoke -f deploy/monitoring/compose.yml -f tests/monitoring.compose.yml up -d
 docker compose -p tecart-monitor-smoke -f deploy/monitoring/compose.yml -f tests/monitoring.compose.yml exec -T collector python monitoring_stack_check.py

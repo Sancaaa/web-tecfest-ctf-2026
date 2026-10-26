@@ -17,7 +17,7 @@ services:
       - ../../tests/monitoring_stack_check.py:/opt/CTFd/monitoring_stack_check.py:ro
   shipper:
     environment:
-      TECART_MONITOR_URL: http://collector:8000/tecart-monitor/ingest
+      TECART_MONITOR_URL: http://collector:6969/tecart-monitor/ingest
       TECART_MONITOR_SERVER: server-a
       TECART_MONITOR_KEY: smoke-test-only-00000000000000000000000000000000
       TECART_MONITOR_ALLOW_HTTP: "true"

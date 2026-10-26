@@ -29,4 +29,4 @@ with app.app_context():
     db.session.add(Flags(challenge_id=17, type="static", content="TecFest26{monitor-smoke}"))
     db.session.commit()
 
-app.run(host="0.0.0.0", port=8000, threaded=True, debug=False, use_reloader=False)
+app.run(host="0.0.0.0", port=6969, threaded=True, debug=False, use_reloader=False)

@@ -51,6 +51,8 @@ Platform kompetisi Capture The Flag (CTF) resmi **TecFest CyberSecurity 2026** y
 
 ### 1. Menyalakan Container
 
+Web utama CTFd memakai mapping `0.0.0.0:6767:6969`: port 6767 dipublikasikan pada semua interface IPv4 host dan diteruskan ke listener CTFd `0.0.0.0:6969`. Akses dari luar melalui `http://IP_VPS:6767`. Launcher pada `deploy/ctfd/docker-entrypoint.sh` mempertahankan pengecekan dan migrasi database dari image CTFd 3.8.8, lalu menjalankan Gunicorn pada port 6969. Proxy challenge opsional di `deploy/monitoring` memakai port host 6768 agar dapat berjalan pada mesin yang sama.
+
 Buka terminal pada direktori utama proyek, lalu jalankan perintah:
 
 ```bash
@@ -59,9 +61,21 @@ docker compose up -d
 
 Docker Compose akan menginisialisasi 3 layanan utama:
 
-- `ctfd`: Aplikasi CTFd pada port `8888` (port internal container: 8000)
+- `ctfd`: Aplikasi CTFd pada port `6767` (port internal container: 6969)
 - `db`: Database MariaDB 10.11
 - `cache`: Redis 4 sebagai message broker antrian event dan caching
+
+### Menerapkan perubahan port pada VPS yang sudah berjalan
+
+Dari root repo pada branch `monitoring-feature`:
+
+```bash
+git pull --ff-only
+sudo docker compose -f docker-compose.yml up -d --force-recreate ctfd
+sudo docker compose -f docker-compose.yml port ctfd 6969
+```
+
+Perintah terakhir harus menampilkan `0.0.0.0:6767`. `restart` saja tidak memperbarui mapping port. Jika firewall VPS atau firewall provider membatasi inbound, izinkan TCP 6767. Label `8000/tcp` masih dapat tampil sebagai metadata `EXPOSE` bawaan image; mapping yang digunakan adalah `0.0.0.0:6767->6969/tcp`.
 
 ### 2. Impor Database Awal (Seed Data)
 
@@ -75,8 +89,8 @@ docker compose exec -T db mysql -uctfd -pctfd ctfd < db/seed.sql
 
 Buka peramban dan kunjungi:
 
-- URL Utama: [http://localhost:8888](http://localhost:8888)
-- URL Panel Admin: [http://localhost:8888/admin](http://localhost:8888/admin)
+- URL Utama: [http://localhost:6767](http://localhost:6767)
+- URL Panel Admin: [http://localhost:6767/admin](http://localhost:6767/admin)
 
 ---
 
@@ -96,8 +110,8 @@ Buka peramban dan kunjungi:
 Platform mendukung pengiriman pengumuman langsung dari admin ke peserta yang sedang aktif di website:
 
 1. Buka dua jendela peramban yang berbeda:
-   - Jendela 1: Login sebagai `admin` lalu buka menu [http://localhost:8888/admin/notifications](http://localhost:8888/admin/notifications).
-   - Jendela 2: Login sebagai peserta (`sanca`) lalu buka halaman [http://localhost:8888/challenges](http://localhost:8888/challenges).
+   - Jendela 1: Login sebagai `admin` lalu buka menu [http://localhost:6767/admin/notifications](http://localhost:6767/admin/notifications).
+   - Jendela 2: Login sebagai peserta (`sanca`) lalu buka halaman [http://localhost:6767/challenges](http://localhost:6767/challenges).
 2. Di jendela admin, buat pengumuman baru:
    - Masukkan **Title** dan **Content**.
    - Pilih opsi **Toast**: Klik tombol Submit. Di layar peserta akan langsung muncul pop-up animasi di sudut kanan bawah dan angka lonceng bertambah.
@@ -214,7 +228,7 @@ Proyek ini dilengkapi dengan rangkaian pengujian otomatis multi-tier untuk memas
 ### Menjalankan Seluruh Pengujian
 
 ```bash
-python tools/run_all_tests.py --tier all --url http://localhost:8888
+python tools/run_all_tests.py --tier all --url http://localhost:6767
 ```
 
 ### Rincian Tingkatan Pengujian
@@ -225,7 +239,7 @@ python tools/run_all_tests.py --tier all --url http://localhost:8888
   ```
 - **Tier 2 (Headless Contract Tests)**: Memvalidasi ketersediaan rute HTTP, integritas header aset statis, token CSRF, kontrak selektor DOM, dan respons REST API.
   ```bash
-  python tools/test_theme_contracts.py --url http://localhost:8888
+  python tools/test_theme_contracts.py --url http://localhost:6767
   ```
 - **Tier 3 dan Tier 4 (Playwright E2E Journey)**: Menguji interaksi peramban nyata dari pendaftaran akun, pembuatan tim, pembukaan modal challenge, hingga simulasi submission.
   ```bash

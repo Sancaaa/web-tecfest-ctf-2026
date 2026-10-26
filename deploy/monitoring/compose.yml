@@ -4,7 +4,7 @@ services:
     image: nginx:1.28-alpine
     restart: unless-stopped
     ports:
-      - "${WEB_PORT:-6767}:6969"
+      - "${WEB_PORT:-6768}:6969"
       - "${TCP_PORT:-31337}:31337"
     environment:
       WEB_CHALLENGE_ID: ${WEB_CHALLENGE_ID:-9}

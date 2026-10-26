@@ -3,7 +3,7 @@
 #
 # Berbeda dari docker-compose.yml resmi CTFd:
 #   - Mount theme & plugin TECART sebagai volume terpisah (bukan seluruh repo)
-#   - Tanpa nginx (dev: akses langsung port 8000)
+#   - Tanpa nginx (akses host 6767 -> listener CTFd 6969)
 #   - REVERSE_PROXY=false supaya scheme/IP benar tanpa proxy
 #   - UPLOAD_FOLDER di volume terpisah agar file soal tidak hilang saat rebuild
 #
@@ -14,8 +14,9 @@ services:
   ctfd:
     image: ctfd/ctfd:3.8.8
     restart: unless-stopped
+    entrypoint: ["/bin/bash", "/etc/tecart/docker-entrypoint.sh"]
     ports:
-      - "8888:8000"
+      - "0.0.0.0:6767:6969"
     environment:
       - UPLOAD_FOLDER=/var/uploads
       - DATABASE_URL=mysql+pymysql://ctfd:ctfd@db/ctfd
@@ -34,6 +35,7 @@ services:
       # Aktifkan Server-Sent Events (SSE) untuk push notifikasi & popup real-time
       - SERVER_SENT_EVENTS=true
     volumes:
+      - ./deploy/ctfd/docker-entrypoint.sh:/etc/tecart/docker-entrypoint.sh:ro
       - ./.data/CTFd/logs:/var/log/CTFd
       - ./.data/CTFd/uploads:/var/uploads
       - ./CTFd/themes/tecart:/opt/CTFd/CTFd/themes/tecart:ro

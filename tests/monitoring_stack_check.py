@@ -8,7 +8,7 @@ import time
 import urllib.parse
 import urllib.request
 
-BASE = "http://collector:8000"
+BASE = "http://collector:6969"
 
 
 def login(name):
