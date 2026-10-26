@@ -6065,3 +6065,141 @@ textarea.settings-input {
   border-color: #343c5c;
   box-shadow: 2px 2px 0 #0a0c14;
 }
+
+/* --- TECART Real-Time Notification Styles (Toast & Modal Alert) ----------- */
+.toast-container,
+div[x-data] > div.position-fixed.bottom-0.end-0 {
+  z-index: 1090 !important;
+}
+
+[x-ref="toast"].toast {
+  background: #faf6ee;
+  border: 3px solid #2b1f1d !important;
+  border-radius: 6px;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35) !important;
+  min-width: 320px;
+  max-width: 420px;
+}
+
+[x-ref="toast"] .toast-header {
+  background: #f4ecd8;
+  border-bottom: 2px solid #2b1f1d;
+  color: #2b1f1d;
+  font-family: var(--font-pixel, 'Silkscreen', monospace);
+  font-size: 0.85rem;
+  letter-spacing: 0.5px;
+  padding: 8px 12px;
+}
+
+[x-ref="toast"] .toast-header strong {
+  color: #c95135;
+}
+
+[x-ref="toast"] .toast-body {
+  background: #faf6ee;
+  color: #2b1f1d;
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  padding: 12px;
+}
+
+/* Modal Alert styling */
+[x-ref="modal"] .modal-content {
+  background: #faf6ee;
+  border: 3px solid #2b1f1d !important;
+  border-radius: 8px;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.45) !important;
+}
+
+[x-ref="modal"] .modal-header {
+  background: #f4ecd8;
+  border-bottom: 2px solid #2b1f1d;
+  padding: 12px 16px;
+}
+
+[x-ref="modal"] .modal-title {
+  font-family: var(--font-pixel, 'Silkscreen', monospace);
+  font-size: 1rem;
+  color: #2b1f1d;
+  letter-spacing: 0.5px;
+}
+
+[x-ref="modal"] .modal-body {
+  font-family: var(--font-body, system-ui, sans-serif);
+  color: #2b1f1d;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  padding: 16px;
+}
+
+[x-ref="modal"] .modal-footer {
+  border-top: 2px solid #2b1f1d;
+  padding: 10px 16px;
+  background: #f4ecd8;
+}
+
+[x-ref="modal"] .modal-footer .btn-primary {
+  background-color: #8c5332;
+  border: 2px solid #2b1f1d;
+  box-shadow: 2px 2px 0 #2b1f1d;
+  font-family: var(--font-pixel, 'Silkscreen', monospace);
+  font-size: 0.8rem;
+  color: #fff;
+  padding: 6px 16px;
+}
+
+[x-ref="modal"] .modal-footer .btn-primary:hover {
+  background-color: #a3613a;
+  transform: translateY(-1px);
+}
+
+/* Dark mode for Toast & Modal Alert */
+[data-theme="dark"] [x-ref="toast"].toast {
+  background: #1e2235;
+  border-color: #3b4566 !important;
+  box-shadow: 4px 4px 0 #0d0f1a !important;
+}
+
+[data-theme="dark"] [x-ref="toast"] .toast-header {
+  background: #171a2a;
+  border-bottom-color: #3b4566;
+  color: #f5b942;
+}
+
+[data-theme="dark"] [x-ref="toast"] .toast-header strong {
+  color: #f5b942;
+}
+
+[data-theme="dark"] [x-ref="toast"] .toast-body {
+  background: #1e2235;
+  color: #e4e7f2;
+}
+
+[data-theme="dark"] [x-ref="modal"] .modal-content {
+  background: #1e2235;
+  border-color: #3b4566 !important;
+  box-shadow: 6px 6px 0 #0d0f1a !important;
+}
+
+[data-theme="dark"] [x-ref="modal"] .modal-header,
+[data-theme="dark"] [x-ref="modal"] .modal-footer {
+  background: #171a2a;
+  border-color: #3b4566;
+}
+
+[data-theme="dark"] [x-ref="modal"] .modal-title {
+  color: #f5b942;
+}
+
+[data-theme="dark"] [x-ref="modal"] .modal-body {
+  color: #e4e7f2;
+}
+
+[data-theme="dark"] [x-ref="modal"] .modal-footer .btn-primary {
+  background-color: #f5b942;
+  color: #161826;
+  border-color: #0d0f1a;
+  box-shadow: 2px 2px 0 #0d0f1a;
+}
+

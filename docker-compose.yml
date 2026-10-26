@@ -29,8 +29,8 @@ services:
       # kita ingin tahu persis file mana yang belum di-override.
       # Ubah ke true kalau ingin theme parsial mewarisi core.
       - THEME_FALLBACK=true
-      # Matikan Server-Sent Events (SSE) agar koneksi /events tidak gantung dan tab browser tidak loading terus-menerus
-      - SERVER_SENT_EVENTS=false
+      # Aktifkan Server-Sent Events (SSE) untuk push notifikasi & popup real-time
+      - SERVER_SENT_EVENTS=true
     volumes:
       - ./.data/CTFd/logs:/var/log/CTFd
       - ./.data/CTFd/uploads:/var/uploads

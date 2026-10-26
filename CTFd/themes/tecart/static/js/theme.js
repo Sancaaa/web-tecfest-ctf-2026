@@ -7,20 +7,7 @@
 (function () {
   "use strict";
 
-  /* --- Nonaktifkan Server-Sent Events (SSE) --------------------------------
-     Mencegah tab browser berada dalam status loading permanen saat login.
-     Notifikasi tetap tersedia via halaman /notifications. */
-  function disableSSE() {
-    if (window.CTFd && window.CTFd.events) {
-      window.CTFd.events.init = function () {};
-      window.CTFd.events.connect = function () {};
-      if (window.CTFd.events.source) {
-        try { window.CTFd.events.source.close(); } catch (e) {}
-        window.CTFd.events.source = null;
-      }
-    }
-  }
-  disableSSE();
+
 
   /* --- Tandai menu aktif -------------------------------------------------
      CTFd core tidak menambahkan .active ke item navbar; tanpa ini pengguna
@@ -424,7 +411,6 @@
   }
 
   ready(function () {
-    disableSSE();
     markActiveNav();
     initParallax();
     initPasswordReveal();

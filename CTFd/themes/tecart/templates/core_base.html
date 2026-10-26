@@ -47,31 +47,125 @@
           ],
       };
 
-      // Nonaktifkan Server-Sent Events (SSE) agar tab browser tidak berada dalam status loading permanen.
-      // Notifikasi tetap tersedia dan dapat dibaca melalui halaman /notifications.
-      if (window.EventSource) {
+      // Smart Deferred EventSource Wrapper
+      // 1. Cegah koneksi SSE jika pengguna belum login (menghindari 302 redirect & retry spam).
+      // 2. Tunda koneksi SSE sampai halaman selesai 100% (window 'load' + 500ms delay)
+      //    agar tab browser Chrome/Edge/Firefox TIDAK PERNAH berada dalam status loading berputar terus-menerus.
+      // 3. Putus koneksi secara instan saat navigasi (beforeunload & pagehide) agar login/pindah halaman tidak gantung.
+      (function () {
         var _NativeEventSource = window.EventSource;
-        window.EventSource = function (url, options) {
-          if (typeof url === "string" && (url === "/events" || url.endsWith("/events") || url.indexOf("/events") !== -1)) {
-            return {
-              url: url,
-              readyState: 2, // CLOSED
-              onopen: null,
-              onmessage: null,
-              onerror: null,
-              addEventListener: function () {},
-              removeEventListener: function () {},
-              dispatchEvent: function () { return false; },
-              close: function () {}
-            };
+        if (!_NativeEventSource) return;
+
+        function DeferredEventSource(url, options) {
+          var self = this;
+          this.url = url;
+          this.readyState = 0; // CONNECTING
+          this.realSource = null;
+          this._listeners = [];
+          this._cancelled = false;
+          this.onopen = null;
+          this.onmessage = null;
+          this.onerror = null;
+
+          var isAuthed = !!(window.init && window.init.userId);
+          var isEventsUrl = typeof url === "string" && (url.indexOf("/events") !== -1);
+
+          // Jika endpoint /events dan pengguna belum login, jangan pernah konek
+          if (isEventsUrl && !isAuthed) {
+            this.readyState = 2; // CLOSED
+            return;
           }
-          return new _NativeEventSource(url, options);
+
+          function startRealSource() {
+            if (self._cancelled) return;
+            try {
+              var es = new _NativeEventSource(url, options);
+              self.realSource = es;
+              self.readyState = es.readyState;
+
+              es.onopen = function (e) {
+                self.readyState = es.readyState;
+                if (typeof self.onopen === "function") self.onopen(e);
+              };
+              es.onmessage = function (e) {
+                if (typeof self.onmessage === "function") self.onmessage(e);
+              };
+              es.onerror = function (e) {
+                self.readyState = es.readyState;
+                if (typeof self.onerror === "function") self.onerror(e);
+              };
+
+              for (var i = 0; i < self._listeners.length; i++) {
+                var item = self._listeners[i];
+                es.addEventListener(item.type, item.listener, item.options);
+              }
+            } catch (err) {
+              console.warn("[SSE] Deferred EventSource connection error:", err);
+            }
+          }
+
+          if (isEventsUrl) {
+            // Tunggu hingga siklus onload peramban selesai sempurna agar tab tidak berputar
+            if (document.readyState === "complete") {
+              setTimeout(startRealSource, 500);
+            } else {
+              window.addEventListener("load", function () {
+                setTimeout(startRealSource, 500);
+              }, { once: true });
+            }
+          } else {
+            startRealSource();
+          }
+        }
+
+        DeferredEventSource.prototype.addEventListener = function (type, listener, options) {
+          this._listeners.push({ type: type, listener: listener, options: options });
+          if (this.realSource) {
+            this.realSource.addEventListener(type, listener, options);
+          }
         };
-        window.EventSource.prototype = _NativeEventSource.prototype;
-        window.EventSource.CONNECTING = _NativeEventSource.CONNECTING;
-        window.EventSource.OPEN = _NativeEventSource.OPEN;
-        window.EventSource.CLOSED = _NativeEventSource.CLOSED;
-      }
+
+        DeferredEventSource.prototype.removeEventListener = function (type, listener, options) {
+          this._listeners = this._listeners.filter(function (l) {
+            return !(l.type === type && l.listener === listener);
+          });
+          if (this.realSource) {
+            this.realSource.removeEventListener(type, listener, options);
+          }
+        };
+
+        DeferredEventSource.prototype.close = function () {
+          this._cancelled = true;
+          this.readyState = 2; // CLOSED
+          if (this.realSource) {
+            try {
+              this.realSource.close();
+            } catch (e) {}
+            this.realSource = null;
+          }
+        };
+
+        DeferredEventSource.CONNECTING = 0;
+        DeferredEventSource.OPEN = 1;
+        DeferredEventSource.CLOSED = 2;
+        DeferredEventSource.prototype.CONNECTING = 0;
+        DeferredEventSource.prototype.OPEN = 1;
+        DeferredEventSource.prototype.CLOSED = 2;
+
+        // Tutup koneksi secara bersih saat pindah halaman atau submit login/logout
+        window.addEventListener("beforeunload", function () {
+          if (window.CTFd && window.CTFd.events && window.CTFd.events.source) {
+            try { window.CTFd.events.source.close(); } catch (e) {}
+          }
+        });
+        window.addEventListener("pagehide", function () {
+          if (window.CTFd && window.CTFd.events && window.CTFd.events.source) {
+            try { window.CTFd.events.source.close(); } catch (e) {}
+          }
+        });
+
+        window.EventSource = DeferredEventSource;
+      })();
   </script>
 
   {{ Configs.theme_header }}
