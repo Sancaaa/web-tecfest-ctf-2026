@@ -80,7 +80,7 @@ TECART_MONITOR_KEY=SECRET_YANG_SAMA_DENGAN_SERVER_A_DI_PLATFORM
 TECART_MONITOR_ALLOW_HTTP=false
 WEB_CHALLENGE_ID=9
 TCP_CHALLENGE_ID=13
-WEB_PORT=8080
+WEB_PORT=6767
 TCP_PORT=31337
 ```
 
@@ -93,7 +93,7 @@ docker compose -f compose.yml up -d
 docker compose -f compose.yml logs --tail=30 shipper
 ```
 
-Contoh menyediakan HTTP pada port 8080 dan layanan TCP echo pada port 31337. Ini layanan uji konektivitas, bukan soal lomba. Pada server kedua gunakan secret berbeda dan `TECART_MONITOR_SERVER=server-b`.
+Contoh menyediakan HTTP pada port host 6767 yang diteruskan ke port container 6969 (`6767:6969`), serta layanan TCP echo pada port 31337. Jika `.env` server masih berisi `WEB_PORT=8080`, ubah menjadi `WEB_PORT=6767` lalu jalankan ulang `docker compose -f compose.yml up -d` agar port dipasang ulang. Ini layanan uji konektivitas, bukan soal lomba. Pada server kedua gunakan secret berbeda dan `TECART_MONITOR_SERVER=server-b`.
 
 ## 3. Uji alur peserta dan admin
 
@@ -101,8 +101,8 @@ Contoh menyediakan HTTP pada port 8080 dan layanan TCP echo pada port 31337. Ini
 2. Dari koneksi peserta yang sama, akses contoh soal:
 
    ```bash
-   curl http://IP_SERVER:8080/
-   curl http://IP_SERVER:8080/missing
+   curl http://IP_SERVER:6767/
+   curl http://IP_SERVER:6767/missing
    printf 'hello\n' | nc IP_SERVER 31337
    ```
 
@@ -150,7 +150,7 @@ Untuk smoke test jaringan menyeluruh, jalankan collector CTFd sementara dengan d
 ```powershell
 $env:TECART_MONITOR_URL='http://collector:8000/tecart-monitor/ingest'
 $env:TECART_MONITOR_KEY='smoke-test-only-00000000000000000000000000000000'
-$env:WEB_PORT='18080'
+$env:WEB_PORT='6767'
 $env:TCP_PORT='18137'
 docker compose -p tecart-monitor-smoke -f deploy/monitoring/compose.yml -f tests/monitoring.compose.yml up -d
 docker compose -p tecart-monitor-smoke -f deploy/monitoring/compose.yml -f tests/monitoring.compose.yml exec -T collector python monitoring_stack_check.py
