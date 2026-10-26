@@ -49,7 +49,7 @@
   var MW = 34;
   var MY = 46;
   var MH = 270;
-  var BAR_H = 84;
+  var BAR_H = 118; // Bar hijau lebih tinggi (44% dari meter) agar sangat pemaaf dan mudah dimainkan
 
   function lsGet(key, fallback) {
     try {
@@ -247,23 +247,23 @@
   /* ------------------------------------------------------------------ */
   var ITEMS = [
     {
-      id: 'carp', sprite: 'carp', name: 'Ikan Mas Sungai (Carp)', score: 50, diff: 1.0,
+      id: 'carp', sprite: 'carp', name: 'Ikan Mas Sungai (Carp)', score: 50, diff: 0.60,
       desc: 'Ikan air tawar yang santai berenang di sungai Route XXI.'
     },
     {
-      id: 'trout', sprite: 'trout', name: 'Rainbow Trout', score: 100, diff: 1.3,
+      id: 'trout', sprite: 'trout', name: 'Rainbow Trout', score: 100, diff: 0.80,
       desc: 'Ikan berkilau warna-warni khas pedesaan Stardew Valley.'
     },
     {
-      id: 'catfish', sprite: 'catfish', name: 'Legendary Catfish', score: 250, diff: 1.6,
-      desc: 'Ikan kumis raksasa yang sangat lincah dan bertenaga!'
+      id: 'catfish', sprite: 'catfish', name: 'Legendary Catfish', score: 250, diff: 1.00,
+      desc: 'Ikan kumis raksasa yang ramah dan berenang perlahan di perairan.'
     },
     {
-      id: 'floppy', sprite: 'floppy', name: 'Rusty Floppy Disk', score: 30, diff: 0.8,
-      desc: 'Disket kuno 3.5" berisi artefak data UKM-KS.'
+      id: 'floppy', sprite: 'floppy', name: 'Rusty Floppy Disk', score: 30, diff: 0.45,
+      desc: 'Disket kuno 3.5" berisi artefak data UKM-KS yang tenang melayang.'
     },
     {
-      id: 'chest', sprite: 'chest', name: 'Cyber Treasure Chest', score: 500, diff: 1.7, isFlag: true,
+      id: 'chest', sprite: 'chest', name: 'Cyber Treasure Chest', score: 500, diff: 1.05, isFlag: true,
       desc: 'Peti Emas Legendaris berisi bendera CTF TecFest 2026!'
     }
   ];
@@ -395,7 +395,7 @@
       this.item = null;
       this.perfect = true;
       this.lastGain = 0;
-      this.reel = { barY: 0, barV: 0, fishY: 0, fishTarget: 0, fishTimer: 0, progress: 30 };
+      this.reel = { barY: 0, barV: 0, fishY: 0, fishTarget: 0, fishTimer: 0, progress: 45 };
 
       // Latar & hiasan
       this.dark = null;
@@ -647,7 +647,7 @@
       this.ring(this.bobber.x, this.bobber.y);
       Sfx.splash();
       this.waitT = 0;
-      this.waitDur = Math.round(rand(100, 220)); // 1.7s - 3.7s
+      this.waitDur = Math.round(rand(70, 150)); // 1.1s - 2.5s (respon cepat & tidak membosankan)
       var fromX = Math.min(W - 130, this.target.x + rand(120, 170));
       this.biter = {
         x: fromX, startX: fromX,
@@ -665,7 +665,7 @@
     }
 
     triggerBite() {
-      this.biteT = 78; // ~1.3 detik waktu bereaksi
+      this.biteT = 110; // ~1.85 detik waktu bereaksi yang santai dan pemaaf
       this.biter = null;
       this.shake = 10;
       Sfx.bite();
@@ -697,7 +697,7 @@
       r.fishY = MH / 2;
       r.fishTarget = r.fishY;
       r.fishTimer = 0;
-      r.progress = 30;
+      r.progress = 45; // Mulai dari 45% (hampir separuh jalan agar cepat & menyenangkan)
       this.perfect = true;
       this.splash(this.bobber.x, this.bobber.y, 10);
       this.setState('REELING');
@@ -705,34 +705,42 @@
 
     updateReel() {
       var r = this.reel;
-      var diff = this.item.diff || 1.2;
+      var diff = this.item.diff || 0.8;
 
-      // Bar hijau: gravitasi vs angkat
+      // Bar hijau pemain: kendali mantap, tidak terlalu licin atau mental liar
       if (this.holding) {
-        r.barV -= 0.78;
+        r.barV -= 0.68;
         if (this.t % 4 === 0) Sfx.tick();
       } else {
-        r.barV += 0.42;
+        r.barV += 0.38;
       }
-      r.barV = clamp(r.barV, -6.5, 6.5);
+      r.barV = clamp(r.barV, -5.5, 5.5);
       r.barY += r.barV;
       if (r.barY < 0) { r.barY = 0; r.barV = 0; }
-      if (r.barY > MH - BAR_H) { r.barY = MH - BAR_H; r.barV = -r.barV * 0.25; }
+      if (r.barY > MH - BAR_H) { r.barY = MH - BAR_H; r.barV = -r.barV * 0.20; }
 
-      // Ikan bergerak acak
+      // Gerak ikan: tenang, berenang santai, tidak melompat ekstrem
       r.fishTimer--;
       if (r.fishTimer <= 0) {
-        r.fishTimer = Math.max(18, Math.floor(42 / diff));
-        r.fishTarget = rand(14, MH - 14);
+        // Ikan diam/bertahan lebih lama di satu area sebelum bergeser
+        r.fishTimer = Math.max(38, Math.floor(75 / diff));
+        // Pergeseran target bertahap dan wajar
+        var maxShift = (MH - 40) * 0.52;
+        var shift = (Math.random() - 0.5) * 2 * maxShift;
+        r.fishTarget = clamp(r.fishY + shift, 24, MH - 24);
       }
-      r.fishY += (r.fishTarget - r.fishY) * 0.066 * diff;
+      // Kecepatan interpolasi gerak ikan jauh lebih lambat dan terkendali
+      r.fishY += (r.fishTarget - r.fishY) * 0.038 * diff;
 
-      var inside = r.fishY >= r.barY - 4 && r.fishY <= r.barY + BAR_H + 4;
+      // Area toleransi luas (padding 8px di atas dan bawah bar hijau)
+      var inside = r.fishY >= r.barY - 8 && r.fishY <= r.barY + BAR_H + 8;
       if (inside) {
-        r.progress += 0.4;
+        // Gauge naik cepat dan memuaskan (~2.2 detik jika stabil)
+        r.progress += 0.65;
         if (this.t % 3 === 0) this.sparkle(MX + rand(4, MW - 4), MY + r.barY + rand(0, BAR_H));
       } else {
-        r.progress -= 0.28;
+        // Penurunan gauge lambat dan sangat pemaaf bila ikan lepas sesaat
+        r.progress -= 0.12;
         this.perfect = false;
       }
       r.progress = clamp(r.progress, 0, 100);
@@ -1464,7 +1472,7 @@
       }
 
       // Bar hijau
-      var inside = r.fishY >= r.barY - 4 && r.fishY <= r.barY + BAR_H + 4;
+      var inside = r.fishY >= r.barY - 8 && r.fishY <= r.barY + BAR_H + 8;
       var by = Math.round(MY + r.barY);
       rect(c, MX + 1, by - 2, MW - 2, BAR_H + 4, '#1c4a1c');
       rect(c, MX + 3, by, MW - 6, BAR_H, inside ? '#7ee87e' : '#4fbf4f');
