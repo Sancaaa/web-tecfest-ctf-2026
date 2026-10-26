@@ -153,9 +153,10 @@ Peserta dapat mengisi input flag, melampirkan link obrolan AI (misal ChatGPT ata
 
 ## Panduan Integrasi API untuk Bot dan Monitoring
 
-Monitoring tersedia di **Admin → Plugins → Monitoring** (`/admin/tecart/captures`):
+Monitoring flag tersedia langsung di **Admin → Submissions** (`/admin/submissions`, termasuk `/correct` dan `/incorrect`), serta lewat **Plugins → Monitoring**:
 IP, akun/tim, aktivitas web, dan flag yang dikirim beserta hasilnya. Panel ini
 hanya untuk pengamatan dan mengikuti validasi submission versi final.
+Submission lama tanpa `user_id` ditampilkan sebagai "Tidak tercatat (data lama)" tanpa mengubah data atau menebak pengirim. Pencarian, pagination, dan kontrol submission bawaan tetap tersedia; **Filter lanjutan / CSV** membuka panel bukti tambahan.
 Panduan setup dan collector opsional untuk server soal ada di
 [docs/MONITORING.md](docs/MONITORING.md).
 

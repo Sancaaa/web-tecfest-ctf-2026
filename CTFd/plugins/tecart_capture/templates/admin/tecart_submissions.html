@@ -1,0 +1,210 @@
+{% extends "admin/base.html" %}
+{# Based on CTFd 3.8.8's admin submissions template; retain native JS controls. #}
+
+{% block stylesheets %}
+{% endblock %}
+
+{% block content %}
+{% set evidence_by_id = tecart_submission_evidence(submissions.items) %}
+
+<div class="jumbotron">
+	<div class="container">
+		<h1>{% if type %}{{ type|title }} {% endif %}Submissions</h1>
+	</div>
+</div>
+
+<div class="container">
+
+	{% include "admin/tecart_monitor_tabs.html" %}
+	<p class="text-muted">Flag yang dikirim peserta, akun pengirim, tim, IP, waktu, hasil, dan bukti pengerjaan. Pengirim yang tidak tersimpan pada data lama ditandai tidak tercatat.</p>
+	<div class="d-flex justify-content-between align-items-center mb-3">
+		<nav class="nav nav-pills" aria-label="Hasil submission">
+			{% for value, label in [(none, 'Semua'), ('correct', 'Benar'), ('incorrect', 'Salah')] %}
+			<a class="nav-link {{ 'active' if type == value else '' }}" href="{{ url_for('admin.submissions_listing', submission_type=value) }}">{{ label }}</a>
+			{% endfor %}
+		</nav>
+		<a class="btn btn-outline-secondary" href="{{ url_for('tecart_admin_captures', outcome=type or '') }}">Filter lanjutan / CSV</a>
+	</div>
+
+	<div class="row">
+		<div class="col-md-12">
+			{% if q and field %}
+			<h5 class="text-muted text-center">
+				Searching for submissions with <strong>{{ field }}</strong> matching <strong>{{ q }}</strong>
+			</h5>
+			<h6 class="text-muted text-center pb-3">
+				Page {{ submissions.page }} of {{ submissions.total }} results
+			</h6>
+			{% endif %}
+
+			{% with form = Forms.submissions.SubmissionSearchForm(field=field, q=q) %}
+			<form method="GET" class="form-inline">
+				<div class="form-group col-md-2 pr-0">
+					{{ form.field(class="form-control custom-select w-100") }}
+				</div>
+				<div class="form-group col-md-8">
+					{{ form.q(class="form-control w-100", placeholder="Search for matching submission") }}
+				</div>
+				<div class="form-group col-md-2">
+					<button type="submit" class="btn btn-primary w-100">
+						<i class="fas fa-search" aria-hidden="true"></i>
+					</button>
+				</div>
+			</form>
+			{% endwith %}
+		</div>
+	</div>
+
+	<hr>
+
+	<div class="row">
+		<div class="col-md-12">
+			<div class="float-right pb-3">
+				<div class="btn-group" role="group">
+					{% if type == "incorrect" %}
+					<button type="button" class="btn btn-outline-success" data-toggle="tooltip" title="Mark submissions correct" id="correct-flags-button">
+						<i class="btn-fa fas fa-check"></i>
+					</button>
+					{% elif type == "correct" %}
+					<button type="button" class="btn btn-outline-danger" data-toggle="tooltip" title="Mark submissions incorrect" id="incorrect-flags-button">
+						<i class="btn-fa fas fa-times"></i>
+					</button>
+					{% endif %}
+					{% if request.args.get("full") %}
+					<button type="button" class="btn btn-outline-primary" data-toggle="tooltip" title="Show truncated flags" id="show-short-flags-button">
+						<i class="btn-fa far fa-flag"></i>
+					</button>
+					{% else %}
+					<button type="button" class="btn btn-outline-primary" data-toggle="tooltip" title="Show full flags" id="show-full-flags-button">
+						<i class="btn-fa fas fa-flag"></i>
+					</button>
+					{% endif %}
+					<button type="button" class="btn btn-outline-danger" data-toggle="tooltip" title="Delete selected submissions" id="submission-delete-button">
+						<i class="btn-fa fas fa-trash-alt"></i>
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="row">
+		<div class="col-md-12 table-responsive">
+			{% set mode = Configs.user_mode %}
+			<table id="teamsboard" class="table table-striped border">
+				<thead>
+					<tr>
+						<th class="border-right" data-checkbox>
+							<div class="form-check text-center">
+								<input type="checkbox" class="form-check-input" autocomplete="off" data-checkbox-all>&nbsp;
+							</div>
+						</th>
+						<th class="text-center sort-col"><b>ID</b></th>
+						{% if mode == UserModeTypes.TEAMS %}
+						<th class="sort-col"><b>User</b></th>
+						{% endif %}
+						<th class="sort-col"><b>{{ get_mode_as_word(capitalize=True) }}</b></th>
+						<th class="sort-col"><b>Challenge</b></th>
+						<th class="sort-col"><b>Type</b></th>
+						<th class="sort-col"><b>IP submit</b></th>
+						<th class="sort-col"><b>Provided</b></th>
+						<th class="text-center sort-col"><b>Date</b></th>
+						<th><b>Link AI</b></th>
+						<th><b>Solver / Script</b></th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for sub in submissions.items %}
+					{% set evidence = evidence_by_id.get(sub.id, {}) %}
+					{% set capture = evidence.get('capture') %}
+					{% set ip = sub.ip or (capture.ip if capture else none) %}
+					{% set provided = sub.provided or '' %}
+					<tr>
+						<td class="border-right" data-checkbox>
+							<div class="form-check text-center">
+								<input type="checkbox" class="form-check-input" value="{{ sub.id }}" data-submission-id="{{ sub.id }}" autocomplete="off">&nbsp;
+							</div>
+						</td>
+						<td class="text-center" id="{{ sub.id }}">
+							{{ sub.id }}
+						</td>
+						{% if mode == UserModeTypes.TEAMS %}
+						<td>
+							{% if sub.user_id is not none and sub.user %}
+							<a href="{{ url_for('admin.users_detail', user_id=sub.user_id) }}">
+								{{ sub.user.name }}
+							</a>
+							<br><small><a href="{{ url_for('tecart_monitor.platform', user_id=sub.user_id) }}">Aktivitas akun</a></small>
+							{% else %}
+							<span class="text-muted">Tidak tercatat (data lama)</span>
+							{% endif %}
+						</td>
+						{% endif %}
+						<td class="team" id="{{ sub.account_id }}">
+							{% if sub.account_id is not none and sub.account %}
+							<a href="{{ generate_account_url(sub.account_id, admin=True) }}">
+								{{ sub.account.name }}
+							</a>
+							{% else %}<span class="text-muted">Tidak tercatat</span>{% endif %}
+						</td>
+						<td class="chal" id="{{ sub.challenge_id }}">
+							{% if sub.challenge_id is not none and sub.challenge %}
+							<a href="{{ url_for('admin.challenges_detail', challenge_id=sub.challenge_id) }}">
+								{{ sub.challenge.name }}
+							</a>
+							{% else %}<span class="text-muted">Tidak tercatat</span>{% endif %}
+						</td>
+						<td>
+							{{ sub.type }}
+						</td>
+						<td>{% if ip %}<a href="{{ url_for('admin.submissions_listing', field='ip', q=ip) }}"><code>{{ ip }}</code></a><br><small><a href="{{ url_for('tecart_monitor.platform', ip=ip) }}">Aktivitas IP</a></small>{% else %}<span class="text-muted">Tidak tercatat</span>{% endif %}</td>
+						<td class="flag" id="{{ sub.id }}">
+							<button class="btn btn-link p-0 float-left copy-flag" type="button">
+								<i class="fas fa-clipboard"></i>
+							</button>
+							{% if request.args.get('full') %}
+								<pre class="mb-0 pl-2" title="{{ provided }}">{{ provided }}</pre>
+							{% else %}
+								<pre class="mb-0 pl-2 float-left" title="{{ provided }}">{{ provided | truncate(45, True) }}</pre>
+								{% if provided | length > 50 %}
+									<button class="btn btn-link p-0 pl-1 float-left show-flag">
+										<i class="fas fa-eye"></i>
+									</button>
+								{% endif %}
+							{% endif %}
+						</td>
+						<td class="text-center solve-time">
+							{% if sub.date %}<span data-time="{{ sub.date | isoformat }}"></span>{% else %}<span class="text-muted">Tidak tercatat</span>{% endif %}
+						</td>
+						<td style="max-width:20rem; overflow-wrap:anywhere">{% if capture and capture.has_ai_source %}{% if capture.ai_source.startswith('https://') or capture.ai_source.startswith('http://') %}<a href="{{ capture.ai_source }}" target="_blank" rel="noopener noreferrer">{{ capture.ai_source }}</a>{% else %}{{ capture.ai_source }}{% endif %}{% else %}<span class="text-muted">Belum ada</span>{% endif %}</td>
+						<td>{% if evidence.get('download_url') %}<a href="{{ evidence.download_url }}">{{ capture.file_name or 'solver' }}</a><br><small>{{ ((capture.file_size or 0) / 1024)|round(1) }} KB</small>{% else %}<span class="text-muted">Belum ada</span>{% endif %}</td>
+					</tr>
+					{% else %}<tr><td colspan="{{ 11 if mode == UserModeTypes.TEAMS else 10 }}" class="text-center py-4">Belum ada submission yang cocok.</td></tr>
+					{% endfor %}
+				</tbody>
+			</table>
+			{% if submissions.pages > 1 %}
+			<div class="text-center">Page
+				<br>
+				{% if submissions.page != 1 %}
+					<a href="{{ prev_page }}">&lt;&lt;&lt;</a>
+				{% endif %}
+				<select class="page-select">
+					{% for page in range(1, submissions.pages + 1) %}
+					<option {% if submissions.page == page %}selected{% endif %}>{{ page }}</option>
+					{% endfor %}
+				</select>
+				{% if submissions.next_num %}
+					<a href="{{ next_page }}">&gt;&gt;&gt;</a>
+				{% endif %}
+			</div>
+			{% endif %}
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% endblock %}
+
+{% block entrypoint %}
+	{{ Assets.js("assets/js/pages/submissions.js", theme="admin") }}
+{% endblock %}

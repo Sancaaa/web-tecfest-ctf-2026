@@ -1,6 +1,6 @@
 """Disposable CTFd collector for the local Docker smoke test only."""
 from CTFd import create_app
-from CTFd.models import Challenges, Flags, Pages, Teams, Users, db
+from CTFd.models import Challenges, Flags, Pages, Solves, Teams, Users, db
 from CTFd.plugins.tecart_capture import TecartChallenge, load
 from CTFd.utils import set_config
 
@@ -27,6 +27,9 @@ with app.app_context():
     db.session.flush()
     db.session.add(Flags(challenge_id=9, type="static", content="tecart{smoke-test}"))
     db.session.add(Flags(challenge_id=17, type="static", content="TecFest26{monitor-smoke}"))
+    # Match the existing seed: team solves can legitimately have no user_id.
+    db.session.add(Solves(challenge_id=13, team_id=team.id, user_id=None,
+                         provided="TecFest26{legacy-demo}", ip="198.51.100.10"))
     db.session.commit()
 
 app.run(host="0.0.0.0", port=6969, threaded=True, debug=False, use_reloader=False)

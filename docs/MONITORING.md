@@ -1,8 +1,8 @@
 # Monitoring sederhana: platform di PC, challenge di server
 
-Panel khusus admin ada di **Admin → Plugins → Monitoring**, dengan tiga tab. Unduhan solver memerlukan login admin atau peserta pemilik/anggota timnya, termasuk bila tautannya disalin dari CSV:
+Monitoring flag ada langsung di **Admin → Submissions** (`/admin/submissions`, `/admin/submissions/correct`, `/admin/submissions/incorrect`). Menu **Plugins → Monitoring** menuju halaman yang sama, dengan tab aktivitas web dan challenge. Unduhan solver memerlukan login admin atau peserta pemilik/anggota timnya, termasuk bila tautannya disalin dari CSV:
 
-- **Submission**: waktu UTC, challenge, akun, tim, IP, flag, hasil, link AI, attachment. Mendukung pencarian, filter, pagination, dan CSV. Submission tipe standard juga tampil, dengan bukti tambahan kosong.
+- **Submission**: waktu, challenge, pengirim, tim, IP, flag, hasil, link AI, dan solver pada tabel bawaan CTFd. Pencarian, pagination, salin/lihat flag utuh, dan kontrol admin bawaan tetap tersedia. Tombol **Filter lanjutan / CSV** membuka panel `/admin/tecart/captures` untuk filter akun/tim, kelengkapan bukti, serta ekspor. Submission tipe standard juga tampil, dengan bukti tambahan kosong.
 - **Aktivitas web**: login, buka detail challenge, unduh berkas, dan percobaan submit pada CTFd; menampilkan akun, tim saat aktivitas terjadi, IP, waktu, status HTTP, serta challenge dan flag bila ada submission baru. Mendukung filter akun/tim/IP, aktivitas, waktu, pencarian, dan pagination. Klik akun atau IP pada tab Submission untuk menelusuri aktivitasnya.
 - **Aktivitas challenge**: request HTTP atau sesi TCP dari server soal, dengan filter IP, waktu, server, challenge, dan protokol. Klik IP submission untuk membuka aktivitas web, lalu gunakan tautan Server soal untuk aktivitas server; klik IP aktivitas server untuk membuka submission terkait.
 
@@ -46,7 +46,9 @@ Seed mengganti isi tabel: jangan impor ulang ke database lomba yang sudah berisi
 
 Untuk web yang sudah berjalan, jalankan `docker compose up -d ctfd` agar konfigurasi environment dan plugin dimuat ulang. Jangan impor seed lagi.
 
-Masuk melalui `http://localhost:6767/login`, lalu buka `/admin/tecart/captures`. Kredensial demo dari seed adalah `admin` / `admin123`; ubah sebelum platform dapat diakses dari internet.
+Masuk melalui `http://localhost:6767/login`, lalu buka `/admin/submissions/correct` atau `/admin/submissions`. Kredensial demo dari seed adalah `admin` / `admin123`; ubah sebelum platform dapat diakses dari internet.
+
+Seed lama berisi submission tim dengan `user_id=NULL`. Template asli mencoba membangun tautan profil tanpa ID dan menghasilkan `BuildError` / HTTP 500. Override template pada plugin menangani baris ini sebagai **Tidak tercatat (data lama)**; tim, IP, dan flag yang tersimpan tetap ditampilkan. Pengirim tidak ditebak dari anggota atau kapten tim dan data submission tidak dimodifikasi. Flag atau tanggal kosong juga ditangani. Bukti tambahan dimuat per halaman; bila penyimpanan bukti gagal dibaca, tabel submission inti tetap dapat dibuka.
 
 Server soal harus dapat menghubungi PC. `localhost` pada server soal mengarah ke server itu sendiri, bukan PC. Gunakan domain HTTPS yang diteruskan ke PC, atau IP PC yang terjangkau pada jaringan privat untuk pengujian HTTP. Untuk koneksi lintas internet, pakai HTTPS. Jangan membuka MariaDB/Redis ke jaringan publik.
 

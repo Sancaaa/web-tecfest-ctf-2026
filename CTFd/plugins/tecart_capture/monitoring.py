@@ -7,15 +7,16 @@ import json
 import math
 import os
 import re
+from pathlib import Path
 
 import click
 from flask import Blueprint, abort, current_app, jsonify, render_template, request, url_for
 from flask.cli import with_appcontext
 from sqlalchemy import or_
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from CTFd.models import Challenges, Submissions, Teams, Users, db
-from CTFd.plugins import bypass_csrf_protection, register_admin_plugin_menu_bar
+from CTFd.plugins import bypass_csrf_protection, override_template, register_admin_plugin_menu_bar
 from CTFd.utils import get_config
 from CTFd.utils.decorators import admins_only
 from CTFd.utils.user import get_current_user
@@ -90,6 +91,29 @@ def page_links(pagination):
         "prev": url_for(request.endpoint, page=pagination.prev_num, **args) if pagination.has_prev else None,
         "next": url_for(request.endpoint, page=pagination.next_num, **args) if pagination.has_next else None,
     }
+
+
+def submission_evidence(submissions):
+    """Add optional evidence to the native admin listing, one query per page."""
+    ids = [sub.id for sub in submissions]
+    if not ids:
+        return {}
+    from . import TecartCapture, _download_url
+
+    try:
+        captures = TecartCapture.query.filter(TecartCapture.submission_id.in_(ids)).order_by(TecartCapture.id).all()
+        return {
+            capture.submission_id: {
+                "capture": capture,
+                "download_url": _download_url(capture) if capture.file_path else None,
+            }
+            for capture in captures
+        }
+    except SQLAlchemyError:
+        # Evidence is optional; its storage must not take down native submissions.
+        db.session.rollback()
+        current_app.logger.exception("[tecart_monitor] bukti tambahan submission tidak tersedia")
+        return {}
 
 
 def observe_ip(response):
@@ -319,6 +343,10 @@ def load(app):
         raise ValueError("TECART_MONITOR_SERVERS harus berupa objek JSON server_id: secret dengan secret minimal 32 karakter")
     app.config["TECART_MONITOR_SERVERS"] = servers
     app.register_blueprint(bp)
+    with app.app_context():
+        source = Path(__file__).with_name("templates") / "admin" / "tecart_submissions.html"
+        override_template("admin/submissions.html", source.read_text(encoding="utf-8"))
+    app.jinja_env.globals["tecart_submission_evidence"] = submission_evidence
     app.after_request(observe_ip)
     app.cli.add_command(cleanup)
-    register_admin_plugin_menu_bar("Monitoring", "/admin/tecart/captures")
+    register_admin_plugin_menu_bar("Monitoring", "/admin/submissions")

@@ -59,10 +59,16 @@ with socket.create_connection(("proxy", 31337), timeout=5) as connection:
     assert b"smoke-tcp" in connection.recv(4096)
 
 admin = login("smoke-admin")
-for path in ("/admin/tecart/captures?challenge_id=17", "/admin/tecart/platform"):
+for path in ("/admin/submissions", "/admin/submissions/correct", "/admin/submissions/incorrect", "/admin/tecart/captures?challenge_id=17", "/admin/tecart/platform"):
     html = admin.open(BASE + path).read().decode()
     for expected in ("smoke-user", "Smoke Team", "TecFest26{monitor-smoke}"):
         assert expected in html, "Missing participant submission in " + path
+    if path == "/admin/submissions/correct":
+        assert "TecFest26{legacy-demo}" in html
+        assert "Tidak tercatat (data lama)" in html
+        assert "198.51.100.10" in html
+        assert "IP submit" in html
+        assert "solve.py" in html
 for _ in range(45):
     page = admin.open(BASE + "/admin/tecart/activity").read().decode()
     if "probe-49" in page and "Koneksi TCP" in page:
@@ -73,4 +79,4 @@ else:
 assert "MUST_NOT_BE_LOGGED" not in page
 assert "Smoke Team" in page, "IP observation should match the participant"
 assert "1.2.3.4" not in page, "Client-supplied forwarding headers must not spoof the source"
-print("PASS: final theme pages + strict multipart submission + admin identity/flag views; 50 concurrent HTTP clients + TCP echo -> shipper -> CTFd panel; IP matched and query stripped")
+print("PASS: final theme + strict submission + native Submissions (all/correct/incorrect), including legacy NULL user; 50 concurrent HTTP clients + TCP echo -> shipper -> CTFd panel; IP matched and query stripped")

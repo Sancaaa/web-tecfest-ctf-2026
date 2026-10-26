@@ -45,7 +45,7 @@
         {% for row in rows %}
         {% set capture = row.capture %}{% set submission = row.submission %}
         <tr>
-          <td class="text-nowrap"><small>{{ submission.date.strftime('%Y-%m-%d %H:%M:%S') }}<br>Submit #{{ submission.id }}</small></td>
+          <td class="text-nowrap"><small>{{ submission.date.strftime('%Y-%m-%d %H:%M:%S') if submission.date else 'Tidak tercatat' }}<br>Submit #{{ submission.id }}</small></td>
           <td>{{ row.challenge.name if row.challenge else '#' ~ submission.challenge_id }}</td>
           <td>
             {% if row.user %}<a href="{{ url_for('tecart_monitor.platform', user_id=row.user.id) }}">{{ row.user.name }}</a> <small>#{{ row.user.id }}</small>
@@ -53,13 +53,13 @@
             <br><small>{% if row.team %}<a href="{{ url_for('tecart_admin_captures', team_id=row.team.id) }}">{{ row.team.name }}</a> #{{ row.team.id }}{% else %}-{% endif %}</small>
           </td>
           <td>{% if row.ip %}<a href="{{ url_for('tecart_monitor.platform', ip=row.ip) }}"><code>{{ row.ip }}</code></a>{% else %}-{% endif %}</td>
-          <td style="max-width:24rem; overflow-wrap:anywhere"><code>{{ submission.provided }}</code><br><span class="badge badge-{{ 'success' if submission.type == 'correct' else 'danger' }}">{{ submission.type }}</span></td>
+          <td style="max-width:24rem; overflow-wrap:anywhere"><code>{{ submission.provided or '' }}</code><br><span class="badge badge-{{ 'success' if submission.type == 'correct' else 'danger' }}">{{ submission.type }}</span></td>
           <td style="max-width:20rem; overflow-wrap:anywhere">
             {% if capture and capture.has_ai_source %}
               {% if capture.ai_source.startswith('http://') or capture.ai_source.startswith('https://') %}<a href="{{ capture.ai_source }}" target="_blank" rel="noopener noreferrer">{{ capture.ai_source }}</a>{% else %}{{ capture.ai_source }}{% endif %}
             {% else %}<span class="text-muted">Belum ada</span>{% endif %}
           </td>
-          <td>{% if row.download_url %}<a href="{{ row.download_url }}">{{ capture.file_name }}</a><br><small>{{ (capture.file_size / 1024)|round(1) }} KB</small>{% else %}<span class="text-muted">Belum ada</span>{% endif %}</td>
+          <td>{% if row.download_url %}<a href="{{ row.download_url }}">{{ capture.file_name }}</a><br><small>{{ ((capture.file_size or 0) / 1024)|round(1) }} KB</small>{% else %}<span class="text-muted">Belum ada</span>{% endif %}</td>
         </tr>
         {% else %}<tr><td colspan="7" class="text-center py-4">Belum ada submission yang cocok.</td></tr>{% endfor %}
       </tbody>

@@ -15,7 +15,7 @@ os.environ["TECART_MONITOR_SERVERS"] = json.dumps({"server-a": "a" * 64, "server
 
 from CTFd import create_app
 from CTFd.cache import cache
-from CTFd.models import Challenges, Flags, Submissions, Teams, UserTokens, Users, db
+from CTFd.models import Challenges, Flags, Solves, Submissions, Teams, UserTokens, Users, db
 from CTFd.plugins.tecart_capture import TecartCapture, TecartChallenge, load
 from CTFd.plugins.tecart_capture.monitoring import ChallengeActivity, IPObservation, MonitorServer, candidates_for
 from CTFd.utils import set_config
@@ -129,6 +129,84 @@ class MonitoringTests(unittest.TestCase):
         self.assertEqual(TecartCapture.query.count(), 0)
         self.assertIn("Standard", self.admin_client.get("/admin/tecart/captures").get_data(as_text=True))
 
+    def test_native_correct_submissions_handles_legacy_team_solve_without_user(self):
+        # db/seed.sql contains team solves whose user_id is NULL. Core used to
+        # build admin.users_detail(user_id=None), raising a BuildError (500).
+        legacy = Solves(challenge_id=self.standard.id, team_id=self.team.id,
+                        user_id=None, provided="TecFest26{legacy-team-flag}", ip="198.51.100.10")
+        db.session.add(legacy)
+        db.session.commit()
+        for path in ("/admin/submissions/correct", "/admin/submissions"):
+            response = self.admin_client.get(path)
+            self.assertEqual(response.status_code, 200)
+            html = response.get_data(as_text=True)
+            for text in ("TecFest26{legacy-team-flag}", "Team Alpha", "198.51.100.10", "Tidak tercatat (data lama)"):
+                self.assertIn(text, html)
+            self.assertNotIn("/admin/users/None", html)
+        self.assertIsNone(Solves.query.one().user_id)
+
+    def test_native_submissions_show_identity_ip_flags_evidence_and_keep_core_controls(self):
+        self.submit(flag="tecart{wrong}")
+        self.submit(flag="tecart{right}")
+        for outcome, expected, excluded, action_id in (
+            ("correct", "tecart{right}", "tecart{wrong}", "incorrect-flags-button"),
+            ("incorrect", "tecart{wrong}", "tecart{right}", "correct-flags-button"),
+        ):
+            response = self.admin_client.get("/admin/submissions/" + outcome)
+            self.assertEqual(response.status_code, 200)
+            html = response.get_data(as_text=True)
+            for text in (expected, "alice", "Team Alpha", "203.0.113.10", "IP submit", "solve.py", "https://chatgpt.com/share/test"):
+                self.assertIn(text, html)
+            self.assertNotIn(excluded, html)
+            for control in (action_id, "submission-delete-button", "show-full-flags-button"):
+                self.assertIn('id="' + control + '"', html)
+            self.assertIn("data-submission-id=", html)
+            self.assertIn('class="flag"', html)
+
+    def test_native_submissions_search_pagination_and_full_flag(self):
+        self.submit(flag="tecart{find-me}")
+        self.submit(client=self.client(self.other), flag="tecart{other-team}")
+        html = self.admin_client.get("/admin/submissions/incorrect?field=provided&q=find-me&full=true").get_data(as_text=True)
+        self.assertIn("tecart{find-me}", html)
+        self.assertNotIn("tecart{other-team}", html)
+        self.assertIn('id="show-short-flags-button"', html)
+        for _ in range(51):
+            db.session.execute(Submissions.__table__.insert().values(challenge_id=self.standard.id,
+                user_id=self.user.id, team_id=self.team.id, type="incorrect", provided="page-flag", ip="198.51.100.20"))
+        db.session.commit()
+        html = self.admin_client.get("/admin/submissions/incorrect?field=ip&q=198.51.100.20&full=true").get_data(as_text=True)
+        self.assertNotIn("tecart{find-me}", html)
+        self.assertIn("198.51.100.20", html)
+        self.assertIn("page=2", html)
+        self.assertIn("q=198.51.100.20", html)
+        # Native search remains compatible with the evidence columns.
+        response = self.admin_client.get("/admin/submissions/incorrect?field=provided&q=page-flag&page=2")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("page-flag", response.get_data(as_text=True))
+
+    def test_native_submissions_handles_null_flag_and_date(self):
+        self.submit(challenge=self.standard)
+        row_id = Submissions.query.one().id
+        db.session.execute(Submissions.__table__.update().where(Submissions.id == row_id).values(provided=None, date=None))
+        db.session.commit()
+        for suffix in ("", "?full=true"):
+            response = self.admin_client.get("/admin/submissions/incorrect" + suffix)
+            self.assertEqual(response.status_code, 200)
+            self.assertIn("Tidak tercatat", response.get_data(as_text=True))
+        self.assertEqual(self.admin_client.get("/admin/tecart/captures").status_code, 200)
+
+    def test_native_submissions_in_individual_mode_and_without_evidence_table(self):
+        set_config("user_mode", "users")
+        self.submit(challenge=self.standard)
+        # Optional capture storage must not take down the core submissions page.
+        TecartCapture.__table__.drop(db.engine)
+        with self.assertLogs(self.app.logger, level="ERROR"):
+            response = self.admin_client.get("/admin/submissions/incorrect")
+        self.assertEqual(response.status_code, 200)
+        html = response.get_data(as_text=True)
+        for text in ("alice", "tecart{wrong}", "203.0.113.10"):
+            self.assertIn(text, html)
+
     def test_final_web_requires_ai_link_and_nonempty_solver_before_awarding_points(self):
         response = self.submit(flag="tecart{right}", multipart=False)
         self.assertEqual(response.json["data"]["status"], "incorrect")
@@ -205,7 +283,7 @@ class MonitoringTests(unittest.TestCase):
         self.assertEqual(IPObservation.query.order_by(IPObservation.id.desc()).first().action, "download")
 
     def test_monitoring_is_admin_only_and_has_no_account_control_routes(self):
-        for path in ("/admin/tecart/captures", "/admin/tecart/captures.csv", "/admin/tecart/platform", "/admin/tecart/activity"):
+        for path in ("/admin/submissions", "/admin/submissions/correct", "/admin/submissions/incorrect", "/admin/tecart/captures", "/admin/tecart/captures.csv", "/admin/tecart/platform", "/admin/tecart/activity"):
             for client in (self.user_client, self.app.test_client()):
                 self.assertIn(client.get(path).status_code, (302, 403))
         paths = {r.rule for r in self.app.url_map.iter_rules()}
