@@ -5,6 +5,7 @@ Platform kompetisi Capture The Flag (CTF) resmi **TecFest CyberSecurity 2026** y
 ---
 
 ## Daftar Isi
+
 1. [Fitur Utama](#fitur-utama)
 2. [Prasyarat Sistem](#prasyarat-sistem)
 3. [Panduan Menjalankan Platform (Quickstart)](#panduan-menjalankan-platform-quickstart)
@@ -48,23 +49,31 @@ Platform kompetisi Capture The Flag (CTF) resmi **TecFest CyberSecurity 2026** y
 ## Panduan Menjalankan Platform (Quickstart)
 
 ### 1. Menyalakan Container
+
 Buka terminal pada direktori utama proyek, lalu jalankan perintah:
+
 ```bash
 docker compose up -d
 ```
+
 Docker Compose akan menginisialisasi 3 layanan utama:
+
 - `ctfd`: Aplikasi CTFd pada port `8888` (port internal container: 8000)
 - `db`: Database MariaDB 10.11
 - `cache`: Redis 4 sebagai message broker antrian event dan caching
 
 ### 2. Impor Database Awal (Seed Data)
+
 Jika Anda baru pertama kali menjalankan proyek ini, lakukan impor database awal agar seluruh 16 soal tantangan, konfigurasi tema, akun admin, dan akun pengujian langsung terisi:
+
 ```bash
 docker compose exec -T db mysql -uctfd -pctfd ctfd < db/seed.sql
 ```
 
 ### 3. Membuka Halaman Web
+
 Buka peramban dan kunjungi:
+
 - URL Utama: [http://localhost:8888](http://localhost:8888)
 - URL Panel Admin: [http://localhost:8888/admin](http://localhost:8888/admin)
 
@@ -72,16 +81,17 @@ Buka peramban dan kunjungi:
 
 ## Kredensial Akun Bawaan
 
-| Role | Username | Password | Email |
-|---|---|---|---|
-| Administrator | `admin` | `admin123` | `admin@tecart.local` |
-| Peserta Uji Coba | `sanca` | `password123` | `sanca@gmail.com` |
+| Role             | Username | Password      | Email                |
+| ---------------- | -------- | ------------- | -------------------- |
+| Administrator    | `admin`  | `admin123`    | `admin@tecart.local` |
+| Peserta Uji Coba | `sanca`  | `password123` | `sanca@gmail.com`    |
 
 ---
 
 ## Panduan Pengujian Fitur Khusus
 
 ### 1. Pengujian Notifikasi Real-Time (Toast dan Modal Alert)
+
 Platform mendukung pengiriman pengumuman langsung dari admin ke peserta yang sedang aktif di website:
 
 1. Buka dua jendela peramban yang berbeda:
@@ -93,13 +103,14 @@ Platform mendukung pengiriman pengumuman langsung dari admin ke peserta yang sed
    - Pilih opsi **Alert**: Klik tombol Submit. Di layar peserta akan langsung muncul dialog pop-up besar di tengah layar dengan tombol "Got it!".
 
 ### 2. Pengujian Pembekuan Papan Skor (Freeze Leaderboard)
+
 Untuk menguji tampilan saat papan skor dibekukan panitia:
 
 - **Melalui Terminal (Cepat):**
   ```powershell
   docker exec -i webtecfest-ctfd-1 python -c "from CTFd import create_app; from CTFd.utils import set_config; import time; app = create_app(); ctx = app.app_context(); ctx.push(); set_config('freeze', int(time.time()) - 60)"
   ```
-  Refresh halaman web mana saja. Spanduk biru bertuliskan *Papan skor dibekukan* dengan ikon keping salju akan muncul di bagian paling atas seluruh halaman.
+  Refresh halaman web mana saja. Spanduk biru bertuliskan _Papan skor dibekukan_ dengan ikon keping salju akan muncul di bagian paling atas seluruh halaman.
 - **Untuk Mengembalikan (Unfreeze):**
   ```powershell
   docker exec -i webtecfest-ctfd-1 python -c "from CTFd import create_app; from CTFd.utils import set_config; app = create_app(); ctx = app.app_context(); ctx.push(); set_config('freeze', None)"
@@ -108,14 +119,19 @@ Untuk menguji tampilan saat papan skor dibekukan panitia:
   Buka menu `/admin/config` -> tab **CTF Time** -> masukkan tanggal dan jam lampau pada kolom **Freeze Time** -> klik **Update**. Untuk unfreeze, kosongkan kolom tersebut lalu simpan kembali.
 
 ### 3. Pengujian Submission Flag
+
 Format flag resmi kompetisi adalah:
+
 ```text
 TecFest26{flag_rahasia_anda}
 ```
+
 Contoh flag valid untuk challenge `DEMO_demo-encoding`:
+
 ```text
 TecFest26{d3m0_enc0d1ng_fl4g_s3cr3t_2026}
 ```
+
 Peserta dapat mengisi input flag, melampirkan link obrolan AI (misal ChatGPT atau Claude), mengunggah berkas solver, dan menekan tombol Kirim Bendera.
 
 ---
@@ -125,6 +141,7 @@ Peserta dapat mengisi input flag, melampirkan link obrolan AI (misal ChatGPT ata
 Panitia yang mengembangkan bot pengumuman Discord, Telegram, atau dashboard monitoring dapat memanfaatkan REST API bawaan CTFd:
 
 ### 1. Autentikasi API
+
 - Buat Access Token di menu: **Admin Profile -> Settings -> Access Tokens**.
 - Sertakan header HTTP pada setiap request:
   ```http
@@ -133,6 +150,7 @@ Panitia yang mengembangkan bot pengumuman Discord, Telegram, atau dashboard moni
   ```
 
 ### 2. Endpoint REST API Utama
+
 - **Data Papan Skor Live**: `GET /api/v1/scoreboard`
 - **Riwayat Submission**: `GET /api/v1/submissions`
 - **Daftar Tantangan**: `GET /api/v1/challenges`
@@ -187,11 +205,13 @@ WebTecFest/
 Proyek ini dilengkapi dengan rangkaian pengujian otomatis multi-tier untuk memastikan stabilitas kode:
 
 ### Menjalankan Seluruh Pengujian
+
 ```bash
 python tools/run_all_tests.py --tier all --url http://localhost:8888
 ```
 
 ### Rincian Tingkatan Pengujian
+
 - **Tier 1 (Static AST Validator)**: Memeriksa sintaks Jinja2, keseimbangan tag template, keberadaan file aset statis, dan keberadaan CSRF nonce di seluruh formulir POST.
   ```bash
   python tools/verify_templates_ast.py
@@ -209,4 +229,4 @@ python tools/run_all_tests.py --tier all --url http://localhost:8888
 
 ## Lisensi dan Hak Cipta
 
-Hak Cipta (c) 2026 UKM-KS Technology Artisan (TecArt) Divisi Cyber Security, Universitas Udayana. Seluruh hak cipta dilindungi undang-undang.
+Hak Cipta (c) Kelompok Studi Technology Artisan (TecArt) Divisi Cyber Security, Universitas Udayana. Seluruh hak cipta dilindungi undang-undang.
