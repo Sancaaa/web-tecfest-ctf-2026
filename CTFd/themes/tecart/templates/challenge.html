@@ -1,180 +1,214 @@
-{#
-  TECART — modal detail challenge.
-
-  Ini berkas yang paling banyak bergantung pada Alpine di seluruh tema, jadi
-  seluruh kaitannya dipertahankan apa adanya:
-
-    x-data="Challenge" + x-init          id, max_attempts, attempts, rating
-    showChallenge/showSubmissions/showSolves/showSolution   pemindah tab
-    getStyles()                          kelas modal dari core
-    getSolutionId()                      menentukan tab Solution muncul
-    x-model="submission"                 isi kolom flag
-    submitChallenge()                    tombol Submit
-    getNextId()/nextChallenge()          tombol "Next Challenge"
-    getShareUrl()/copyShareUrl()         berbagi setelah benar
-    submitRating()/selectedRating        penilaian challenge
-    x-data="Hint" + showHint(event)      petunjuk berbayar
-    $store.challenge.data.view           isi modal ditulis core ke sini
-
-  ID panel (#challenge, #submissions, #solves, #solution) dan
-  `data-bs-target` harus sama persis: core memindahkan tab berdasarkan id
-  itu, dan menghapusnya membuat tab tidak bisa dibuka.
-
-  Berbeda dari halaman lain, berkas ini TIDAK meng-extends layout: ia
-  disuntikkan sebagai potongan HTML ke dalam modal di challenges.html, jadi
-  ia hanya berisi isi modal saja.
-#}
-<div :class="getStyles()" role="document" x-data="Challenge" x-init='id = {{ challenge.id }}; max_attempts = {{ max_attempts }}; attempts = {{ attempts }}; ratingValue = {{ (rating.get("value") if rating else None) | tojson }}; ratingReview = {{ (rating.get("review", "") if rating else None) | tojson }}; fileName = "";'>
+{# TECART — modal detail challenge. Ini berkas yang paling banyak bergantung
+pada Alpine di seluruh tema, jadi seluruh kaitannya dipertahankan apa adanya:
+x-data="Challenge" + x-init id, max_attempts, attempts, rating
+showChallenge/showSubmissions/showSolves/showSolution pemindah tab getStyles()
+kelas modal dari core getSolutionId() menentukan tab Solution muncul
+x-model="submission" isi kolom flag submitChallenge() tombol Submit
+getNextId()/nextChallenge() tombol "Next Challenge" getShareUrl()/copyShareUrl()
+berbagi setelah benar submitRating()/selectedRating penilaian challenge
+x-data="Hint" + showHint(event) petunjuk berbayar $store.challenge.data.view isi
+modal ditulis core ke sini ID panel (#challenge, #submissions, #solves,
+#solution) dan `data-bs-target` harus sama persis: core memindahkan tab
+berdasarkan id itu, dan menghapusnya membuat tab tidak bisa dibuka. Berbeda dari
+halaman lain, berkas ini TIDAK meng-extends layout: ia disuntikkan sebagai
+potongan HTML ke dalam modal di challenges.html, jadi ia hanya berisi isi modal
+saja. #}
+<div
+  :class="getStyles()"
+  role="document"
+  x-data="Challenge"
+  x-init='id = {{ challenge.id }}; max_attempts = {{ max_attempts }}; attempts = {{ attempts }}; ratingValue = {{ (rating.get("value") if rating else None) | tojson }}; ratingReview = {{ (rating.get("review", "") if rating else None) | tojson }}; fileName = "";'
+>
   <div class="modal-content challenge-modal">
     <div class="modal-body">
-
-      <button type="button" class="challenge-modal__close" data-bs-dismiss="modal" aria-label="{% trans %}Close{% endtrans %}">
+      <button
+        type="button"
+        class="challenge-modal__close"
+        data-bs-dismiss="modal"
+        aria-label="{% trans %}Close{% endtrans %}"
+      >
         <i class="fas fa-times" aria-hidden="true"></i>
       </button>
 
       {# --- Tab: Challenge | Solves | Solution ---------------------------- #}
       <ul class="nav nav-tabs challenge-modal__tabs" role="tablist">
         <li class="nav-item" role="presentation">
-          <button class="nav-link active" type="button" data-bs-target="#challenge" @click="showChallenge()">
+          <button
+            class="nav-link active"
+            type="button"
+            data-bs-target="#challenge"
+            @click="showChallenge()"
+          >
             {% trans %}Challenge{% endtrans %}
           </button>
         </li>
 
-        {% block submissions %}
-          {% if Configs.view_self_submissions %}
-            <li class="nav-item" role="presentation">
-              <button class="nav-link challenge-submissions" type="button" data-bs-target="#submissions" @click="showSubmissions()">
-                {% if solves is defined and solves is not none %}{% trans %}Submissions{% endtrans %}{% else %}{% trans %}Submissions{% endtrans %}{% endif %}
-              </button>
-            </li>
-          {% endif %}
-        {% endblock %}
-
-        {% block solution %}
-          <li class="nav-item" role="presentation" x-show="getSolutionId()">
-            <button class="nav-link challenge-solution" type="button" data-bs-target="#solution" @click="showSolution()">
-              {% trans %}Solution{% endtrans %}
-            </button>
-          </li>
-        {% endblock %}
-
-        {% block solves %}
-          <li class="nav-item" role="presentation">
-            <button class="nav-link challenge-solves" type="button" data-bs-target="#solves" @click="showSolves()">
-              {% if solves is defined and solves is not none %}
-                {{ ngettext("%(num)d Solve", "%(num)d Solves", solves) }}
-              {% else %}
-                240 Solves
-              {% endif %}
-            </button>
-          </li>
+        {% block submissions %} {% if Configs.view_self_submissions %}
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link challenge-submissions"
+            type="button"
+            data-bs-target="#submissions"
+            @click="showSubmissions()"
+          >
+            {% if solves is defined and solves is not none %}{% trans
+            %}Submissions{% endtrans %}{% else %}{% trans %}Submissions{%
+            endtrans %}{% endif %}
+          </button>
+        </li>
+        {% endif %} {% endblock %} {% block solution %}
+        <li class="nav-item" role="presentation" x-show="getSolutionId()">
+          <button
+            class="nav-link challenge-solution"
+            type="button"
+            data-bs-target="#solution"
+            @click="showSolution()"
+          >
+            {% trans %}Solution{% endtrans %}
+          </button>
+        </li>
+        {% endblock %} {% block solves %}
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link challenge-solves"
+            type="button"
+            data-bs-target="#solves"
+            @click="showSolves()"
+          >
+            {% if solves is defined and solves is not none %} {{
+            ngettext("%(num)d Solve", "%(num)d Solves", solves) }} {% else %}
+            240 Solves {% endif %}
+          </button>
+        </li>
         {% endblock %}
       </ul>
 
       <div class="tab-content challenge-modal__content">
         {# --- Panel utama ------------------------------------------------- #}
         <div role="tabpanel" class="tab-pane fade show active" id="challenge">
-          <h2 class="challenge-name challenge-modal__name">{{ challenge.name }}</h2>
+          <h2 class="challenge-name challenge-modal__name">
+            {{ challenge.name }}
+          </h2>
           <p class="challenge-value challenge-modal__value">
             <span>{{ challenge.value }}</span>
           </p>
 
           {% if tags %}
-            <div class="challenge-tags challenge-modal__tags">
-              {% block tags %}
-                {% for tag in tags %}
-                  <span class="challenge-tag">{{ tag }}</span>
-                {% endfor %}
-              {% endblock %}
-            </div>
+          <div class="challenge-tags challenge-modal__tags">
+            {% block tags %} {% for tag in tags %}
+            <span class="challenge-tag">{{ tag }}</span>
+            {% endfor %} {% endblock %}
+          </div>
           {% endif %}
 
           <div class="challenge-modal__ratings">
-            {% block ratings %}
-              {% if ratings and ratings.count %}
-                <span><i class="fa-solid fa-thumbs-up" aria-hidden="true"></i> {{ ratings.up }}</span>
-                <span class="challenge-modal__ratings-percentage">({{ ((ratings.up / (ratings.count)) * 100) | int }}% {% trans %}liked{% endtrans %})</span>
-                <span><i class="fa-solid fa-thumbs-down" aria-hidden="true"></i> {{ ratings.down }}</span>
-              {% else %}
-                <span><i class="fa-solid fa-thumbs-up" aria-hidden="true"></i> 30</span>
-                <span class="challenge-modal__ratings-percentage">(97% liked)</span>
-                <span><i class="fa-solid fa-thumbs-down" aria-hidden="true"></i> 1</span>
-              {% endif %}
-            {% endblock %}
+            {% block ratings %} {% if ratings and ratings.count %}
+            <span
+              ><i class="fa-solid fa-thumbs-up" aria-hidden="true"></i> {{
+              ratings.up }}</span
+            >
+            <span class="challenge-modal__ratings-percentage"
+              >({{ ((ratings.up / (ratings.count)) * 100) | int }}% {% trans
+              %}liked{% endtrans %})</span
+            >
+            <span
+              ><i class="fa-solid fa-thumbs-down" aria-hidden="true"></i> {{
+              ratings.down }}</span
+            >
+            {% else %}
+            <span
+              ><i class="fa-solid fa-thumbs-up" aria-hidden="true"></i> 30</span
+            >
+            <span class="challenge-modal__ratings-percentage">(97% liked)</span>
+            <span
+              ><i class="fa-solid fa-thumbs-down" aria-hidden="true"></i>
+              1</span
+            >
+            {% endif %} {% endblock %}
           </div>
 
-          <div class="challenge-desc challenge-modal__desc">{% block description %}{{ challenge.html }}{% endblock %}</div>
+          <div class="challenge-desc challenge-modal__desc">
+            {% block description %}{{ challenge.html }}{% endblock %}
+          </div>
 
           {% if challenge.attribution or challenge.byline %}
-            <p class="challenge-modal__author">Author: {% block attribution %}{{ challenge.attribution or challenge.byline }}{% endblock %}</p>
-          {% endif %}
-
-          {% if challenge.connection_info %}
-            <div class="challenge-modal__conn">
-              <span class="challenge-connection-info">
-                {% block connection_info %}
-                  {% set conn = challenge.connection_info %}
-                  {% if not conn %}
-                  {% elif conn.startswith("http") %}
-                    {{ conn | urlize(target="_blank") }}
-                  {% else %}
-                    <code>{{ conn }}</code>
-                  {% endif %}
-                {% endblock %}
-              </span>
-            </div>
-          {% endif %}
-
-          {% if hints %}
-            <div class="challenge-hints challenge-modal__hints">
-              {% for hint in hints | sort(attribute="cost") %}
-                <div x-data="Hint" x-init="id = {{ hint.id }}">
-                  {% if hint.content %}
-                    <details>
-                      <summary>{% trans %}View Hint{% endtrans %}{% if hint.title %}: {{ hint.title }}{% endif %}</summary>
-                      <div>{{ hint.html | safe }}</div>
-                    </details>
-                  {% else %}
-                    <details @toggle="showHint(event)">
-                      {% if hint.title %}
-                        <summary>{{ hint.title }} ({% trans %}Cost{% endtrans %}: {{ hint.cost }} point{{ hint.cost|pluralize }})</summary>
-                      {% else %}
-                        <summary>{% trans cost=hint.cost %}Unlock Hint for {{ cost }} point{% pluralize %}Unlock Hint for {{ cost }} points{% endtrans %}</summary>
-                      {% endif %}
-                      <div x-html="html"></div>
-                    </details>
-                  {% endif %}
-                </div>
-              {% endfor %}
-            </div>
-          {% endif %}
-
-          {% if files %}
-            <div class="challenge-files challenge-modal__files">
-              {% for file in files %}
-                {% set segments = file.split('/') %}
-                {% set token = file.split('?') | last %}
-                {% if token %}
-                  {% set filename = segments | last | replace("?" + token, "") %}
+          <p class="challenge-modal__author">
+            Author: {% block attribution %}{{ challenge.attribution or
+            challenge.byline }}{% endblock %}
+          </p>
+          {% endif %} {% if challenge.connection_info %}
+          <div class="challenge-modal__conn">
+            <span class="challenge-connection-info">
+              {% block connection_info %} {% set conn =
+              challenge.connection_info %} {% if not conn %} {% elif
+              conn.startswith("http") %} {{ conn | urlize(target="_blank") }} {%
+              else %}
+              <code>{{ conn }}</code>
+              {% endif %} {% endblock %}
+            </span>
+          </div>
+          {% endif %} {% if hints %}
+          <div class="challenge-hints challenge-modal__hints">
+            {% for hint in hints | sort(attribute="cost") %}
+            <div x-data="Hint" x-init="id = {{ hint.id }}">
+              {% if hint.content %}
+              <details>
+                <summary>
+                  {% trans %}View Hint{% endtrans %}{% if hint.title %}: {{
+                  hint.title }}{% endif %}
+                </summary>
+                <div>{{ hint.html | safe }}</div>
+              </details>
+              {% else %}
+              <details @toggle="showHint(event)">
+                {% if hint.title %}
+                <summary>
+                  {{ hint.title }} ({% trans %}Cost{% endtrans %}: {{ hint.cost
+                  }} point{{ hint.cost|pluralize }})
+                </summary>
                 {% else %}
-                  {% set filename = segments | last %}
+                <summary>
+                  {% trans cost=hint.cost %}Unlock Hint for {{ cost }} point{%
+                  pluralize %}Unlock Hint for {{ cost }} points{% endtrans %}
+                </summary>
                 {% endif %}
-                <a class="challenge-file" href="{{ file }}" title="{{ filename }}" download>
-                  <i class="fas fa-file-download" aria-hidden="true"></i>
-                  <span>{{ filename }}</span>
-                </a>
-              {% endfor %}
+                <div x-html="html"></div>
+              </details>
+              {% endif %}
             </div>
+            {% endfor %}
+          </div>
+          {% endif %} {% if files %}
+          <div class="challenge-files challenge-modal__files">
+            {% for file in files %} {% set segments = file.split('/') %} {% set
+            token = file.split('?') | last %} {% if token %} {% set filename =
+            segments | last | replace("?" + token, "") %} {% else %} {% set
+            filename = segments | last %} {% endif %}
+            <a
+              class="challenge-file"
+              href="{{ file }}"
+              title="{{ filename }}"
+              download
+            >
+              <i class="fas fa-file-download" aria-hidden="true"></i>
+              <span>{{ filename }}</span>
+            </a>
+            {% endfor %}
+          </div>
           {% endif %}
 
           <template x-if="max_attempts > 0">
             <p class="challenge-modal__attempts">
-              <span x-text="attempts"></span>/<span x-text="max_attempts"></span>
-              {% trans c=max_attempts %}attempt{% pluralize %}attempts{% endtrans %}
+              <span x-text="attempts"></span>/<span
+                x-text="max_attempts"
+              ></span>
+              {% trans c=max_attempts %}attempt{% pluralize %}attempts{%
+              endtrans %}
             </p>
           </template>
 
-          {# --- Formulir Tambahan: AI SOURCE dan SOLVER / SCRIPT (Figma [113:347]) --- #}
+          {# --- Formulir Tambahan: AI SOURCE dan SOLVER / SCRIPT (Figma
+          [113:347]) --- #}
           <div class="tecart-capture-fields" id="tecart-capture-fields">
             <label class="tecart-capture__label" for="tecart-ai-source">
               AI SOURCE (LINK) <span class="tecart-capture__required">*</span>
@@ -187,12 +221,16 @@
               maxlength="4096"
               autocomplete="off"
               placeholder="https://... (link percakapan AI kamu)"
-            >
+            />
 
             <label class="tecart-capture__label" for="tecart-solver-file">
               SOLVER / SCRIPT <span class="tecart-capture__required">*</span>
             </label>
-            <div class="tecart-solver-picker" x-data="{ chosenFile: '' }" @click="$refs.solverFile.click()">
+            <div
+              class="tecart-solver-picker"
+              x-data="{ chosenFile: '' }"
+              @click="$refs.solverFile.click()"
+            >
               <input
                 x-ref="solverFile"
                 class="tecart-capture__file d-none"
@@ -200,43 +238,65 @@
                 type="file"
                 name="solver_file"
                 @change="chosenFile = ($event.target.files && $event.target.files[0]) ? $event.target.files[0].name : ''"
+              />
+              <button
+                type="button"
+                class="tecart-solver-picker__btn"
+                tabindex="-1"
               >
-              <button type="button" class="tecart-solver-picker__btn" tabindex="-1">Choose file</button>
-              <span class="tecart-solver-picker__name" x-text="chosenFile || 'No file chosen'">No file chosen</span>
+                Choose file
+              </button>
+              <span
+                class="tecart-solver-picker__name"
+                x-text="chosenFile || 'No file chosen'"
+                >No file chosen</span
+              >
             </div>
-            <p class="tecart-capture__hint">Wajib lampirkan solver/script yang kamu pakai.</p>
+            <p class="tecart-capture__hint">
+              Jika tidak menggunakan solver/script, Lampirkan Screenshot saat
+              mendapatkan Flag!
+            </p>
           </div>
 
           {# --- Baris jawaban: Flag dan Submit --- #}
           <div class="challenge-modal__submit">
             {% block input %}
-              <input id="challenge-id" class="challenge-id" type="hidden" value="{{ challenge.id }}">
-              <input
-                  id="challenge-input" class="challenge-input challenge-modal__flag"
-                  type="text" name="submission"
-                  @keyup.enter="submitChallenge()"
-                  placeholder="{% trans %}Flag{% endtrans %}" x-model="submission"
-                  aria-label="{% trans %}Flag{% endtrans %}"
-              >
-            {% endblock %}
-
-            {% block submit %}
-              <button
-                  id="challenge-submit"
-                  class="challenge-submit challenge-modal__go" type="submit"
-                  @click.debounce.500ms="submitChallenge()"
-              >
-                {% trans %}Submit{% endtrans %}
-              </button>
+            <input
+              id="challenge-id"
+              class="challenge-id"
+              type="hidden"
+              value="{{ challenge.id }}"
+            />
+            <input
+              id="challenge-input"
+              class="challenge-input challenge-modal__flag"
+              type="text"
+              name="submission"
+              @keyup.enter="submitChallenge()"
+              placeholder="{% trans %}Flag{% endtrans %}"
+              x-model="submission"
+              aria-label="{% trans %}Flag{% endtrans %}"
+            />
+            {% endblock %} {% block submit %}
+            <button
+              id="challenge-submit"
+              class="challenge-submit challenge-modal__go"
+              type="submit"
+              @click.debounce.500ms="submitChallenge()"
+            >
+              {% trans %}Submit{% endtrans %}
+            </button>
             {% endblock %}
           </div>
 
           <div class="challenge-modal__notice">
             <template x-if="response">
               {# Alert ini dipakai ulang untuk semua status, jadi jangan dibuat
-                 bisa ditutup (dismissible). #}
-              <div class="alert" role="alert"
-                  :class="{
+              bisa ditutup (dismissible). #}
+              <div
+                class="alert"
+                role="alert"
+                :class="{
                     'alert-success': response.data.status == 'correct',
                     'alert-info': response.data.status == 'already_solved',
                     'alert-danger': response.data.status == 'incorrect',
@@ -244,64 +304,135 @@
                   }"
               >
                 <strong x-text="response.data.message"></strong>
-                <div x-show="(response.data.status == 'correct' || response.data.status == 'already_solved')">
+                <div
+                  x-show="(response.data.status == 'correct' || response.data.status == 'already_solved')"
+                >
                   <div x-show="getNextId()">
-                    <button type="button" @click="nextChallenge()" class="btn btn-info mt-3">
+                    <button
+                      type="button"
+                      @click="nextChallenge()"
+                      class="btn btn-info mt-3"
+                    >
                       {% trans %}Next Challenge{% endtrans %}
                     </button>
                   </div>
 
                   {% if Configs.social_shares %}
-                    <div>
-                      <button type="button" x-show="!share_url" @click="getShareUrl()" class="btn btn-sm btn-outline-info mt-3">
-                        {% trans %}Share{% endtrans %}
+                  <div>
+                    <button
+                      type="button"
+                      x-show="!share_url"
+                      @click="getShareUrl()"
+                      class="btn btn-sm btn-outline-info mt-3"
+                    >
+                      {% trans %}Share{% endtrans %}
+                    </button>
+                    <div class="btn-group mt-3" role="group" x-show="share_url">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        @click="copyShareUrl()"
+                        data-bs-toggle="tooltip"
+                        data-bs-title="Copied!"
+                      >
+                        <i class="fa-solid fa-copy" aria-hidden="true"></i>
                       </button>
-                      <div class="btn-group mt-3" role="group" x-show="share_url">
-                        <button type="button" class="btn btn-sm btn-outline-secondary" @click="copyShareUrl()" data-bs-toggle="tooltip" data-bs-title="Copied!">
-                          <i class="fa-solid fa-copy" aria-hidden="true"></i>
+                      <a
+                        :href="'https://twitter.com/intent/tweet?url=' + encodeURIComponent(share_url)"
+                        role="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        <i class="fa-brands fa-twitter" aria-hidden="true"></i>
+                      </a>
+                      <a
+                        :href="'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(share_url)"
+                        role="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        <i
+                          class="fa-brands fa-facebook-f"
+                          aria-hidden="true"
+                        ></i>
+                      </a>
+                      <a
+                        :href="'http://www.linkedin.com/shareArticle?url=' + encodeURIComponent(share_url)"
+                        role="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        <i
+                          class="fa-brands fa-linkedin-in"
+                          aria-hidden="true"
+                        ></i>
+                      </a>
+                    </div>
+                  </div>
+                  {% endif %} {% if Configs.challenge_ratings != "disabled" %}
+                  <div class="mt-3">
+                    <hr />
+                    <div class="text-center">
+                      <p class="mb-2">
+                        {% trans %}Rate this challenge:{% endtrans %}
+                      </p>
+                      <div
+                        class="rating-buttons mb-2"
+                        x-init="selectedRating = ratingValue || 0;"
+                      >
+                        <button
+                          type="button"
+                          class="btn btn-outline-success me-2"
+                          :class="{ 'active': selectedRating === 1 }"
+                          @click="selectedRating = 1"
+                        >
+                          <i
+                            class="fa-solid fa-thumbs-up"
+                            aria-hidden="true"
+                          ></i>
                         </button>
-                        <a :href="'https://twitter.com/intent/tweet?url=' + encodeURIComponent(share_url)" role="button" class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener">
-                          <i class="fa-brands fa-twitter" aria-hidden="true"></i>
-                        </a>
-                        <a :href="'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(share_url)" role="button" class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener">
-                          <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
-                        </a>
-                        <a :href="'http://www.linkedin.com/shareArticle?url=' + encodeURIComponent(share_url)" role="button" class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener">
-                          <i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
-                        </a>
+                        <button
+                          type="button"
+                          class="btn btn-outline-danger"
+                          :class="{ 'active': selectedRating === -1 }"
+                          @click="selectedRating = -1"
+                        >
+                          <i
+                            class="fa-solid fa-thumbs-down"
+                            aria-hidden="true"
+                          ></i>
+                        </button>
+                      </div>
+                      <div class="mt-3">
+                        <textarea
+                          class="form-control"
+                          rows="2"
+                          x-model="ratingReview"
+                          placeholder="{% trans %}Write a review (optional){% endtrans %}"
+                          maxlength="2000"
+                        ></textarea>
+                      </div>
+                      <div class="mt-3">
+                        <button
+                          type="button"
+                          @click="submitRating()"
+                          class="btn btn-primary"
+                          :disabled="!selectedRating"
+                        >
+                          {% trans %}Submit{% endtrans %}
+                        </button>
+                      </div>
+                      <div x-show="ratingSubmitted" class="text-success mt-2">
+                        <small
+                          >{% trans %}Thank you for your rating!{% endtrans
+                          %}</small
+                        >
                       </div>
                     </div>
-                  {% endif %}
-
-                  {% if Configs.challenge_ratings != "disabled" %}
-                    <div class="mt-3">
-                      <hr>
-                      <div class="text-center">
-                        <p class="mb-2">{% trans %}Rate this challenge:{% endtrans %}</p>
-                        <div class="rating-buttons mb-2" x-init="selectedRating = ratingValue || 0;">
-                          <button type="button" class="btn btn-outline-success me-2"
-                            :class="{ 'active': selectedRating === 1 }" @click="selectedRating = 1">
-                            <i class="fa-solid fa-thumbs-up" aria-hidden="true"></i>
-                          </button>
-                          <button type="button" class="btn btn-outline-danger"
-                            :class="{ 'active': selectedRating === -1 }" @click="selectedRating = -1">
-                            <i class="fa-solid fa-thumbs-down" aria-hidden="true"></i>
-                          </button>
-                        </div>
-                        <div class="mt-3">
-                          <textarea class="form-control" rows="2" x-model="ratingReview"
-                            placeholder="{% trans %}Write a review (optional){% endtrans %}" maxlength="2000"></textarea>
-                        </div>
-                        <div class="mt-3">
-                          <button type="button" @click="submitRating()" class="btn btn-primary" :disabled="!selectedRating">
-                            {% trans %}Submit{% endtrans %}
-                          </button>
-                        </div>
-                        <div x-show="ratingSubmitted" class="text-success mt-2">
-                          <small>{% trans %}Thank you for your rating!{% endtrans %}</small>
-                        </div>
-                      </div>
-                    </div>
+                  </div>
                   {% endif %}
                 </div>
               </div>
@@ -324,9 +455,18 @@
                 <template x-for="submission in submissions">
                   <tr>
                     <td x-data="{ truncate: true }">
-                      <code x-text="truncate ? '*'.repeat(submission.provided.length) : submission.provided"></code>
-                      <button type="button" class="btn btn-link p-0 ps-1" @click="truncate = !truncate">
-                        <i :class="truncate ? 'fas fa-eye' : 'fas fa-eye-slash'" aria-hidden="true"></i>
+                      <code
+                        x-text="truncate ? '*'.repeat(submission.provided.length) : submission.provided"
+                      ></code>
+                      <button
+                        type="button"
+                        class="btn btn-link p-0 ps-1"
+                        @click="truncate = !truncate"
+                      >
+                        <i
+                          :class="truncate ? 'fas fa-eye' : 'fas fa-eye-slash'"
+                          aria-hidden="true"
+                        ></i>
                       </button>
                     </td>
                     <td x-text="submission.type"></td>
@@ -351,7 +491,9 @@
               <tbody id="challenge-solves-names">
                 <template x-for="solve in solves">
                   <tr>
-                    <td><a :href="solve.account_url" x-text="solve.name"></a></td>
+                    <td>
+                      <a :href="solve.account_url" x-text="solve.name"></a>
+                    </td>
                     <td x-text="solve.date"></td>
                   </tr>
                 </template>
@@ -364,7 +506,7 @@
         <div role="tabpanel" class="tab-pane fade" id="solution">
           <div class="challenge-solution-content">
             <template x-if="solution">
-              <div x-html="solution" style="white-space: pre-wrap;"></div>
+              <div x-html="solution" style="white-space: pre-wrap"></div>
             </template>
           </div>
         </div>
