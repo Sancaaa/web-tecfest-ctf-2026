@@ -1,174 +1,70 @@
 {% extends "admin/base.html" %}
-
-{#
-  TECART Captures — halaman pemeriksaan manual panitia.
-
-  Menampilkan setiap submit pada challenge bertipe `tecart` beserta:
-    - AI Source (link) yang ditulis peserta
-    - berkas Solver/Script yang diunggah (tombol unduh bertanda tangan)
-    - flag yang dijawab dan hasilnya (correct / incorrect)
-
-  Ada juga ekspor CSV di /admin/tecart/captures.csv dengan saringan yang
-  sama, supaya panitia bisa memeriksa di luar CTFd.
-#}
-
 {% block content %}
-<div class="container">
-  <div class="row">
-    <div class="col-md-12">
-      <div class="d-flex justify-content-between align-items-center my-3">
-        <h2 class="mb-0">TECART Captures</h2>
-        <a class="btn btn-outline-secondary"
-           href="{{ url_for('tecart_admin_captures_csv', **request.args) }}">
-          <i class="fas fa-file-csv" aria-hidden="true"></i> Export CSV
-        </a>
+<div class="container-fluid px-4">
+  <h2 class="my-3">Monitoring submission</h2>
+  {% include "admin/tecart_monitor_tabs.html" %}
+  <p class="text-muted">Submission yang tercatat, benar maupun salah. Bukti AI dan solver ditampilkan apa adanya untuk pemeriksaan manual.</p>
+  <form method="GET" class="card card-body mb-3">
+    {% for key in ['user_id', 'team_id'] %}{% if request.args.get(key) %}<input type="hidden" name="{{ key }}" value="{{ request.args[key] }}">{% endif %}{% endfor %}
+    <div class="form-row align-items-end">
+      <div class="form-group col-md-3">
+        <label for="capture-challenge">Challenge</label>
+        <select class="custom-select" id="capture-challenge" name="challenge_id">
+          <option value="all">Semua challenge</option>
+          {% for challenge in challenges %}<option value="{{ challenge.id }}" {% if challenge_filter == challenge.id|string %}selected{% endif %}>[{{ challenge.category }}] {{ challenge.name }}</option>{% endfor %}
+        </select>
       </div>
-
-      <div class="alert alert-info" role="alert">
-        Tiap baris adalah satu kali tekan Submit, termasuk yang salah — jadi
-        panitia bisa melihat proses peserta. Kolom <strong>AI Source</strong>
-        dan <strong>Solver</strong> ditulis apa adanya tanpa validasi; yang
-        belum lengkap ditandai merah.
+      <div class="form-group col-md-2">
+        <label for="capture-state">Kelengkapan</label>
+        <select class="custom-select" id="capture-state" name="state">
+          {% for value, label in [('all', 'Semua'), ('complete', 'Lengkap'), ('incomplete', 'Belum lengkap')] %}<option value="{{ value }}" {% if state_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
       </div>
-
-      <form method="GET" class="card card-body mb-3">
-        <div class="form-row align-items-end">
-          <div class="form-group col-md-4 mb-2">
-            <label for="capture-challenge">Challenge</label>
-            <select class="custom-select" id="capture-challenge" name="challenge_id">
-              <option value="all" {% if challenge_filter in ('all', '', None) %}selected{% endif %}>
-                Semua challenge
-              </option>
-              {% for challenge in challenges %}
-                <option value="{{ challenge.id }}"
-                  {% if challenge_filter == challenge.id|string %}selected{% endif %}>
-                  [{{ challenge.category }}] {{ challenge.name }}
-                </option>
-              {% endfor %}
-            </select>
-          </div>
-
-          <div class="form-group col-md-3 mb-2">
-            <label for="capture-state">Kelengkapan</label>
-            <select class="custom-select" id="capture-state" name="state">
-              <option value="all" {% if state_filter in ('all', '', None) %}selected{% endif %}>Semua</option>
-              <option value="complete" {% if state_filter == 'complete' %}selected{% endif %}>Lengkap</option>
-              <option value="incomplete" {% if state_filter == 'incomplete' %}selected{% endif %}>Belum lengkap</option>
-            </select>
-          </div>
-
-          <div class="form-group col-md-3 mb-2">
-            <label for="capture-q">Cari</label>
-            <input type="text" class="form-control" id="capture-q" name="q"
-                   value="{{ query or '' }}" placeholder="AI source / nama berkas">
-          </div>
-
-          <div class="form-group col-md-2 mb-2">
-            <button type="submit" class="btn btn-primary btn-block">Terapkan</button>
-          </div>
-        </div>
-      </form>
-
-      <p class="text-muted">
-        {{ rows|length }} baris
-        {%- if query %} cocok dengan &ldquo;{{ query }}&rdquo;{% endif %}.
-      </p>
-
-      <div class="table-responsive">
-        <table class="table table-sm table-hover">
-          <thead class="thead-light">
-            <tr>
-              <th>Waktu (UTC)</th>
-              <th>Challenge</th>
-              <th>Peserta</th>
-              <th>Flag</th>
-              <th>AI Source</th>
-              <th>Solver / Script</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for row in rows %}
-              {% set capture = row.capture %}
-              {% set submission = row.submission %}
-              <tr>
-                <td class="text-nowrap">
-                  <small>{{ capture.date.strftime('%Y-%m-%d %H:%M:%S') if capture.date else '-' }}</small>
-                </td>
-
-                <td>
-                  <small>#{{ capture.challenge_id }}</small>
-                </td>
-
-                <td>
-                  <small>
-                    {% if get_config('user_mode') == 'teams' %}
-                      tim&nbsp;#{{ capture.team_id or '-' }}
-                    {% else %}
-                      user&nbsp;#{{ capture.user_id }}
-                    {% endif %}
-                  </small>
-                </td>
-
-                <td>
-                  {% if submission %}
-                    <code>{{ submission.provided }}</code>
-                    <br>
-                    {% if submission.type == 'correct' %}
-                      <span class="badge badge-success">benar</span>
-                    {% else %}
-                      <span class="badge badge-danger">salah</span>
-                    {% endif %}
-                  {% else %}
-                    <span class="text-muted">&mdash;</span>
-                  {% endif %}
-                </td>
-
-                <td style="max-width: 22rem;">
-                  {% if capture.has_ai_source %}
-                    {% if capture.ai_source.startswith('http://') or capture.ai_source.startswith('https://') %}
-                      <a href="{{ capture.ai_source }}" target="_blank" rel="noopener noreferrer">
-                        {{ capture.ai_source | truncate(90) }}
-                      </a>
-                    {% else %}
-                      <span title="{{ capture.ai_source }}">{{ capture.ai_source | truncate(90) }}</span>
-                    {% endif %}
-                  {% else %}
-                    <span class="badge badge-danger">tidak diisi</span>
-                  {% endif %}
-                </td>
-
-                <td style="max-width: 18rem;">
-                  {% if capture.has_file %}
-                    <a href="{{ row.download_url }}" title="Unduh {{ capture.file_name }}">
-                      <i class="fas fa-download" aria-hidden="true"></i>
-                      {{ capture.file_name | truncate(40) }}
-                    </a>
-                    <br>
-                    <small class="text-muted">
-                      {{ (capture.file_size / 1024) | round(1) }} KB
-                    </small>
-                  {% else %}
-                    <span class="badge badge-danger">tidak ada berkas</span>
-                  {% endif %}
-                </td>
-              </tr>
-            {% else %}
-              <tr>
-                <td colspan="6" class="text-center text-muted py-4">
-                  Belum ada submit pada challenge tipe TECART.
-                </td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+      <div class="form-group col-md-2">
+        <label for="capture-outcome">Hasil</label>
+        <select class="custom-select" id="capture-outcome" name="outcome">
+          {% for value, label in [('', 'Semua'), ('correct', 'Benar'), ('incorrect', 'Salah'), ('partial', 'Parsial')] %}<option value="{{ value }}" {% if request.args.get('outcome', '') == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
       </div>
-
-      <p class="text-muted small">
-        Berkas solver disimpan di <code>/var/uploads/tecart_capture/</code>
-        (volume <code>./.data/CTFd/uploads</code>), ikut terbawa saat volume
-        itu di-backup.
-      </p>
+      <div class="form-group col-md-3">
+        <label for="capture-q">Cari</label>
+        <input class="form-control" id="capture-q" name="q" value="{{ query }}" placeholder="Akun, tim, IP, flag, link AI, berkas">
+      </div>
+      <div class="form-group col-md-2"><button class="btn btn-primary">Terapkan</button> <a class="btn btn-outline-secondary" href="{{ url_for('tecart_admin_captures_csv', **request.args.to_dict()) }}">CSV</a></div>
     </div>
+    <div class="form-row align-items-end">
+      <div class="form-group col-md-3"><label for="capture-ip">IP submit</label><input class="form-control" id="capture-ip" name="ip" value="{{ request.args.get('ip', '') }}"></div>
+      <div class="form-group col-md-3"><a class="btn btn-outline-secondary" href="{{ url_for('tecart_admin_captures') }}">Reset filter</a></div>
+    </div>
+  </form>
+  {% include "admin/tecart_monitor_pager.html" %}
+  <div class="table-responsive">
+    <table class="table table-sm table-hover">
+      <thead class="thead-light"><tr><th>Waktu (UTC)</th><th>Challenge</th><th>Akun / tim</th><th>IP submit</th><th>Flag / hasil</th><th>Link AI</th><th>Attachment solver</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        {% set capture = row.capture %}{% set submission = row.submission %}
+        <tr>
+          <td class="text-nowrap"><small>{{ submission.date.strftime('%Y-%m-%d %H:%M:%S') }}<br>Submit #{{ submission.id }}</small></td>
+          <td>{{ row.challenge.name if row.challenge else '#' ~ submission.challenge_id }}</td>
+          <td>
+            {% if row.user %}<a href="{{ url_for('tecart_monitor.platform', user_id=row.user.id) }}">{{ row.user.name }}</a> <small>#{{ row.user.id }}</small>
+            {% else %}<span class="text-muted">Akun dihapus</span>{% endif %}
+            <br><small>{% if row.team %}<a href="{{ url_for('tecart_admin_captures', team_id=row.team.id) }}">{{ row.team.name }}</a> #{{ row.team.id }}{% else %}-{% endif %}</small>
+          </td>
+          <td>{% if row.ip %}<a href="{{ url_for('tecart_monitor.platform', ip=row.ip) }}"><code>{{ row.ip }}</code></a>{% else %}-{% endif %}</td>
+          <td style="max-width:24rem; overflow-wrap:anywhere"><code>{{ submission.provided }}</code><br><span class="badge badge-{{ 'success' if submission.type == 'correct' else 'danger' }}">{{ submission.type }}</span></td>
+          <td style="max-width:20rem; overflow-wrap:anywhere">
+            {% if capture and capture.has_ai_source %}
+              {% if capture.ai_source.startswith('http://') or capture.ai_source.startswith('https://') %}<a href="{{ capture.ai_source }}" target="_blank" rel="noopener noreferrer">{{ capture.ai_source }}</a>{% else %}{{ capture.ai_source }}{% endif %}
+            {% else %}<span class="text-muted">Belum ada</span>{% endif %}
+          </td>
+          <td>{% if row.download_url %}<a href="{{ row.download_url }}">{{ capture.file_name }}</a><br><small>{{ (capture.file_size / 1024)|round(1) }} KB</small>{% else %}<span class="text-muted">Belum ada</span>{% endif %}</td>
+        </tr>
+        {% else %}<tr><td colspan="7" class="text-center py-4">Belum ada submission yang cocok.</td></tr>{% endfor %}
+      </tbody>
+    </table>
   </div>
+  {% include "admin/tecart_monitor_pager.html" %}
 </div>
 {% endblock %}

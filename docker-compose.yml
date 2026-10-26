@@ -24,7 +24,9 @@ services:
       - LOG_FOLDER=/var/log/CTFd
       - ACCESS_LOG=-
       - ERROR_LOG=-
-      - REVERSE_PROXY=false
+      - REVERSE_PROXY=${CTFD_REVERSE_PROXY:-false}
+      # JSON map of server ID -> secret; empty means ingestion is disabled.
+      - TECART_MONITOR_SERVERS=${TECART_MONITOR_SERVERS:-}
       # Jangan fallback ke theme core kalau file tidak ada di theme kita —
       # kita ingin tahu persis file mana yang belum di-override.
       # Ubah ke true kalau ingin theme parsial mewarisi core.

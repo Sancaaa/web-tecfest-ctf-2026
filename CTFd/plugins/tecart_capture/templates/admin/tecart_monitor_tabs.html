@@ -1,0 +1,5 @@
+<nav class="nav nav-tabs mb-3" aria-label="Monitoring">
+  <a class="nav-link {{ 'active' if request.endpoint == 'tecart_admin_captures' else '' }}" href="{{ url_for('tecart_admin_captures') }}">Submission</a>
+  <a class="nav-link {{ 'active' if request.endpoint == 'tecart_monitor.platform' else '' }}" href="{{ url_for('tecart_monitor.platform') }}">Aktivitas web</a>
+  <a class="nav-link {{ 'active' if request.endpoint == 'tecart_monitor.activity' else '' }}" href="{{ url_for('tecart_monitor.activity') }}">Aktivitas challenge</a>
+</nav>

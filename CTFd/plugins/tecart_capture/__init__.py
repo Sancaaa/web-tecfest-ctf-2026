@@ -46,15 +46,17 @@ from flask import (
     Response,
     abort,
     current_app,
+    has_request_context,
     render_template,
     request,
     send_file,
     url_for,
 )
+from sqlalchemy import event
 from sqlalchemy.exc import SQLAlchemyError
 
 from CTFd.exceptions.challenges import ChallengeSolveException
-from CTFd.models import Challenges, Submissions, db
+from CTFd.models import Challenges, Submissions, Teams, Users, db
 from CTFd.plugins import register_plugin_assets_directory
 from CTFd.plugins.challenges import (
     CHALLENGE_CLASSES,
@@ -63,8 +65,8 @@ from CTFd.plugins.challenges import (
 )
 from CTFd.utils import get_config
 from CTFd.utils.decorators import admins_only
-from CTFd.utils.security.signing import serialize, unserialize
-from CTFd.utils.user import get_current_user, get_ip
+from CTFd.utils.security.signing import serialize
+from CTFd.utils.user import get_current_user
 
 # --------------------------------------------------------------------------
 # Batas teknis (bukan validasi isi)
@@ -80,10 +82,6 @@ MAX_AI_SOURCE_CHARS = 4096
 
 # Batas nama berkas, juga dipotong.
 MAX_FILENAME_CHARS = 160
-
-# Tautan unduhan panitia meluruh setelah sekian detik. Sekali klik, jadi
-# tidak perlu lama.
-DOWNLOAD_TOKEN_MAX_AGE = 900
 
 PLUGIN_NAME = "tecart_capture"
 CAPTURE_TYPE = "tecart"
@@ -280,6 +278,20 @@ def _request_data():
     return request.form
 
 
+@event.listens_for(Submissions, "before_insert", propagate=True)
+def _submission_ip(mapper, connection, submission):
+    if has_request_context():
+        from .monitoring import client_ip
+        submission.ip = client_ip()
+
+
+@event.listens_for(Submissions, "after_insert", propagate=True)
+def _remember_submission(mapper, connection, submission):
+    if has_request_context():
+        inserted = request.environ.setdefault("tecart_submissions", {})
+        inserted[(submission.user_id, submission.challenge_id)] = submission.id
+
+
 def _record(challenge, submission_id):
     """Tulis satu baris `tecart_captures`. Tidak pernah melempar.
 
@@ -288,6 +300,7 @@ def _record(challenge, submission_id):
     laporan tambahan, dan itu tercatat di log agar panitia tahu.
     """
     try:
+        from .monitoring import client_ip
         user = get_current_user()
         if user is None:
             return None
@@ -333,7 +346,7 @@ def _record(challenge, submission_id):
             file_name=name,
             file_path=rel_path,
             file_size=size if rel_path else 0,
-            ip=get_ip(req=request),
+            ip=client_ip(),
         )
         db.session.add(capture)
         db.session.commit()
@@ -348,21 +361,10 @@ def _record(challenge, submission_id):
         return None
 
 
-def _latest_submission(user, challenge_id):
-    """Submit terakhir peserta ini untuk challenge ini.
-
-    Dipanggil tepat setelah `super().solve()` / `super().fail()`, jadi baris
-    terbaru pasti baris yang baru saja dibuat.
-    """
-    query = Submissions.query.filter_by(challenge_id=challenge_id)
-    if get_config("user_mode") == "teams":
-        if user.team_id is not None:
-            query = query.filter_by(team_id=user.team_id)
-        else:
-            query = query.filter_by(user_id=user.id)
-    else:
-        query = query.filter_by(user_id=user.id)
-    return query.order_by(Submissions.id.desc()).first()
+def _request_submission(user, challenge_id):
+    """Use the actual row inserted by this request, including concurrent submits."""
+    submission_id = request.environ.get("tecart_submissions", {}).get((user.id, challenge_id))
+    return Submissions.query.get(submission_id) if submission_id is not None else None
 
 
 # --------------------------------------------------------------------------
@@ -477,14 +479,14 @@ class TecartCaptureChallenge(CTFdStandardChallenge):
             raise ChallengeSolveException("File Solver/Script (atau screenshot) wajib dilampirkan!")
 
         super().solve(user, team, challenge, request)
-        submission = _latest_submission(user, challenge.id)
+        submission = _request_submission(user, challenge.id)
         if submission is not None:
             _record(challenge, submission.id)
 
     @classmethod
     def fail(cls, user, team, challenge, request):
         super().fail(user, team, challenge, request)
-        submission = _latest_submission(user, challenge.id)
+        submission = _request_submission(user, challenge.id)
         if submission is not None:
             _record(challenge, submission.id)
 
@@ -495,25 +497,23 @@ class TecartCaptureChallenge(CTFdStandardChallenge):
 
 
 def _download_url(capture):
-    """Tautan unduhan bertanda tangan, aman dipakai lintas halaman panitia.
-
-    Masa berlaku ditentukan saat `unserialize()` (lihat `download_view`),
-    bukan saat `serialize()` — tanda tangannya sendiri tidak menyimpan
-    kedaluwarsa, jadi tautan yang sama tetap sah selama batas waktu yang
-    diperiksa saat membuka.
-    """
+    """Preserve existing download URLs; access still requires an authorized login."""
     token = serialize({"capture": capture.id})
     return url_for("tecart_capture.download", capture_id=capture.id, token=token)
 
 
 def _filtered_captures(args):
-    """Terapkan saringan dari panel panitia."""
-    query = TecartCapture.query
+    """All persisted submissions, enriched with optional TECART attachments."""
+    query = db.session.query(Submissions, TecartCapture, Users, Teams, Challenges).enable_eagerloads(False).outerjoin(
+        TecartCapture, TecartCapture.submission_id == Submissions.id
+    ).outerjoin(Users, Users.id == Submissions.user_id).outerjoin(
+        Teams, Teams.id == Submissions.team_id
+    ).outerjoin(Challenges, Challenges.id == Submissions.challenge_id)
 
     challenge_id = args.get("challenge_id")
     if challenge_id not in (None, "", "all"):
         try:
-            query = query.filter_by(challenge_id=int(challenge_id))
+            query = query.filter(Submissions.challenge_id == int(challenge_id))
         except (TypeError, ValueError):
             pass
 
@@ -522,12 +522,14 @@ def _filtered_captures(args):
         query = query.filter(
             TecartCapture.file_path.isnot(None),
             TecartCapture.ai_source.isnot(None),
+            db.func.trim(TecartCapture.ai_source) != "",
         )
     elif state == "incomplete":
         query = query.filter(
             db.or_(
                 TecartCapture.file_path.is_(None),
                 TecartCapture.ai_source.is_(None),
+                db.func.trim(TecartCapture.ai_source) == "",
             )
         )
 
@@ -538,40 +540,39 @@ def _filtered_captures(args):
             db.or_(
                 TecartCapture.ai_source.ilike(like),
                 TecartCapture.file_name.ilike(like),
+                Users.name.ilike(like),
+                Teams.name.ilike(like),
+                Submissions.provided.ilike(like),
+                db.func.coalesce(TecartCapture.ip, Submissions.ip).ilike(like),
             )
         )
 
-    return query.order_by(TecartCapture.date.desc()).all()
-
-
-def _submissions_for(captures):
-    ids = [c.submission_id for c in captures]
-    if not ids:
-        return {}
-    return {
-        s.id: s
-        for s in Submissions.query.filter(Submissions.id.in_(ids)).all()
-    }
-
-
-def _challenge_names():
-    return {
-        row.id: row.name
-        for row in db.session.query(Challenges.id, Challenges.name).all()
-    }
+    outcome = args.get("outcome")
+    if outcome in ("correct", "incorrect", "partial"):
+        query = query.filter(Submissions.type == outcome)
+    for key in ("user_id", "team_id"):
+        value = args.get(key)
+        if value and str(value).isdigit():
+            query = query.filter(getattr(Submissions, key) == int(value))
+    if args.get("ip"):
+        query = query.filter(db.func.coalesce(TecartCapture.ip, Submissions.ip) == args["ip"])
+    return query.order_by(Submissions.date.desc(), Submissions.id.desc())
 
 
 def captures_view():
-    captures = _filtered_captures(request.args)
-    submissions = _submissions_for(captures)
-
+    from .monitoring import PAGE_SIZE, page_links, page_number
+    pagination = _filtered_captures(request.args).paginate(page=page_number(), per_page=PAGE_SIZE, error_out=False)
     rows = []
-    for capture in captures:
+    for submission, capture, user, team, challenge in pagination.items:
         rows.append(
             {
                 "capture": capture,
-                "submission": submissions.get(capture.submission_id),
-                "download_url": _download_url(capture) if capture.file_path else None,
+                "submission": submission,
+                "user": user,
+                "team": team,
+                "challenge": challenge,
+                "ip": (capture.ip if capture else None) or submission.ip,
+                "download_url": _download_url(capture) if capture and capture.file_path else None,
             }
         )
 
@@ -588,6 +589,8 @@ def captures_view():
         challenge_filter=request.args.get("challenge_id", "all"),
         state_filter=request.args.get("state", "all"),
         query=request.args.get("q", ""),
+        pagination=pagination,
+        links=page_links(pagination),
     )
 
 
@@ -595,20 +598,26 @@ def captures_csv_view():
     """Ekspor CSV untuk pemeriksaan manual di luar CTFd."""
     import csv
 
-    captures = _filtered_captures(request.args)
-    submissions = _submissions_for(captures)
-    names = _challenge_names()
+    records = _filtered_captures(request.args)
 
     buffer = io.StringIO()
     writer = csv.writer(buffer, quoting=csv.QUOTE_ALL)
-    writer.writerow(
+
+    def write_row(values):
+        # Quoting CSV fields doesn't prevent spreadsheet formula execution.
+        writer.writerow(["'" + value if isinstance(value, str) and value.startswith(("=", "+", "-", "@", "\t", "\r", "\n")) else value for value in values])
+
+    write_row(
         [
             "id",
             "date_utc",
             "challenge_id",
             "challenge_name",
             "user_id",
+            "user_name",
             "team_id",
+            "team_name",
+            "ip",
             "outcome",
             "provided_flag",
             "ai_source",
@@ -617,22 +626,24 @@ def captures_csv_view():
             "file_url",
         ]
     )
-    for capture in captures:
-        submission = submissions.get(capture.submission_id)
-        writer.writerow(
+    for submission, capture, user, team, challenge in records:
+        write_row(
             [
-                capture.id,
-                capture.date.isoformat() if capture.date else "",
-                capture.challenge_id,
-                names.get(capture.challenge_id, ""),
-                capture.user_id,
-                capture.team_id or "",
-                submission.type if submission else "",
-                submission.provided if submission else "",
-                capture.ai_source or "",
-                capture.file_name or "",
-                capture.file_size or 0,
-                _download_url(capture) if capture.file_path else "",
+                submission.id,
+                submission.date.isoformat() if submission.date else "",
+                submission.challenge_id,
+                challenge.name if challenge else "",
+                submission.user_id,
+                user.name if user else "",
+                submission.team_id or "",
+                team.name if team else "",
+                (capture.ip if capture else None) or submission.ip or "",
+                submission.type,
+                submission.provided,
+                (capture.ai_source or "") if capture else "",
+                (capture.file_name or "") if capture else "",
+                (capture.file_size or 0) if capture else 0,
+                _download_url(capture) if capture and capture.file_path else "",
             ]
         )
 
@@ -668,13 +679,6 @@ def download_view(capture_id, token):
             unlocked = bearer.team_id is not None and bearer.team_id == capture.team_id
         else:
             unlocked = bearer.id == capture.user_id
-
-    if not unlocked:
-        try:
-            payload = unserialize(token, max_age=DOWNLOAD_TOKEN_MAX_AGE)
-            unlocked = payload.get("capture") == capture.id
-        except Exception:
-            unlocked = False
 
     if not unlocked:
         abort(403)
@@ -847,6 +851,8 @@ def _refresh_edit_views(app):
 
 
 def load(app):
+    from .monitoring import load as load_monitoring
+    load_monitoring(app)
     # Tabel dibuat di sini, bukan lewat `upgrade()`. Di SQLite `upgrade()`
     # keluar lebih awal (`CTFd/plugins/migrations.py`) dan hanya memanggil
     # `db.create_all()` — sementara `db.create_all()` dipanggil SEBELUM

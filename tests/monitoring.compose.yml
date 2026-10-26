@@ -1,0 +1,29 @@
+# Merge with deploy/monitoring/compose.yml. Isolated, in-memory test database.
+services:
+  proxy:
+    volumes:
+      - ./.data/smoke-logs:/var/log/tecart
+  collector:
+    image: ctfd/ctfd:3.8.8
+    entrypoint: ["python", "/opt/CTFd/monitoring_collector.py"]
+    environment:
+      TECART_MONITOR_SERVERS: '{"server-a":"smoke-test-only-00000000000000000000000000000000"}'
+      THEME_FALLBACK: "true"
+    volumes:
+      - ../../CTFd/plugins/tecart_capture:/opt/CTFd/CTFd/plugins/tecart_capture:ro
+      - ../../CTFd/plugins/tecart_extras:/opt/CTFd/CTFd/plugins/tecart_extras:ro
+      - ../../CTFd/themes/tecart:/opt/CTFd/CTFd/themes/tecart:ro
+      - ../../tests/monitoring_collector.py:/opt/CTFd/monitoring_collector.py:ro
+      - ../../tests/monitoring_stack_check.py:/opt/CTFd/monitoring_stack_check.py:ro
+  shipper:
+    environment:
+      TECART_MONITOR_URL: http://collector:8000/tecart-monitor/ingest
+      TECART_MONITOR_SERVER: server-a
+      TECART_MONITOR_KEY: smoke-test-only-00000000000000000000000000000000
+      TECART_MONITOR_ALLOW_HTTP: "true"
+      TECART_MONITOR_INTERVAL: "2"
+    volumes:
+      - ./.data/smoke-state:/state
+      - ./.data/smoke-logs:/logs:ro
+    depends_on:
+      - collector

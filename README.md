@@ -139,6 +139,12 @@ Peserta dapat mengisi input flag, melampirkan link obrolan AI (misal ChatGPT ata
 
 ## Panduan Integrasi API untuk Bot dan Monitoring
 
+Monitoring tersedia di **Admin → Plugins → Monitoring** (`/admin/tecart/captures`):
+IP, akun/tim, aktivitas web, dan flag yang dikirim beserta hasilnya. Panel ini
+hanya untuk pengamatan dan mengikuti validasi submission versi final.
+Panduan setup dan collector opsional untuk server soal ada di
+[docs/MONITORING.md](docs/MONITORING.md).
+
 Panitia yang mengembangkan bot pengumuman Discord, Telegram, atau dashboard monitoring dapat memanfaatkan REST API bawaan CTFd:
 
 ### 1. Autentikasi API
