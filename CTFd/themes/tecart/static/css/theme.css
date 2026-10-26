@@ -2681,6 +2681,45 @@ table.pixel-table a:hover {
   margin: 2px 0 0 0;
 }
 
+.tecart-capture__text.is-invalid {
+  border-color: #d94534 !important;
+  background-color: #fff5f5 !important;
+  box-shadow: 0 0 0 2px rgba(217, 69, 52, 0.25) !important;
+  animation: tecartShake 0.35s ease-in-out;
+}
+
+.tecart-solver-picker.is-invalid {
+  border-color: #d94534 !important;
+  background-color: #fff5f5 !important;
+  box-shadow: 0 0 0 2px rgba(217, 69, 52, 0.25) !important;
+  animation: tecartShake 0.35s ease-in-out;
+}
+
+.tecart-solver-picker.is-invalid .tecart-solver-picker__btn {
+  background-color: #f7d7d4 !important;
+  border-right-color: #d94534 !important;
+  color: #902018 !important;
+}
+
+@keyframes tecartShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+
+[data-theme="dark"] .tecart-capture__text.is-invalid,
+[data-theme="dark"] .tecart-solver-picker.is-invalid {
+  border-color: #e57373 !important;
+  background-color: #2b1f24 !important;
+  box-shadow: 0 0 0 2px rgba(229, 115, 115, 0.3) !important;
+}
+
+[data-theme="dark"] .tecart-solver-picker.is-invalid .tecart-solver-picker__btn {
+  background-color: #4a2428 !important;
+  border-right-color: #e57373 !important;
+  color: #ffcdd2 !important;
+}
+
 /* --- Baris jawaban: Flag + Submit (Figma [118:1063]) ------------------- */
 
 .challenge-modal__submit {

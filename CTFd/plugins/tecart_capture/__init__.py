@@ -7,20 +7,17 @@ diambil tepat saat peserta menekan Submit:
   1. AI SOURCE (LINK)  — teks bebas, satu kolom, boleh URL.
   2. SOLVER / SCRIPT   — unggahan berkas, satu berkas.
 
-Ketentuan panitia: **tidak ada validasi**. Teks dan berkas hanya perlu benar
-benar sampai ke server; pemeriksaan dilakukan manual. Karena itu tidak ada
-pemeriksaan URL, tidak ada daftar putih ekstensi. Yang tetap dijaga hanya
-hal-hal yang membuat data tidak bisa dipakai sama sekali:
+Ketentuan panitia: **wajib diisi (strict validation)**. Peserta tidak dapat
+melakukan submit jika AI Source (link) atau File Solver/Script (atau screenshot bukti)
+kosong. Pemeriksaan dilakukan di frontend dan backend sebelum evaluasi flag:
 
   - peserta harus sudah login (kalau tidak, tidak ada identitas pemilik);
   - `challenge_id` harus menunjuk challenge yang benar-benar ada;
-  - satu berkas harus benar-benar terlampir saat submit.
+  - `ai_source` wajib diisi (tidak boleh kosong atau whitespace);
+  - `solver_file` wajib dilampirkan, memiliki nama berkas, ukuran > 0 byte, dan <= 64 MB.
 
-Semuanya diperiksa DI AKHIR, setelah baris `Solves` tersimpan. Jadi peserta
-yang menekan Submit dengan flag benar tetapi lupa melampirkan berkas tetap
-mendapat poin — hanya baris laporannya yang ditandai belum lengkap supaya
-panitia bisa menagih. Ini disengaja: poin tidak boleh hilang hanya karena
-formulir.
+Pemeriksaan dilakukan di `attempt()` sebelum evaluasi flag. Jika salah satu
+kosong, submission ditolak (`status: incorrect`) dan poin tidak diberikan.
 
 Penyimpanan
 -----------
@@ -56,6 +53,7 @@ from flask import (
 )
 from sqlalchemy.exc import SQLAlchemyError
 
+from CTFd.exceptions.challenges import ChallengeSolveException
 from CTFd.models import Challenges, Submissions, db
 from CTFd.plugins import register_plugin_assets_directory
 from CTFd.plugins.challenges import (
@@ -433,12 +431,51 @@ class TecartCaptureChallenge(CTFdStandardChallenge):
     # -- Submit ------------------------------------------------------------
 
     @classmethod
+    def attempt(cls, challenge, request):
+        """Validasi wajib AI Source dan Solver/Script sebelum flag diperiksa."""
+        data = _request_data()
+        raw_ai = (data.get(FIELD_AI_SOURCE) or "").strip()
+        raw_file = request.files.get(FIELD_SOLVER_FILE)
+
+        missing = []
+        if not raw_ai:
+            missing.append("AI Source (link)")
+        if not raw_file or not getattr(raw_file, "filename", "").strip():
+            missing.append("File Solver/Script (atau screenshot)")
+
+        if missing:
+            msg = " dan ".join(missing) + " wajib diisi!"
+            return False, msg
+
+        # Periksa file tidak kosong (0 bytes) atau melebihi batas ukuran
+        try:
+            raw_file.stream.seek(0, os.SEEK_END)
+            size = raw_file.stream.tell()
+            raw_file.stream.seek(0)
+            if size == 0:
+                return False, "File Solver/Script tidak boleh kosong (0 bytes)!"
+            if size > MAX_UPLOAD_BYTES:
+                return False, "Ukuran file Solver melebihi batas 64 MB!"
+        except Exception:
+            pass
+
+        return super().attempt(challenge, request)
+
+    @classmethod
     def solve(cls, user, team, challenge, request):
         """Poin dulu, catatan kemudian.
 
         `super().solve()` bisa melempar `ChallengeSolveException`; kalau itu
         terjadi tidak ada baris `Solves`, jadi tidak ada yang perlu dicatat.
         """
+        data = _request_data()
+        raw_ai = (data.get(FIELD_AI_SOURCE) or "").strip()
+        raw_file = request.files.get(FIELD_SOLVER_FILE)
+        if not raw_ai:
+            raise ChallengeSolveException("AI Source (link) wajib diisi!")
+        if not raw_file or not getattr(raw_file, "filename", "").strip():
+            raise ChallengeSolveException("File Solver/Script (atau screenshot) wajib dilampirkan!")
+
         super().solve(user, team, challenge, request)
         submission = _latest_submission(user, challenge.id)
         if submission is not None:

@@ -46,18 +46,88 @@
     var bridge = window.CTFd && window.CTFd.pages && window.CTFd.pages.challenge;
     if (!bridge) return false;
 
+    // Bersihkan status validasi lama jika ada
+    var oldAi = document.getElementById("tecart-ai-source");
+    if (oldAi) oldAi.classList.remove("is-invalid");
+    var oldPicker = document.querySelector(".tecart-solver-picker");
+    if (oldPicker) oldPicker.classList.remove("is-invalid");
+
     bridge.submitChallenge = function (challengeId, submission, preview) {
+      var aiInput = document.getElementById("tecart-ai-source");
+      var fileInputElem = fileInput();
+      var pickerElem = document.querySelector(".tecart-solver-picker");
+
+      var ai = (aiInput ? aiInput.value : "").trim();
+      var file = (fileInputElem && fileInputElem.files && fileInputElem.files.length > 0)
+        ? fileInputElem.files[0]
+        : null;
+
+      var missingFields = [];
+      if (!ai) {
+        if (aiInput) aiInput.classList.add("is-invalid");
+        missingFields.push("ai");
+      } else {
+        if (aiInput) aiInput.classList.remove("is-invalid");
+      }
+
+      if (!file || file.size === 0) {
+        if (pickerElem) pickerElem.classList.add("is-invalid");
+        missingFields.push("file");
+      } else {
+        if (pickerElem) pickerElem.classList.remove("is-invalid");
+      }
+
+      // Validasi wajib isi di sisi frontend: tolak submit dan tampilkan alert
+      if (missingFields.length > 0) {
+        var msg = "";
+        if (missingFields.length === 2) {
+          msg = "AI Source (link) dan File Solver/Script wajib diisi!";
+        } else if (missingFields[0] === "ai") {
+          msg = "AI Source (link percakapan AI) wajib diisi!";
+        } else {
+          msg = "File Solver/Script (atau screenshot bukti) wajib dilampirkan!";
+        }
+
+        var errData = {
+          success: true,
+          data: {
+            status: "incorrect",
+            message: msg,
+          },
+        };
+
+        var display =
+          window.CTFd._functions &&
+          window.CTFd._functions.challenge &&
+          window.CTFd._functions.challenge.displaySubmissionResponse;
+        if (display) display(errData, preview);
+
+        return Promise.resolve(errData);
+      }
+
+      if (file && file.size > 67108864) {
+        if (pickerElem) pickerElem.classList.add("is-invalid");
+        var sizeErrData = {
+          success: true,
+          data: {
+            status: "incorrect",
+            message: "Ukuran file Solver melebihi batas 64 MB!",
+          },
+        };
+        var displayFunc =
+          window.CTFd._functions &&
+          window.CTFd._functions.challenge &&
+          window.CTFd._functions.challenge.displaySubmissionResponse;
+        if (displayFunc) displayFunc(sizeErrData, preview);
+
+        return Promise.resolve(sizeErrData);
+      }
+
       var form = new FormData();
       form.append("challenge_id", challengeId);
       form.append("submission", submission);
-
-      var ai = fieldValue("tecart-ai-source");
-      if (ai) form.append("ai_source", ai);
-
-      var input = fileInput();
-      if (input && input.files && input.files.length > 0) {
-        form.append("solver_file", input.files[0], input.files[0].name);
-      }
+      form.append("ai_source", ai);
+      form.append("solver_file", file, file.name);
 
       var url = ENDPOINT + (preview === true ? "?preview=true" : "");
 
@@ -126,6 +196,24 @@
       };
     });
   }
+
+  // Event listener untuk menghapus status is-invalid saat peserta mulai mengisi
+  document.addEventListener("input", function (e) {
+    if (e.target && e.target.id === "tecart-ai-source") {
+      if (e.target.value.trim().length > 0) {
+        e.target.classList.remove("is-invalid");
+      }
+    }
+  });
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.id === "tecart-solver-file") {
+      var picker = document.querySelector(".tecart-solver-picker");
+      if (picker && e.target.files && e.target.files.length > 0 && e.target.files[0].size > 0) {
+        picker.classList.remove("is-invalid");
+      }
+    }
+  });
 
   install();
 
