@@ -6203,3 +6203,587 @@ div[x-data] > div.position-fixed.bottom-0.end-0 {
   box-shadow: 2px 2px 0 #0d0f1a;
 }
 
+
+/* ==========================================================================
+   Easter Egg: ayam berkeliaran (Scoreboard) + animasi peti harta
+   (dipakai bersama oleh halaman Scoreboard & Challenges).
+   Skrip: easter-rooster.js, easter-penguasa.js, easter-chest.js
+   ========================================================================== */
+
+/* --- Kawanan ayam yang berkeliaran di halaman Scoreboard ------------------- */
+main[role="main"] {
+  position: relative;
+}
+
+.egg-flock {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.egg-rooster,
+.egg-rooster:hover,
+.egg-rooster:focus,
+.egg-rooster:focus-visible,
+.egg-rooster:active {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  margin: 0;
+  border: none !important;
+  outline: 0 none transparent !important;
+  outline-width: 0 !important;
+  outline-style: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  cursor: pointer;
+  pointer-events: auto;
+  will-change: transform;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.egg-rooster {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.egg-rooster.is-ready {
+  opacity: 1;
+}
+
+.egg-rooster__img,
+.egg-rooster:hover .egg-rooster__img,
+.egg-rooster:focus .egg-rooster__img,
+.egg-rooster:focus-visible .egg-rooster__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+.egg-toast {
+  position: absolute;
+  z-index: 5;
+  padding: 4px 8px;
+  font-family: var(--font-display);
+  font-size: 8px;
+  line-height: 1.4;
+  color: #2b1d14;
+  background: #fff6dc;
+  border: 2px solid #2b1d14;
+  border-radius: 6px;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  animation: eggToastFloat 0.95s ease-out forwards;
+}
+
+[data-theme="dark"] .egg-toast {
+  color: #ffd166;
+  background: #1d2136;
+  border-color: #ffd166;
+}
+
+@keyframes eggToastFloat {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -80%) scale(0.9);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -115%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -175%) scale(0.96);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .egg-rooster,
+  .egg-rooster:hover,
+  .egg-rooster:focus,
+  .egg-rooster:focus-visible,
+  .egg-rooster:active {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+/* --- Modal peti harta ------------------------------------------------------ */
+html.egg-lock,
+html.egg-lock body {
+  overflow: hidden !important;
+}
+
+.egg-modal {
+  --egg-glow: 255, 190, 80;
+  --egg-paper: #f6e6cc;
+  --egg-paper-dark: #e3cfa8;
+  --egg-paper-text: #4d3d33;
+  --egg-ink: #2b1d14;
+  --egg-title: #a8321f;
+
+  position: fixed;
+  inset: 0;
+  z-index: 2000; /* di atas modal bootstrap, navbar, dan ayam */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: rgba(20, 12, 6, 0.88);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+}
+
+.egg-modal.active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.25s ease;
+}
+
+.egg-modal[data-variant="ruler"] {
+  --egg-title: #5b34b3;
+}
+
+[data-theme="dark"] .egg-modal {
+  --egg-paper: #272c44;
+  --egg-paper-dark: #1d2136;
+  --egg-paper-text: #f3f0e8;
+  --egg-ink: #0e1017;
+  --egg-title: #f5b942;
+}
+
+[data-theme="dark"] .egg-modal[data-variant="ruler"] {
+  --egg-title: #c9b0ff;
+}
+
+.egg-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.egg-modal__inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 440px;
+  margin: auto;
+}
+
+.egg-stage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: clamp(210px, 36vh, 300px);
+  transition: height 0.5s ease;
+}
+
+.egg-modal.show-card .egg-stage {
+  height: clamp(150px, 23vh, 210px);
+  margin-bottom: 12px;
+}
+
+.egg-chest {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  width: clamp(112px, 26vmin, 176px);
+  opacity: 0;
+  transform-origin: 50% 100%;
+}
+
+.egg-modal.is-dropping .egg-chest,
+.egg-modal.is-shaking .egg-chest,
+.egg-modal.is-open .egg-chest,
+.egg-modal.is-reduced .egg-chest {
+  opacity: 1;
+}
+
+.egg-modal.is-dropping .egg-chest {
+  animation: eggDrop 0.8s cubic-bezier(0.33, 0, 0.67, 1) both;
+}
+
+.egg-modal.is-shaking .egg-chest {
+  animation: eggShake 0.9s ease-in-out both;
+}
+
+.egg-modal.is-open:not(.is-reduced) .egg-chest {
+  animation: eggPop 0.5s ease-out both;
+}
+
+.egg-chest__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 8px 0 rgba(0, 0, 0, 0.35));
+}
+
+/* Sinar berputar di belakang peti saat terbuka */
+.egg-rays {
+  position: absolute;
+  left: 50%;
+  top: 32%;
+  z-index: -1;
+  width: 540px;
+  height: 540px;
+  max-width: 150vw;
+  max-height: 150vw;
+  margin: -270px 0 0 -270px;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.3);
+  transition: opacity 0.5s ease, transform 0.7s cubic-bezier(0.2, 0.8, 0.3, 1);
+  -webkit-mask-image: radial-gradient(circle, #000 0, transparent 66%);
+  mask-image: radial-gradient(circle, #000 0, transparent 66%);
+}
+
+.egg-rays::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(var(--egg-glow), 0) 0deg 10deg,
+    rgba(var(--egg-glow), 0.5) 10deg 20deg
+  );
+  animation: eggSpin 16s linear infinite;
+}
+
+.egg-modal.is-open .egg-rays {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Bendera emas yang melayang keluar dari peti */
+.egg-chest__flag {
+  position: absolute;
+  left: 50%;
+  top: 28%;
+  z-index: 1;
+  width: 28%;
+  height: auto;
+  image-rendering: pixelated;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 10%) scale(0.3);
+}
+
+.egg-modal.is-open .egg-chest__flag {
+  animation:
+    eggRise 1.1s cubic-bezier(0.2, 0.8, 0.3, 1) both,
+    eggBob 1.8s ease-in-out 1.1s infinite;
+}
+
+.egg-skip {
+  position: relative;
+  z-index: 2;
+  margin: 14px 0 0;
+  font-family: var(--font-display);
+  font-size: 8px;
+  color: rgba(246, 230, 204, 0.7);
+  text-align: center;
+  animation: eggBlink 1.6s steps(2, end) infinite;
+}
+
+.egg-skip[hidden] {
+  display: none;
+}
+
+/* Kartu hasil (gaya sama dengan kartu tangkapan Mancing Mania) */
+.egg-card {
+  width: 100%;
+  padding: 20px 18px 16px;
+  text-align: center;
+  color: var(--egg-paper-text);
+  background: var(--egg-paper);
+  border: 3px solid var(--egg-ink);
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 #000000, inset 0 0 0 3px var(--egg-paper-dark);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(24px) scale(0.88);
+  position: absolute; /* ditimpa saat show-card */
+}
+
+.egg-modal.show-card .egg-card {
+  position: relative;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  animation: eggCardPop 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+
+.egg-modal[data-variant="ruler"] .egg-card {
+  border-color: #ffd23f;
+}
+
+.egg-card:focus {
+  outline: none;
+}
+
+.egg-card__badge {
+  position: absolute;
+  top: -12px;
+  right: 14px;
+  padding: 5px 8px;
+  font-family: var(--font-display);
+  font-size: 8px;
+  color: #ffffff;
+  background: #d94534;
+  border: 2px solid #000000;
+  border-radius: 4px;
+  transform: rotate(4deg);
+  box-shadow: 2px 2px 0 #000000;
+}
+
+.egg-card__badge[hidden] {
+  display: none;
+}
+
+.egg-card__title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--egg-title);
+}
+
+.egg-card__name {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.egg-card__desc {
+  margin: 6px 0 14px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.egg-flag {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  background: #121526;
+  border: 2px solid #ffd166;
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 #000000;
+}
+
+.egg-flag code {
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  line-height: 1.6;
+  color: #ffd166;
+  background: none;
+  word-break: break-all;
+  text-align: left;
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+.egg-copy {
+  flex: none;
+  padding: 6px 9px;
+  font-family: var(--font-display);
+  font-size: 8px;
+  color: #000000;
+  background: #ffd166;
+  border: 2px solid #000000;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.egg-copy:hover {
+  background: #ffffff;
+}
+
+.egg-card__note {
+  margin: 0 0 12px;
+  padding: 7px 9px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #7a1f14;
+  background: #ffe3b0;
+  border: 2px dashed #a8321f;
+  border-radius: 6px;
+}
+
+.egg-card__note[hidden] {
+  display: none;
+}
+
+[data-theme="dark"] .egg-card__note {
+  color: #ffd9a0;
+  background: #3a2230;
+  border-color: #f5b942;
+}
+
+.egg-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
+  background: #2e9e4a;
+  border: 3px solid #000000;
+  border-radius: 8px;
+  box-shadow: 0 4px 0 #000000;
+  cursor: pointer;
+  transition: transform 0.06s ease, box-shadow 0.06s ease;
+}
+
+.egg-close:hover {
+  background: #38b058;
+}
+
+.egg-close:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #000000;
+}
+
+.egg-copy:focus-visible,
+.egg-close:focus-visible {
+  outline: 3px solid var(--c-gold, #e6a700);
+  outline-offset: 2px;
+}
+
+@keyframes eggDrop {
+  0% { transform: translateY(-100vh); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  50% { transform: translateY(0); animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }
+  66% { transform: translateY(-34px) scaleY(1.02); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  80% { transform: translateY(0) scaleY(0.94); animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }
+  90% { transform: translateY(-10px); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes eggShake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  10% { transform: translateX(-6px) rotate(-5deg); }
+  20% { transform: translateX(6px) rotate(5deg); }
+  30% { transform: translateX(-8px) rotate(-6deg); }
+  40% { transform: translateX(8px) rotate(6deg); }
+  50% { transform: translateX(-8px) rotate(-6deg); }
+  60% { transform: translateX(8px) rotate(6deg); }
+  70% { transform: translateX(-5px) rotate(-4deg); }
+  80% { transform: translateX(5px) rotate(4deg); }
+  90% { transform: translateX(-2px) rotate(-2deg); }
+}
+
+@keyframes eggPop {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(1.12, 0.9); }
+  60% { transform: scale(0.96, 1.08); }
+  100% { transform: scale(1, 1); }
+}
+
+@keyframes eggSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes eggRise {
+  0% { opacity: 0; transform: translate(-50%, 30%) scale(0.3); }
+  25% { opacity: 1; }
+  100% { opacity: 1; transform: translate(-50%, -185%) scale(1); }
+}
+
+@keyframes eggBob {
+  0%, 100% { opacity: 1; transform: translate(-50%, -185%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%, -202%) scale(1); }
+}
+
+@keyframes eggBlink {
+  0% { opacity: 0.25; }
+  100% { opacity: 1; }
+}
+
+@keyframes eggCardPop {
+  from { transform: translateY(24px) scale(0.88); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@media (max-width: 575.98px) {
+  .egg-modal {
+    padding: 12px;
+  }
+
+  .egg-flag code {
+    font-size: 8.5px;
+  }
+}
+
+@media (max-height: 560px) {
+  .egg-stage {
+    height: 150px;
+  }
+
+  .egg-modal.show-card .egg-stage {
+    height: 110px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .egg-rooster {
+    transition: none;
+  }
+
+  .egg-modal,
+  .egg-modal * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .egg-modal.is-open .egg-chest__flag {
+    opacity: 1;
+    transform: translate(-50%, -185%);
+  }
+}

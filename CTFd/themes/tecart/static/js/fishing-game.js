@@ -1145,7 +1145,7 @@
 
       if (opt.view) {
         this.lootDesc.textContent =
-          "Flag dari peti harta karun sudah kamu temukan. Salin dan kirim ke challenge yang sesuai.";
+          "Flag dari peti harta karun Kolam keajaiban sudah kamu temukan.";
       } else {
         var bonus = opt.perfect ? " (termasuk bonus perfect +50%)" : "";
         this.lootDesc.textContent =

@@ -31,6 +31,7 @@ Platform kompetisi Capture The Flag (CTF) resmi **TecFest CyberSecurity 2026** y
 - **Papan Skor Dua Mode (Progress Tim dan Podium)**: Peserta dapat beralih antara grafik garis interaktif berbasis waktu (Time Series) dan podium juara 3 besar.
 - **Spanduk Pembekuan Papan Skor (Freeze Leaderboard)**: Menampilkan spanduk pixel biru di seluruh halaman ketika waktu freeze tiba, mengunci peringkat publik tanpa menghentikan pencatatan submission peserta.
 - **Mini Game Mancing Mania (Route XXI)**: Mini game interaktif di halaman beranda yang dilengkapi papan rekor skor tangkapan.
+- **Easter Egg Peti Harta (Scoreboard & Challenges)**: Ayam pixel (`rooster.png`) yang melayang acak di halaman Scoreboard dengan animasi peti kandang ayam, serta peti mahkota "Penguasa Challenge" yang otomatis terbuka saat seluruh tantangan pada suatu wave berhasil diselesaikan (`x/x SOLVED`, maksimal 2x klaim untuk 2 wave dan tidak dapat diulang).
 - **Sinkronisasi Guidebook TecFest 2026**: Format flag standar `TecFest26{...}`, aturan kompetisi tegas, dan panduan bermain yang terhubung langsung dengan buku panduan resmi.
 - **Pemutar Musik 8-Bit Chiptune Berkelanjutan**: Musik latar retro yang terus berputar mulus melintasi perpindahan halaman dengan penyimpanan status di localStorage.
 - **Plugin Integritas Submission (`tecart_capture`)**: Mewajibkan peserta menyertakan tautan riwayat obrolan AI dan mengunggah berkas skrip solver saat submit flag tantangan tertentu.
@@ -183,7 +184,7 @@ WebTecFest/
 │       └── tecart/                 # Tema kustom retro pixel art TecFest 2026
 │           ├── static/
 │           │   ├── css/            # tokens.css, fonts.css, theme.css
-│           │   ├── js/             # theme.js, fishing-game.js, home-scoreboard.js
+│           │   ├── js/             # theme.js, fishing-game.js, home-scoreboard.js, easter-*.js
 │           │   ├── img/            # Logo, ikon pixel, dekorasi, parallax background
 │           │   └── sounds/         # Audio efek notifikasi dan chiptune BGM
 │           └── templates/          # Template Jinja2 (navbar, modal, scoreboard, footer)

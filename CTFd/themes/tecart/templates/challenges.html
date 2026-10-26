@@ -35,6 +35,12 @@
       @load-challenges.window="loadChallenges()"
       @load-challenge.window="loadChallenge($event.detail)"
     >
+      {# Easter egg "Penguasa Challenge": tiap data challenge berubah, efek ini
+         menyerahkan status solved ke easter-penguasa.js. Bila semuanya sudah
+         solved (x/x), skrip itu meminta flag ke server. Elemen ini tidak
+         menampilkan apa pun. #}
+      <span hidden aria-hidden="true"
+            x-effect="window.tecartPenguasaCheck && window.tecartPenguasaCheck(loaded, challenges.map(c => [c.id, c.solved_by_me]))"></span>
       <div
           x-ref="challengeWindow" id="challenge-window" class="modal fade" tabindex="-1" role="dialog" x-data=""
           x-html="$store.challenge.data.view"
@@ -161,6 +167,11 @@
 {% endblock %}
 
 {% block scripts %}
+  {# easter-chest.js & easter-penguasa.js: skrip klasik TANPA defer dan SEBELUM
+     bundle core, supaya window.tecartPenguasaCheck sudah ada saat Alpine
+     pertama kali mengevaluasi x-effect pada papan challenge. #}
+  <script src="{{ url_for('views.themes_beta', theme='tecart', path='js/easter-chest.js') }}?v=tecart2026_egg2"></script>
+  <script src="{{ url_for('views.themes_beta', theme='tecart', path='js/easter-penguasa.js') }}?v=tecart2026_egg2"></script>
   {{ Assets.js("assets/js/challenges.js") }}
   <script defer src="{{ url_for('views.themes_beta', theme='tecart', path='js/theme.js') }}?v=tecart2026_rev16"></script>
 {% endblock %}

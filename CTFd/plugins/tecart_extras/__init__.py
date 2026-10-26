@@ -9,19 +9,29 @@ Tugas plugin ini:
      tabel `pages` saat pertama kali dijalankan.
   3. Menyediakan model dan API Leaderboard untuk mini game Mancing Mania
      (`/api/v1/fishing/leaderboard` dan `/api/v1/fishing/score`).
+  4. Menyediakan API klaim Easter Egg "Penguasa Challenge"
+     (`/api/v1/tecart/easter/penguasa`): flag baru dibuka server bila semua
+     challenge yang terlihat sudah solved (x/x), maksimal 2x per akun
+     (satu per wave) dan tidak bisa diulang.
 """
 
 import datetime
+import hashlib
 import logging
 import time
 
 from flask import Blueprint, jsonify, request
+from sqlalchemy import and_
+from sqlalchemy.exc import IntegrityError
 from CTFd.cache import clear_pages
-from CTFd.models import Pages, db
+from CTFd.models import Challenges, Pages, Solves, db
 from CTFd.plugins import register_plugin_assets_directory
-from CTFd.utils.config import get_config
+from CTFd.plugins.challenges import get_chal_class
+from CTFd.utils.challenges import get_solve_ids_for_user_id
+from CTFd.utils.config import get_config, is_teams_mode
 from CTFd.utils.config.pages import get_page
-from CTFd.utils.user import authed, get_current_user
+from CTFd.utils.dates import ctf_ended, ctf_started
+from CTFd.utils.user import authed, get_current_user, is_admin
 
 from .pages_content import DEFAULT_PAGES, INDEX_FALLBACK_CONTENT
 
@@ -206,6 +216,155 @@ def submit_fishing_score():
         return jsonify({"success": False, "error": "Internal error"}), 500
 
 
+# --- Easter egg "Penguasa Challenge" ---------------------------------------
+# Flag hanya dikirim server bila SEMUA challenge yang terlihat oleh peserta
+# sudah solved (x/x). Kompetisi berjalan dalam 2 wave (challenge baru dibuka di
+# wave 2), jadi satu akun paling banyak bisa mengklaim 2x: sekali untuk tiap
+# himpunan challenge (wave) yang berbeda. Klaim tidak bisa diulang.
+PENGUASA_KEY = "penguasa"
+PENGUASA_FLAG = "Tecfest26{P3nGu45A_FL4G_T3cF3st}"
+PENGUASA_MAX_CLAIMS = 2
+
+
+class EasterClaim(db.Model):
+    """Catatan klaim flag easter egg yang hanya boleh diambil terbatas kali."""
+
+    __tablename__ = "tecart_easter_claims"
+    __table_args__ = (
+        db.UniqueConstraint(
+            "account_id", "egg_key", "signature", name="uq_tecart_easter_claim"
+        ),
+    )
+    id = db.Column(db.Integer, primary_key=True)
+    account_id = db.Column(db.Integer, nullable=False, index=True)
+    user_id = db.Column(
+        db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    egg_key = db.Column(db.String(32), nullable=False)
+    signature = db.Column(db.String(64), nullable=False)
+    solved_count = db.Column(db.Integer, default=0, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.datetime.utcnow)
+
+
+easter_bp = Blueprint("tecart_easter", __name__, url_prefix="/api/v1/tecart/easter")
+
+
+def _penguasa_progress(user):
+    """Hitung progres peserta sama persis seperti daftar `/api/v1/challenges`.
+
+    Mengembalikan (daftar id challenge yang tampil, apakah semuanya solved).
+    Challenge yang prasyaratnya belum terpenuhi disembunyikan, kecuali bila
+    memakai `anonymize` (tampil sebagai kartu "???" yang pasti belum solved).
+    """
+    if user.account_id is not None:
+        solved = get_solve_ids_for_user_id(user.id)
+    else:
+        rows = (
+            Solves.query.with_entities(Solves.challenge_id)
+            .filter(Solves.user_id == user.id)
+            .all()
+        )
+        solved = {cid for (cid,) in rows}
+    all_ids = {c.id for c in Challenges.query.with_entities(Challenges.id).all()}
+    visible = Challenges.query.filter(
+        and_(Challenges.state != "hidden", Challenges.state != "locked")
+    ).all()
+
+    ids = []
+    placeholder = False
+    for chal in visible:
+        if chal.requirements:
+            prereqs = set(chal.requirements.get("prerequisites", [])).intersection(
+                all_ids
+            )
+            if not solved >= prereqs:
+                if chal.requirements.get("anonymize"):
+                    placeholder = True
+                continue
+        try:
+            get_chal_class(chal.type)
+        except KeyError:
+            continue
+        ids.append(chal.id)
+
+    complete = bool(ids) and not placeholder and set(ids) <= solved
+    return sorted(ids), complete
+
+
+def _no_store(payload, status=200):
+    resp = jsonify(payload)
+    resp.status_code = status
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@easter_bp.route("/penguasa", methods=["POST"])
+def claim_penguasa_flag():
+    try:
+        user = get_current_user() if authed() else None
+        if user is None:
+            return _no_store({"success": False, "error": "Login diperlukan"}, 403)
+        if not is_admin() and (not ctf_started() or ctf_ended()):
+            return _no_store({"success": True, "granted": False, "reason": "closed"})
+        if is_teams_mode() and user.team_id is None and not is_admin():
+            return _no_store({"success": True, "granted": False, "reason": "no_team"})
+
+        ids, complete = _penguasa_progress(user)
+        if not complete:
+            return _no_store(
+                {"success": True, "granted": False, "reason": "incomplete"}
+            )
+
+        account_id = user.account_id if user.account_id is not None else user.id
+        signature = hashlib.sha1(
+            ",".join(str(i) for i in ids).encode("utf-8")
+        ).hexdigest()
+
+        existing = EasterClaim.query.filter_by(
+            account_id=account_id, egg_key=PENGUASA_KEY
+        ).all()
+        if any(c.signature == signature for c in existing):
+            return _no_store(
+                {"success": True, "granted": False, "reason": "already_claimed"}
+            )
+        if len(existing) >= PENGUASA_MAX_CLAIMS:
+            return _no_store(
+                {"success": True, "granted": False, "reason": "limit_reached"}
+            )
+
+        db.session.add(
+            EasterClaim(
+                account_id=account_id,
+                user_id=user.id,
+                egg_key=PENGUASA_KEY,
+                signature=signature,
+                solved_count=len(ids),
+            )
+        )
+        try:
+            db.session.commit()
+        except IntegrityError:
+            # Permintaan ganda berbarengan: klaim yang kedua ditolak.
+            db.session.rollback()
+            return _no_store(
+                {"success": True, "granted": False, "reason": "already_claimed"}
+            )
+
+        return _no_store(
+            {
+                "success": True,
+                "granted": True,
+                "flag": PENGUASA_FLAG,
+                "claim_number": len(existing) + 1,
+                "max_claims": PENGUASA_MAX_CLAIMS,
+            }
+        )
+    except Exception:
+        db.session.rollback()
+        logger.exception("TECART: gagal memproses klaim easter egg penguasa")
+        return _no_store({"success": False, "error": "Internal error"}, 500)
+
+
 def _is_scoreboard_frozen():
     try:
         freeze = get_config("freeze")
@@ -270,5 +429,6 @@ def load(app):
             logger.exception("TECART: gagal db.create_all() untuk fishing")
 
     app.register_blueprint(fishing_bp)
+    app.register_blueprint(easter_bp)
 
     register_plugin_assets_directory(app, base_path="/plugins/tecart_extras/assets/")

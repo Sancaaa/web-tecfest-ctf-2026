@@ -49,7 +49,7 @@
       <div class="board-view-switch-container"
            x-show="standings.length"
            x-data="{
-             viewMode: localStorage.getItem('tecart-scoreboard-view') || 'graph',
+             viewMode: localStorage.getItem('tecart-scoreboard-view') || 'podium',
              setMode(mode) {
                this.viewMode = mode;
                try { localStorage.setItem('tecart-scoreboard-view', mode); } catch (e) {}
@@ -177,6 +177,21 @@
       </p>
     </div>
   </div>
+
+  {# Easter egg: kawanan 7 ayam (dewasa & bayi dari ayamBanyak.png) yang
+     berkeliaran di halaman scoreboard. Menempel pada halaman (bukan fixed
+     ke viewport), dan setiap kali ayam pembawa flag tertangkap, flag berpindah
+     secara acak ke ayam lain. #}
+  <div id="eggFlock" class="egg-flock"
+       data-sprite-base="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/chickens/') }}"
+       data-cache-bust="v=tecart2026_egg3">
+    <button type="button" id="eggRooster" class="egg-rooster"
+            aria-label="{% trans %}Ayam semesta, klik untuk menangkap{% endtrans %}">
+      <img class="egg-rooster__img"
+           src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/chickens/adult_stand.png') }}?v=tecart2026_egg3"
+           alt="" width="64" height="64" draggable="false">
+    </button>
+  </div>
 {% endblock %}
 
 {% block scripts %}
@@ -201,5 +216,7 @@
      papan skor tampil kosong. #}
   <script src="{{ url_for('views.themes_beta', theme='tecart', path='js/scoreboard-pager.js') }}"></script>
   {{ Assets.js("assets/js/scoreboard.js") }}
+  <script defer src="{{ url_for('views.themes_beta', theme='tecart', path='js/easter-chest.js') }}?v=tecart2026_egg3"></script>
+  <script defer src="{{ url_for('views.themes_beta', theme='tecart', path='js/easter-rooster.js') }}?v=tecart2026_egg3"></script>
   <script defer src="{{ url_for('views.themes_beta', theme='tecart', path='js/theme.js') }}?v=tecart2026_rev27"></script>
 {% endblock %}

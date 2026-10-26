@@ -40,6 +40,7 @@ Untuk mengatasi kendala bawaan peramban (Chrome, Edge, Firefox) di mana koneksi 
 | 15 | Real-Time Push Notifikasi (SSE) | Push notifikasi Toast dan Modal Alert live dengan Smart Deferred EventSource. | M8 | SELESAI |
 | 16 | Freeze Leaderboard System | Spanduk pixel biru dan penguncian skor publik saat waktu freeze tiba. | M8 | SELESAI |
 | 17 | Pemutar Audio BGM Berkelanjutan | Musik latar 8-bit chiptune yang terus berputar mulus melintasi navigasi halaman. | M8 | SELESAI |
+| 18 | Easter Egg Scoreboard & Challenges | Ayam melayang (`rooster.png`) di Scoreboard & klaim flag `x/x` Penguasa Challenge (maks 2 wave) dengan animasi peti harta kustom. | M9 | SELESAI |
 
 ---
 
@@ -76,6 +77,10 @@ Untuk mengatasi kendala bawaan peramban (Chrome, Edge, Firefox) di mana koneksi 
 - Header CSRF Wajib: `CSRF-Token` dan nilai nonce formulir.
 - Payload Tambahan: Field teks `ai_source` dan file binary `solver_file`.
 
+### Kontrak Easter Egg Tambahan (Scoreboard Rooster & Penguasa Challenge)
+- **Scoreboard Rooster (`#eggRooster`)**: Ayam pixel-art transparan (`img/decorations/rooster.png`) melayang acak di halaman `/scoreboard`. Tetap muncul meskipun sudah pernah diklik, dan setiap klik membuka animasi peti `rooster` (`TecartChest.open`) berisi flag `TecFest26{aY4M_ay4m_4pA_Y4nG_BeS4r???_Ay4m_5em3St4}`.
+- **Penguasa Challenge (`POST /api/v1/tecart/easter/penguasa`)**: Saat progres tantangan peserta pada halaman `/challenges` mencapai penuh (`x/x` dari tantangan yang tersedia saat itu), klien memanggil endpoint server untuk memverifikasi penyelesaian seluruh tantangan. Maksimal diklaim **2 kali per akun/tim** (1x per Wave, disimpan pada tabel `tecart_easter_claims` berdasarkan tanda tangan himpunan challenge) dan menampilkan animasi peti `ruler` (`TecartChest.open`) dengan flag `Tecfest26{P3nGu45A_FL4G_T3cF3st}`.
+
 ---
 
 ## 4. Tata Letak Berkas Kode Utama
@@ -87,7 +92,7 @@ CTFd/
 │   │   ├── __init__.py             # Definisi model database submission kustom
 │   │   └── assets/js/view.js       # Handler submit multipart di sisi klien
 │   └── tecart_extras/
-│       └── __init__.py             # Context processor Jinja2 dan handler freeze skor
+│       └── __init__.py             # Context processor Jinja2, freeze skor, & API easter egg
 └── themes/
     └── tecart/
         ├── static/
@@ -98,6 +103,9 @@ CTFd/
         │   ├── js/
         │   │   ├── theme.js        # Utilitas umum navbar, tema, dan audio
         │   │   ├── fishing-game.js # Mesin mini game mancing mania
+        │   │   ├── easter-chest.js # Mesin animasi peti harta karun easter egg kustom
+        │   │   ├── easter-rooster.js # Ayam melayang interaktif di halaman scoreboard
+        │   │   ├── easter-penguasa.js # Detektor x/x solved di halaman challenges
         │   │   └── home-scoreboard.js # Komponen leaderboard beranda
         │   └── sounds/             # Berkas audio efek suara dan musik 8-bit
         └── templates/

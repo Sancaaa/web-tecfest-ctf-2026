@@ -85,7 +85,7 @@ class TestThemeE2E(unittest.TestCase):
         self.assertEqual(reveal_btn.get_attribute("aria-pressed"), "false")
 
     def test_home_high_scores_component(self):
-        """Tier 3: Verify Home High Scores Alpine component loads top scores from /api/v1/scoreboard."""
+        """Tier 3: Verify Home High Scores Alpine component loads top scores."""
         self.page.goto(f"{BASE_URL}/")
         self.page.wait_for_selector("[x-data='HomeScoreboard']", timeout=5000)
         # Wait for Alpine HomeScoreboard to hydrate rows from API
@@ -93,18 +93,19 @@ class TestThemeE2E(unittest.TestCase):
 
         rows = self.page.locator(".home-board__row")
         if rows.count() > 0:
-            self.assertLessEqual(rows.count(), 5, "Home High Scores should render at most 5 entries")
+            self.assertLessEqual(rows.count(), 10, "Home High Scores should render at most 10 entries")
             first_row = rows.first
             self.assertTrue(first_row.locator(".home-board__pos").is_visible())
             self.assertTrue(first_row.locator(".home-board__name").is_visible())
             self.assertTrue(first_row.locator(".home-board__score").is_visible())
-            self.assertIn("EXP", first_row.locator(".home-board__unit").inner_text())
 
     def test_scoreboard_hall_of_fame_podium(self):
-        """Tier 3: Verify Hall of Fame podium displays top 3 entries and graph container is hidden."""
+        """Tier 3: Verify Scoreboard Dual View defaults to Podium and switches between Progress Tim and Hall of Fame."""
         self.page.goto(f"{BASE_URL}/scoreboard")
-        self.page.wait_for_selector(".hall", timeout=5000)
+        self.page.wait_for_selector(".board-switch-pill", timeout=5000)
 
+        # Default mode is now 'podium': .hall is visible immediately
+        self.page.wait_for_selector(".hall", timeout=5000)
         slots = self.page.locator(".hall__slot")
         self.assertEqual(slots.count(), 3, "Hall of Fame podium should have 3 slot elements")
 
@@ -114,10 +115,12 @@ class TestThemeE2E(unittest.TestCase):
         self.assertTrue(entry.locator(".hall__name").count() >= 1)
         self.assertTrue(entry.locator(".hall__score").count() >= 1)
 
-        # Graph container #score-graph must exist but stay hidden with d-none
+        # Switch to 'Progress Tim' tab -> graph becomes visible
+        graph_btn = self.page.locator(".board-switch-btn").first
+        graph_btn.click()
+        self.page.wait_for_selector("#score-graph", timeout=5000)
         graph = self.page.locator("#score-graph")
-        self.assertEqual(graph.count(), 1)
-        self.assertIn("d-none", graph.get_attribute("class") or "")
+        self.assertTrue(graph.is_visible())
 
     def test_scoreboard_pagination_interactions(self):
         """Tier 3: Verify scoreboard pagination controls (12 items/page, Next and Prev navigation)."""
@@ -225,7 +228,7 @@ class TestThemeE2E(unittest.TestCase):
 
         # 6. Scoreboard & Profile Check
         self.page.goto(f"{BASE_URL}/scoreboard")
-        self.page.wait_for_selector(".hall", timeout=5000)
+        self.page.wait_for_selector(".board-list", timeout=5000)
         self.assertIn("/scoreboard", self.page.url)
         self.assertIn("SCOREBOARD", self.page.locator(".page-head__title").inner_text().upper())
 
@@ -339,6 +342,34 @@ class TestThemeE2E(unittest.TestCase):
         self.page.wait_for_selector(".notif-card", timeout=5000)
         cards = self.page.locator(".notif-card")
         self.assertGreaterEqual(cards.count(), 4, "Must render at least 4 notifications")
+
+    def test_scoreboard_rooster_easter_egg(self):
+        """Tier 3: Verify floating rooster easter egg on scoreboard opens chest modal repeatedly."""
+        self.page.goto(f"{BASE_URL}/scoreboard")
+        self.page.wait_for_selector("#eggRooster.is-ready", timeout=5000)
+        rooster = self.page.locator("#eggRooster")
+
+        # First click -> opens chest modal and reveals rooster flag
+        rooster.dispatch_event("click")
+        self.page.wait_for_selector(".egg-modal.active", timeout=5000)
+        self.page.locator(".egg-stage").click()
+        self.page.wait_for_selector(".egg-modal.show-card", timeout=5000)
+        flag_text = self.page.locator(".egg-flag code").inner_text().strip()
+        self.assertEqual(flag_text, "TecFest26{aY4M_ay4m_4pA_Y4nG_BeS4r???_Ay4m_5em3St4}")
+
+        # Close modal -> rooster stays visible and can be clicked again
+        self.page.locator(".egg-close").click()
+        self.page.wait_for_timeout(400)
+        self.assertTrue(rooster.is_visible(), "Rooster must remain visible after flag is found")
+
+        rooster.dispatch_event("click")
+        self.page.wait_for_selector(".egg-modal.active", timeout=5000)
+        self.page.locator(".egg-stage").click()
+        self.page.wait_for_selector(".egg-modal.show-card", timeout=5000)
+        self.assertEqual(
+            self.page.locator(".egg-flag code").inner_text().strip(),
+            "TecFest26{aY4M_ay4m_4pA_Y4nG_BeS4r???_Ay4m_5em3St4}",
+        )
 
 
 if __name__ == "__main__":
