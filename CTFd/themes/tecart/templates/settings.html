@@ -9,35 +9,40 @@
 
   <div class="container board-page">
     <div class="row g-4">
+      {# --- Sidebar Navigasi Tab --- #}
       <div class="col-md-3">
-        <div class="pixel-panel p-3">
+        <div class="pixel-panel settings-sidebar p-3">
           <div class="nav flex-column nav-pills" role="tablist">
             <button
-                class="nav-link active text-start mb-2"
+                class="nav-link settings-nav-btn active text-start mb-2"
                 id="settings-profile-tab"
                 data-bs-toggle="pill"
                 data-bs-target="#profile"
                 role="tab"
-                style="font-family: var(--font-display); font-size: 11px;"
-            >{% trans %}Profile{% endtrans %}
+                type="button"
+            >
+              <i class="fas fa-user-circle me-2" aria-hidden="true"></i><span>{% trans %}Profile{% endtrans %}</span>
             </button>
             <button
-                class="nav-link text-start"
+                class="nav-link settings-nav-btn text-start"
                 id="settings-tokens-tab"
                 data-bs-toggle="pill"
                 data-bs-target="#tokens"
                 role="tab"
-                style="font-family: var(--font-display); font-size: 11px;"
-            >{% trans %}Access Tokens{% endtrans %}
+                type="button"
+            >
+              <i class="fas fa-key me-2" aria-hidden="true"></i><span>{% trans %}Access Tokens{% endtrans %}</span>
             </button>
           </div>
         </div>
       </div>
 
+      {# --- Konten Pengaturan --- #}
       <div class="col-md-9">
         <div class="tab-content" id="v-pills-tabContent">
+          {# Tab 1: Profile #}
           <div class="tab-pane fade show active" id="profile" role="tabpanel">
-            <div class="pixel-panel">
+            <div class="pixel-panel settings-panel">
               {% include "components/errors.html" %}
 
               {% with form = Forms.self.SettingsForm(language=language, country=country) %}
@@ -45,61 +50,127 @@
                     method="post" accept-charset="utf-8" autocomplete="off" role="form"
                     x-data="SettingsForm"
                     @submit.prevent="updateProfile()"
-                    class="form-horizontal auth__form"
+                    class="settings-form"
                 >
                   <input type="hidden" name="nonce" value="{{ Session.nonce }}">
 
-                  <div class="mb-3">
-                    <b>{{ form.name.label(class="form-label auth__label") }}</b>
-                    {{ form.name(class="form-control auth__input", value=name) }}
+                  {# Bagian 1: Informasi Akun #}
+                  <div class="settings-section mb-4">
+                    <div class="settings-section__head mb-3">
+                      <h3 class="settings-section__title">
+                        <i class="fas fa-id-badge me-2" aria-hidden="true"></i>{% trans %}Informasi Akun{% endtrans %}
+                      </h3>
+                      <div class="settings-section__line"></div>
+                    </div>
+
+                    <div class="row g-3">
+                      <div class="col-md-6">
+                        <label class="form-label settings-label" for="{{ form.name.id }}">{% trans %}User Name{% endtrans %}</label>
+                        {{ form.name(class="form-control settings-input", value=name, placeholder=_("Nama pengguna")) }}
+                      </div>
+
+                      <div class="col-md-6">
+                        <label class="form-label settings-label" for="{{ form.email.id }}">{% trans %}Email{% endtrans %}</label>
+                        {{ form.email(class="form-control settings-input", value=email, placeholder=_("Alamat email")) }}
+                      </div>
+
+                      <div class="col-md-6">
+                        <label class="form-label settings-label" for="{{ form.language.id }}">{% trans %}Language{% endtrans %}</label>
+                        {{ form.language(class="form-select settings-select", value=language) }}
+                      </div>
+                    </div>
                   </div>
 
-                  <div class="mb-3">
-                    <b>{{ form.email.label(class="form-label auth__label") }}</b>
-                    {{ form.email(class="form-control auth__input", value=email) }}
+                  {# Bagian 2: Autentikasi #}
+                  <div class="settings-section mb-4">
+                    <div class="settings-section__head mb-3">
+                      <h3 class="settings-section__title">
+                        <i class="fas fa-shield-alt me-2" aria-hidden="true"></i>{% trans %}Autentikasi{% endtrans %}
+                      </h3>
+                      <div class="settings-section__line"></div>
+                    </div>
+
+                    <p class="settings-section__help mb-3 font-body">
+                      {% trans %}Masukkan kata sandi saat ini untuk menyimpan perubahan data profil atau mengatur kata sandi baru.{% endtrans %}
+                    </p>
+
+                    <div class="row g-3">
+                      <div class="col-md-6">
+                        <label class="form-label settings-label" for="{{ form.confirm.id }}">{% trans %}Current Password{% endtrans %}</label>
+                        <div class="settings-input-wrap">
+                          {{ form.confirm(class="form-control settings-input", placeholder=_("Kata sandi saat ini"), autocomplete="current-password") }}
+                          <button type="button" class="settings-reveal" data-reveal="{{ form.confirm.id }}"
+                                  data-label-show="{{ _('Show') }}" data-label-hide="{{ _('Hide') }}"
+                                  aria-pressed="false" aria-label="{% trans %}Show password{% endtrans %}">
+                            {{ _('Show') }}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="col-md-6">
+                        <label class="form-label settings-label" for="{{ form.password.id }}">{% trans %}New Password{% endtrans %}</label>
+                        <div class="settings-input-wrap">
+                          {{ form.password(class="form-control settings-input", placeholder=_("Biarkan kosong jika tidak diubah"), autocomplete="new-password") }}
+                          <button type="button" class="settings-reveal" data-reveal="{{ form.password.id }}"
+                                  data-label-show="{{ _('Show') }}" data-label-hide="{{ _('Hide') }}"
+                                  aria-pressed="false" aria-label="{% trans %}Show password{% endtrans %}">
+                            {{ _('Show') }}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
-                  <div class="mb-3">
-                    <b>{{ form.language.label(class="form-label auth__label") }}</b>
-                    {{ form.language(class="form-select auth__input", value=language) }}
+                  {# Bagian 3: Profil Publik #}
+                  <div class="settings-section mb-4">
+                    <div class="settings-section__head mb-3">
+                      <h3 class="settings-section__title">
+                        <i class="fas fa-globe me-2" aria-hidden="true"></i>{% trans %}Profil Publik{% endtrans %}
+                      </h3>
+                      <div class="settings-section__line"></div>
+                    </div>
+
+                    <div class="row g-3">
+                      <div class="col-md-6">
+                        <label class="form-label settings-label" for="{{ form.affiliation.id }}">{% trans %}Affiliation{% endtrans %}</label>
+                        {{ form.affiliation(class="form-control settings-input", value=affiliation or "", placeholder=_("Instansi / Kampus / Sekolah")) }}
+                      </div>
+
+                      <div class="col-md-6">
+                        <label class="form-label settings-label" for="{{ form.country.id }}">{% trans %}Country{% endtrans %}</label>
+                        {{ form.country(class="form-select settings-select", value=country) }}
+                      </div>
+
+                      <div class="col-12">
+                        <label class="form-label settings-label" for="{{ form.website.id }}">{% trans %}Website{% endtrans %}</label>
+                        {{ form.website(class="form-control settings-input", value=website or "", placeholder="https://...") }}
+                      </div>
+                    </div>
                   </div>
 
-                  <hr>
+                  {# Bagian 4: Custom Fields (jika ada) #}
+                  {% if form.extra %}
+                    <div class="settings-section mb-4">
+                      <div class="settings-section__head mb-3">
+                        <h3 class="settings-section__title">
+                          <i class="fas fa-ellipsis-h me-2" aria-hidden="true"></i>{% trans %}Informasi Tambahan{% endtrans %}
+                        </h3>
+                        <div class="settings-section__line"></div>
+                      </div>
 
-                  <div class="mb-3">
-                    <b>{{ form.confirm.label(class="form-label auth__label") }}</b>
-                    {{ form.confirm(class="form-control auth__input") }}
-                  </div>
-                  <div class="mb-3">
-                    <b>{{ form.password.label(class="form-label auth__label") }}</b>
-                    {{ form.password(class="form-control auth__input") }}
-                  </div>
+                      <div class="settings-extra-wrap">
+                        {{ render_extra_fields(form.extra) }}
+                      </div>
+                    </div>
+                  {% endif %}
 
-                  <hr>
-
-                  <div class="mb-3">
-                    <b>{{ form.affiliation.label(class="form-label auth__label") }}</b>
-                    {{ form.affiliation(class="form-control auth__input", value=affiliation or "") }}
-                  </div>
-                  <div class="mb-3">
-                    <b>{{ form.website.label(class="form-label auth__label") }}</b>
-                    {{ form.website(class="form-control auth__input", value=website or "") }}
-                  </div>
-                  <div class="mb-3">
-                    <b>{{ form.country.label(class="form-label auth__label") }}</b>
-                    {{ form.country(class="form-select auth__input", value=country) }}
-                  </div>
-
-                  <hr>
-
-                  {{ render_extra_fields(form.extra) }}
-
+                  {# Notifikasi Sukses / Error #}
                   <div id="results" class="mb-3">
                     <div
                         class="alert alert-success alert-dismissible submit-row" role="alert"
                         x-cloak="success" x-show="success"
                     >
-                      <strong>Success!</strong>
+                      <strong><i class="fas fa-check-circle me-1"></i> Success!</strong>
                       {% trans %}Your profile has been updated{% endtrans %}
                       <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
@@ -107,6 +178,7 @@
                     <template x-for="(msg, idx) in errors" :key="idx">
                       <div class="alert alert-danger alert-dismissible" role="alert">
                         <span class="sr-only">{% trans %}Error:{% endtrans %}</span>
+                        <i class="fas fa-exclamation-triangle me-1"></i>
                         <span x-text="msg"></span>
                         <button
                             type="button" class="btn-close" data-bs-dismiss="alert"
@@ -116,25 +188,29 @@
                     </template>
                   </div>
 
-                  <div class="mb-2">
-                    {{ form.submit(class="btn btn-primary auth__submit float-end px-4") }}
+                  {# Tombol Aksi Simpan #}
+                  <div class="settings-actions d-flex justify-content-end align-items-center pt-2">
+                    <button type="submit" class="btn btn-primary settings-submit-btn">
+                      <i class="fas fa-save me-2" aria-hidden="true"></i>{% trans %}Simpan Perubahan{% endtrans %}
+                    </button>
                   </div>
                 </form>
               {% endwith %}
             </div>
           </div>
 
+          {# Tab 2: Tokens #}
           <div class="tab-pane fade" id="tokens" role="tabpanel">
-            <div class="pixel-panel mb-4">
+            <div class="pixel-panel settings-panel mb-4">
               {% with form = Forms.self.TokensForm() %}
-                <form method="POST" x-data="TokensForm" @submit.prevent="generateToken()" class="auth__form">
+                <form method="POST" x-data="TokensForm" @submit.prevent="generateToken()" class="settings-form">
                   <input type="hidden" name="nonce" value="{{ Session.nonce }}">
 
                   <div class="modal fade" tabindex="-1" x-ref="tokenModal">
                     <div class="modal-dialog modal-lg">
                       <div class="modal-content">
                         <div class="modal-header">
-                          <h5 class="modal-title">{% trans %}API Key Generated{% endtrans %}</h5>
+                          <h5 class="modal-title font-display" style="font-size: 14px;">{% trans %}API Key Generated{% endtrans %}</h5>
                           <button
                               type="button" class="btn-close" data-bs-dismiss="modal"
                               aria-label="Close"
@@ -142,24 +218,25 @@
                         </div>
 
                         <div class="modal-body">
-                          <p>{% trans %}Please copy your API Key, it won't be shown again!{% endtrans %}</p>
+                          <p class="font-body" style="font-size: 13.5px;">{% trans %}Please copy your API Key, it won't be shown again!{% endtrans %}</p>
 
                           <div class="input-group mb-3">
                             <input
-                                type="text" class="form-control bg-white" x-ref="token"
+                                type="text" class="form-control settings-input bg-white" x-ref="token"
                                 x-model="token" readonly
                             >
                             <button
-                                class="btn btn-outline-secondary px-3" type="button"
+                                class="btn btn-primary px-3" type="button"
                                 @click="copyToken()"
+                                title="{% trans %}Salin Token{% endtrans %}"
                             >
-                              <i class="fas fa-clipboard"></i>
+                              <i class="fas fa-clipboard me-1"></i> {% trans %}Salin{% endtrans %}
                             </button>
                           </div>
                         </div>
 
                         <div class="modal-footer">
-                          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">
+                          <button type="button" class="btn btn-primary px-4 py-2" data-bs-dismiss="modal">
                             Got it!
                           </button>
                         </div>
@@ -167,28 +244,44 @@
                     </div>
                   </div>
 
-                  <div class="mb-3">
-                    <b>{{ form.expiration.label(class="form-label auth__label") }}</b>
-                    {{ form.expiration(class="form-control auth__input") }}
-                  </div>
-
-                  <div class="mb-3">
-                    <b>{{ form.description.label(class="form-label auth__label") }}</b>
-                    {{ form.description(class="form-control auth__input", rows="3") }}
-                  </div>
-
-                  <div class="row">
-                    <div class="col">
-                      {{ form.submit(class="btn btn-primary auth__submit float-end px-4") }}
+                  <div class="settings-section mb-3">
+                    <div class="settings-section__head mb-3">
+                      <h3 class="settings-section__title">
+                        <i class="fas fa-plus-circle me-2" aria-hidden="true"></i>{% trans %}Generate Access Token{% endtrans %}
+                      </h3>
+                      <div class="settings-section__line"></div>
                     </div>
+
+                    <div class="row g-3">
+                      <div class="col-md-6">
+                        <label class="form-label settings-label" for="{{ form.expiration.id }}">{% trans %}Expiration{% endtrans %}</label>
+                        {{ form.expiration(class="form-control settings-input") }}
+                      </div>
+
+                      <div class="col-12">
+                        <label class="form-label settings-label" for="{{ form.description.id }}">{% trans %}Usage Description{% endtrans %}</label>
+                        {{ form.description(class="form-control settings-input", rows="3", placeholder=_("Deskripsi penggunaan token API...")) }}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="settings-actions d-flex justify-content-end pt-2">
+                    <button type="submit" class="btn btn-primary settings-submit-btn">
+                      <i class="fas fa-key me-2" aria-hidden="true"></i>{% trans %}Generate Token{% endtrans %}
+                    </button>
                   </div>
                 </form>
               {% endwith %}
             </div>
 
             {% if tokens %}
-              <div class="pixel-panel" x-data="Tokens">
-                <h4 class="mb-3" style="font-family: var(--font-display); font-size: 14px;">{% trans %}Active Tokens{% endtrans %}</h4>
+              <div class="pixel-panel settings-panel" x-data="Tokens">
+                <div class="settings-section__head mb-3">
+                  <h3 class="settings-section__title">
+                    <i class="fas fa-list me-2" aria-hidden="true"></i>{% trans %}Active Tokens{% endtrans %}
+                  </h3>
+                  <div class="settings-section__line"></div>
+                </div>
 
                 <div
                     class="modal fade" x-ref="confirmModal" tabindex="-1" role="dialog"
@@ -197,7 +290,7 @@
                   <div class="modal-dialog" role="document">
                     <div class="modal-content">
                       <div class="modal-header">
-                        <h5 class="modal-title">{% trans %}Delete Token{% endtrans %}</h5>
+                        <h5 class="modal-title font-display" style="font-size: 14px;">{% trans %}Delete Token{% endtrans %}</h5>
                         <button
                             type="button" class="btn-close" data-bs-dismiss="modal"
                             aria-label="Close"
@@ -205,15 +298,15 @@
                       </div>
 
                       <div class="modal-body">
-                        <p>{% trans %}Are you sure you want to delete this token?{% endtrans %}</p>
+                        <p class="font-body" style="font-size: 13.5px;">{% trans %}Are you sure you want to delete this token?{% endtrans %}</p>
                       </div>
 
                       <div class="modal-footer">
-                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">
+                        <button type="button" class="btn btn-secondary px-3" data-bs-dismiss="modal">
                           No
                         </button>
                         <button
-                            type="button" class="btn btn-primary" data-bs-dismiss="modal"
+                            type="button" class="btn btn-danger px-4" data-bs-dismiss="modal"
                             @click="deleteSelectedToken()"
                         >Yes
                         </button>
@@ -226,10 +319,10 @@
                   <table class="pixel-table">
                     <thead>
                     <tr>
-                      <th class="text-center"><b>{% trans %}Created{% endtrans %}</b></th>
-                      <th><b>{% trans %}Expiration{% endtrans %}</b></th>
-                      <th><b>{% trans %}Description{% endtrans %}</b></th>
-                      <th><b>{% trans %}Delete{% endtrans %}</b></th>
+                      <th class="text-center">{% trans %}Created{% endtrans %}</th>
+                      <th>{% trans %}Expiration{% endtrans %}</th>
+                      <th>{% trans %}Description{% endtrans %}</th>
+                      <th class="text-center">{% trans %}Delete{% endtrans %}</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -247,8 +340,9 @@
                         <td class="text-center">
                           <span
                               class="delete-token" role="button"
-                              @click="deleteTokenModal({{ token.id }})">
-                              <i class="cursor-pointer fas fa-times text-danger"></i>
+                              @click="deleteTokenModal({{ token.id }})"
+                              title="{% trans %}Hapus token{% endtrans %}">
+                              <i class="cursor-pointer fas fa-times text-danger fa-lg"></i>
                           </span>
                         </td>
                       </tr>
@@ -267,5 +361,5 @@
 
 {% block scripts %}
   {{ Assets.js("assets/js/settings.js") }}
-  <script defer src="{{ url_for('views.themes_beta', theme='tecart', path='js/theme.js') }}?v=tecart2026_rev16"></script>
+  <script defer src="{{ url_for('views.themes_beta', theme='tecart', path='js/theme.js') }}?v=tecart2026_rev26"></script>
 {% endblock %}

@@ -185,48 +185,58 @@
       </noscript>
     </article>
 
-    {# Panel kanan: data hidup dari papan skor.
-       Aman untuk anonim — score_visibility dan account_visibility keduanya
-       'public' di instance ini, jadi /api/v1/scoreboard tidak butuh login.
-
-       Catatan: Figma menulis subjudul "ROUTE XIX" di panel ini. Itu sisa
-       desain (panel sebelahnya "ROUTE XXI"), bukan makna — diganti dengan
-       teks yang benar. #}
-    <article class="home-panel" x-data="HomeScoreboard" x-init="init()">
+    {# Panel kanan: Papan Juara mini game Mancing Mania (Route XXI).
+       Menampilkan 10 pemancing terbaik secara langsung tanpa memerlukan login. #}
+    <article class="home-panel home-panel--leaderboard" x-data="HomeScoreboard" x-init="init()">
       <header class="home-panel__head">
-        <h3 class="home-panel__title">High Scores</h3>
-        <span class="home-panel__sub">{% trans %}Peringkat Sementara{% endtrans %}</span>
+        <h3 class="home-panel__title">
+          <i class="fas fa-trophy home-panel__trophy" aria-hidden="true"></i>
+          {% trans %}Papan Juara Mancing{% endtrans %}
+        </h3>
+        <span class="home-panel__sub">{% trans %}Top 10 Route XXI{% endtrans %}</span>
       </header>
 
       <div class="home-board" x-show="!loaded" aria-hidden="true">
         <div class="home-board__loading">
           <i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i>
-          <span class="visually-hidden">{% trans %}Memuat peringkat{% endtrans %}</span>
+          <span class="visually-hidden">{% trans %}Memuat peringkat...{% endtrans %}</span>
         </div>
       </div>
 
-      {# Keadaan kosong penting: sebelum ada solve, API mengembalikan data: []. #}
       <p class="home-board__empty" x-show="loaded && !rows.length" x-cloak>
-        {% trans %}Belum ada peringkat. Jadilah tim pertama yang mencetak poin!{% endtrans %}
+        {% trans %}Belum ada nelayan yang mencetak rekor. Lempar kailmu sekarang!{% endtrans %}
       </p>
 
       <ol class="home-board" x-show="loaded && rows.length" x-cloak>
         <template x-for="row in rows" :key="row.pos">
-          <li class="home-board__row">
-            <span class="home-board__pos" x-text="row.pos"></span>
-            <a class="home-board__name" :href="row.account_url" x-text="row.name"></a>
+          <li class="home-board__row" :class="{ 'home-board__row--self': row.is_self, 'home-board__row--top1': row.pos === 1, 'home-board__row--top2': row.pos === 2, 'home-board__row--top3': row.pos === 3 }">
+            <span class="home-board__pos" :class="'home-board__pos--' + (row.pos <= 3 ? row.pos : 'norm')" x-text="row.pos"></span>
+            <div class="home-board__meta">
+              <span class="home-board__name" x-text="row.name"></span>
+              <span class="home-board__tag" x-show="row.is_self" x-cloak>{% trans %}KAMU{% endtrans %}</span>
+            </div>
+            <span class="home-board__catches" :title="row.fish_count + ' tangkapan'">
+              <i class="fas fa-fish" aria-hidden="true"></i>
+              <span x-text="row.fish_count"></span>
+            </span>
             <span class="home-board__score">
-              <span x-text="row.score"></span>
-              <span class="home-board__unit">EXP</span>
+              <span x-text="formatNumber(row.score)"></span>
+              <span class="home-board__unit">PTS</span>
             </span>
           </li>
         </template>
       </ol>
 
-      <a class="home-panel__cta" href="{{ url_for('scoreboard.listing') }}">
-        {% trans %}Lihat Peringkat Lengkap{% endtrans %}
-        <i class="fas fa-arrow-right" aria-hidden="true"></i>
-      </a>
+      <template x-if="userRank && !userRank.in_top_10 && userRank.score > 0">
+        <div class="home-board__user-rank">
+          <i class="fas fa-info-circle" aria-hidden="true"></i>
+          <span>
+            {% trans %}Peringkat Kamu:{% endtrans %} <strong x-text="'#' + userRank.pos"></strong>
+            (<span x-text="formatNumber(userRank.score)"></span> PTS, <span x-text="userRank.fish_count"></span> {% trans %}ikan{% endtrans %})
+            — {% trans %}Ayo tangkap lebih banyak untuk masuk Top 10!{% endtrans %}
+          </span>
+        </div>
+      </template>
     </article>
   </div>
 </section>

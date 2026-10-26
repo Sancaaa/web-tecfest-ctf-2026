@@ -2081,15 +2081,15 @@ table.pixel-table {
   border-collapse: collapse;
   color: var(--c-text);
   font-family: var(--font-body);
-  font-size: var(--fs-body);
+  font-size: 14.5px;
 }
 
 table.pixel-table > thead > tr > th {
-  padding: 14px 18px;
+  padding: 12px 18px;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 10.5px; /* Figma [111:222] TEAM, WEBSITE, AFFILIATION, COUNTRY */
-  letter-spacing: 0.16em;
+  font-size: 10px; /* Figma [111:222] TEAM, WEBSITE, AFFILIATION, COUNTRY */
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   text-align: left;
   color: var(--c-text-on-wood);
@@ -2106,7 +2106,8 @@ table.pixel-table > tbody > tr > td:not(:first-child) {
 
 table.pixel-table > tbody > tr > td {
   padding: 12px 18px;
-  font-size: 15px; /* Figma [111:232] 15px */
+  font-size: 14px; /* Figma [111:232] 15px */
+  font-weight: 700;
   border: 0;
   border-bottom: 1px solid rgba(77, 61, 51, 0.18);
   vertical-align: middle;
@@ -2121,13 +2122,37 @@ table.pixel-table > tbody > tr:last-child > td {
 }
 
 table.pixel-table a {
-  color: var(--c-score);
-  font-weight: 700;
+  color: var(--c-text);
+  font-weight: 800;
+  font-size: 14.5px;
   text-decoration: none;
+  transition: color 0.15s ease;
 }
 
 table.pixel-table a:hover {
+  color: var(--c-wood);
   text-decoration: underline;
+}
+
+.pixel-table__link {
+  color: var(--c-text) !important;
+  font-weight: 800 !important;
+  font-size: 14.5px !important;
+  text-decoration: none !important;
+  transition: color 0.15s ease;
+}
+
+.pixel-table__link:hover {
+  color: var(--c-wood) !important;
+  text-decoration: underline !important;
+}
+
+.pixel-table__score {
+  font-family: var(--font-display);
+  font-size: 12px;
+  color: #2e7d32;
+  font-weight: 400;
+  letter-spacing: 0.04em;
 }
 
 .roster__country {
@@ -2148,21 +2173,56 @@ table.pixel-table a:hover {
   color: var(--c-text-muted);
 }
 
-/* Lencana bracket / Official — dibuat chip kecil bergaya sama. */
+/* Lencana bracket / Official / Status — dibuat chip kecil bergaya pixel game. */
 .pixel-badge {
-  display: inline-block;
-  margin-left: var(--sp-3);
-  padding: 3px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
   font-family: var(--font-display);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--c-text-on-wood);
   background-color: var(--c-wood);
-  border: 2px solid var(--c-border);
+  border: 1.5px solid var(--c-border);
   border-radius: var(--r-sm);
   vertical-align: middle;
+  text-decoration: none;
+  box-shadow: 1.5px 1.5px 0 var(--c-border);
+  transition: transform 0.1s ease, background-color 0.15s ease;
+}
+
+.pixel-badge:hover {
+  color: #ffffff;
+}
+
+.pixel-badge--link {
+  background-color: #6f4527;
+  color: #f7efe2;
+}
+
+.pixel-badge--link:hover {
+  background-color: #8b5a34;
+  transform: translate(-1px, -1px);
+}
+
+.pixel-badge--captain {
+  background-color: var(--c-accent);
+  color: #4d3d33;
+  border-color: #4d3d33;
+}
+
+.pixel-badge--category {
+  background-color: #e8dccb;
+  color: #5c4333;
+  border-color: #7d6b5e;
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: none;
+  box-shadow: none;
 }
 
 /* ==========================================================================
@@ -2829,15 +2889,15 @@ table.pixel-table a:hover {
 
 .navbar-status__name {
   font-family: var(--font-body);
-  font-weight: 700;
-  font-size: var(--fs-caption);
+  font-weight: 800;
+  font-size: 12px;
   color: var(--c-text-on-wood);
 }
 
 .navbar-status__meta {
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 11px; /* Figma [60:1058] */
+  font-size: 10.5px; /* Figma [60:1058] */
   color: var(--c-accent);
   display: flex;
   align-items: center;
@@ -2861,19 +2921,20 @@ table.pixel-table a:hover {
   border: var(--bw-nav) solid var(--c-border) !important;
   border-radius: var(--r-lg) !important;
   box-shadow: 4px 4px 0 #000000 !important;
-  padding: var(--sp-2) 0 !important;
-  min-width: 180px;
+  padding: 6px 0 !important;
+  min-width: 190px;
   margin-top: var(--sp-2) !important;
 }
 
 .pixel-dropdown__item {
   display: flex !important;
   align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-3) var(--sp-5) !important;
+  gap: 10px;
+  padding: 10px 18px !important;
   font-family: var(--font-body) !important;
-  font-size: var(--fs-caption) !important;
+  font-size: 13.5px !important;
   font-weight: 700 !important;
+  line-height: 1.4 !important;
   color: var(--c-text) !important;
   transition: background-color 0.1s ease, color 0.1s ease;
   border-bottom: 1px solid var(--c-progress-track);
@@ -3135,15 +3196,19 @@ img {
 
 .home-panel__title {
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 13px;
   color: #4d3d33;
   margin: 0;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
 }
 
 .home-panel__sub {
   font-family: var(--font-display);
-  font-size: 9px;
+  font-size: 8.5px;
   color: #7d6b5e;
+  white-space: nowrap;
 }
 
 /* --- Route XXI: Mancing Mania (mini game ala Stardew Valley) ------------- */
@@ -3855,6 +3920,57 @@ noscript .fishing-caption {
   .fishing-loot-modal {
     padding-top: 64px;
   }
+
+  .home-panel__head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+  }
+
+  .home-panel__title {
+    font-size: 11.5px;
+    white-space: normal;
+  }
+
+  .home-panel__sub {
+    font-size: 8px;
+    white-space: nowrap;
+  }
+
+  .home-board__row {
+    padding: 5px 8px;
+  }
+
+  .home-board__pos {
+    width: 20px;
+    height: 20px;
+    font-size: 8.5px;
+    margin-right: 6px;
+  }
+
+  .home-board__name {
+    font-size: 8px;
+  }
+
+  .home-board__tag {
+    font-size: 6.5px;
+    padding: 1px 3px;
+  }
+
+  .home-board__catches {
+    font-size: 7.5px;
+    margin-right: 6px;
+  }
+
+  .home-board__score {
+    font-size: 8px;
+  }
+
+  .home-board__unit {
+    font-size: 6.5px;
+  }
 }
 
 /* Mode malam: kayu temaram + kertas slate */
@@ -3907,14 +4023,20 @@ noscript .fishing-caption {
   color: #000000;
 }
 
-/* --- High Scores Board --------------------------------------------------- */
+/* --- Papan Juara Mancing Mania (Route XXI Leaderboard) -------------------- */
+.home-panel__trophy {
+  color: #e6a700;
+  margin-right: 6px;
+  filter: drop-shadow(1px 1px 0 #4d3d33);
+}
+
 .home-board {
   list-style: none;
   padding: 0;
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
   flex-grow: 1;
 }
 
@@ -3940,41 +4062,125 @@ noscript .fishing-caption {
   display: flex;
   align-items: center;
   background-color: #fcf8f2;
-  border: 2px solid #4d3d33;
-  border-radius: 8px;
-  padding: 10px 14px;
-  box-shadow: 2px 2px 0 #4d3d33;
+  border: 2px solid #7d6b5e;
+  border-radius: 6px;
+  padding: 7px 10px;
+  box-shadow: 2px 2px 0 rgba(77, 61, 51, 0.4);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.home-board__row:hover {
+  transform: translateX(2px);
+  background-color: #fffdf9;
+}
+
+.home-board__row--top1 {
+  border-color: #d4a017;
+  background: linear-gradient(90deg, #fff9e6 0%, #fcf8f2 100%);
+  box-shadow: 2px 2px 0 #b38600;
+}
+
+.home-board__row--top2 {
+  border-color: #9e9e9e;
+  background: linear-gradient(90deg, #f5f5f5 0%, #fcf8f2 100%);
+  box-shadow: 2px 2px 0 #757575;
+}
+
+.home-board__row--top3 {
+  border-color: #b87333;
+  background: linear-gradient(90deg, #faf0e6 0%, #fcf8f2 100%);
+  box-shadow: 2px 2px 0 #8c562e;
+}
+
+.home-board__row--self {
+  border: 2px solid #2e7d32 !important;
+  background-color: #f1f8e9 !important;
+  box-shadow: 2px 2px 0 #1b5e20 !important;
 }
 
 .home-board__pos {
   font-family: var(--font-display);
-  font-size: 11px;
-  width: 28px;
-  height: 28px;
+  font-size: 10px;
+  width: 24px;
+  height: 24px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: #e6a700;
+  background-color: #e6cfb3;
   color: #4d3d33;
-  border: 1.5px solid #4d3d33;
+  border: 1.5px solid #7d6b5e;
   border-radius: 4px;
-  margin-right: 12px;
+  margin-right: 8px;
   flex-shrink: 0;
+}
+
+.home-board__pos--1 {
+  background-color: #ffd700;
+  color: #5c4300;
+  border-color: #b38600;
+  font-weight: bold;
+  box-shadow: 1px 1px 0 #8a6700;
+}
+
+.home-board__pos--2 {
+  background-color: #e0e0e0;
+  color: #333333;
+  border-color: #9e9e9e;
+  font-weight: bold;
+}
+
+.home-board__pos--3 {
+  background-color: #cd7f32;
+  color: #ffffff;
+  border-color: #8c562e;
+  font-weight: bold;
+}
+
+.home-board__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-grow: 1;
+  min-width: 0;
+  margin-right: 8px;
 }
 
 .home-board__name {
   font-family: var(--font-display);
-  font-size: 10px;
+  font-size: 9px;
   color: #4d3d33;
-  text-decoration: none;
-  flex-grow: 1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  display: inline-block;
 }
 
-.home-board__name:hover {
-  color: #a06a3f;
+.home-board__tag {
+  font-family: var(--font-display);
+  font-size: 7.5px;
+  background-color: #2e7d32;
+  color: #ffffff;
+  padding: 2px 4px;
+  border-radius: 3px;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.home-board__catches {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-display);
+  font-size: 8.5px;
+  color: #7d6b5e;
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+
+.home-board__catches i {
+  color: #4a90e2;
+  font-size: 9px;
 }
 
 .home-board__score {
@@ -3983,7 +4189,7 @@ noscript .fishing-caption {
   color: #2e7d32;
   display: inline-flex;
   align-items: baseline;
-  gap: 4px;
+  gap: 3px;
   flex-shrink: 0;
 }
 
@@ -3992,24 +4198,24 @@ noscript .fishing-caption {
   color: #7d6b5e;
 }
 
-.home-panel__cta {
-  margin-top: 18px;
-  align-self: flex-start;
-  display: inline-flex;
+.home-board__user-rank {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: #fff8e7;
+  border: 1.5px dashed #a06a3f;
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: #4d3d33;
+  display: flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-display);
-  font-size: 9px;
-  color: #a06a3f;
-  text-decoration: none;
-  padding-bottom: 2px;
-  border-bottom: 2px dashed #a06a3f;
-  transition: color 0.15s ease, border-color 0.15s ease;
 }
 
-.home-panel__cta:hover {
-  color: #4d3d33;
-  border-color: #4d3d33;
+.home-board__user-rank i {
+  color: #a06a3f;
+  font-size: 14px;
+  flex-shrink: 0;
 }
 
 /* --- Info Section Cards -------------------------------------------------- */
@@ -4416,58 +4622,385 @@ noscript .fishing-caption {
    Diekstrak dari frame Figma node 60:137 dan 108:2710
    ========================================================================== */
 .profile-card {
-  background-color: #f6e6cc;
-  border: 2.67px solid #7d6b5e;
-  border-radius: 14px;
-  box-shadow: 4px 4px 0 #000000;
-  padding: 28px;
-  margin-bottom: 28px;
+  background-color: var(--c-page-alt, #f6e6cc);
+  border: var(--bw, 2.5px) solid var(--c-border, #4d3d33);
+  border-radius: var(--r-xl, 14px);
+  box-shadow: var(--shadow-hard, 4px 4px 0 #000000);
+  padding: 24px 28px;
+  margin-bottom: 24px;
 }
 
 .profile-card__head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 20px;
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
 .profile-card__title {
   font-family: var(--font-display);
-  font-size: clamp(20px, 4vw, 28px);
-  color: #4d3d33;
+  font-size: clamp(16px, 2.8vw, 22px);
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  color: var(--c-text);
   margin: 0;
+  word-break: break-word;
 }
 
 .profile-card__stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
-  margin-top: 16px;
+  gap: 12px;
+  margin-top: 14px;
 }
 
 .profile-card__stat {
   background-color: #fcf8f2;
-  border: 2px solid #4d3d33;
+  border: 2px solid var(--c-border);
   border-radius: 8px;
-  padding: 12px 18px;
-  box-shadow: 2px 2px 0 #4d3d33;
-  min-width: 120px;
+  padding: 10px 16px;
+  box-shadow: 2px 2px 0 var(--c-border);
+  min-width: 130px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .profile-card__stat-label {
   font-family: var(--font-display);
-  font-size: 11px;
-  color: #7d6b5e;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--c-text-muted);
   text-transform: uppercase;
   margin-bottom: 4px;
 }
 
 .profile-card__stat-value {
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 15px;
+  line-height: 1.25;
   color: #2e7d32;
   margin: 0;
+}
+
+.profile-card__stat-value small {
+  font-size: 9.5px;
+  color: var(--c-text-muted);
+  margin-left: 3px;
+  letter-spacing: 0.05em;
+}
+
+.profile-card__stat-value--bracket {
+  font-size: 13.5px !important;
+  color: var(--c-wood) !important;
+  font-family: var(--font-body) !important;
+  font-weight: 800 !important;
+}
+
+/* Judul bagian profil (Anggota Tim, Solves, Awards) */
+.profile-panel {
+  padding: 32px 36px !important;
+  margin-bottom: 28px !important;
+}
+
+@media (max-width: 767.98px) {
+  .profile-panel {
+    padding: 22px 18px !important;
+    margin-bottom: 20px !important;
+  }
+}
+
+h2.profile-section-title,
+.profile-section-title {
+  font-family: var(--font-display) !important;
+  font-size: 11.5px !important;
+  letter-spacing: 0.06em !important;
+  color: var(--c-border) !important;
+  margin: 0 0 20px 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  line-height: 1.4 !important;
+  text-transform: uppercase !important;
+}
+
+.profile-section-title i {
+  color: var(--c-wood) !important;
+  font-size: 13px !important;
+}
+
+.profile-section-count {
+  font-family: var(--font-display) !important;
+  font-size: 10px !important;
+  color: var(--c-text-muted) !important;
+  margin-left: 2px !important;
+}
+
+.profile-panel .pixel-table-wrap {
+  border: 2px solid var(--c-border) !important;
+  border-radius: 10px !important;
+  box-shadow: 2px 2px 0 rgba(77, 61, 51, 0.2) !important;
+  overflow: hidden !important;
+  background-color: #ffffff !important;
+  margin: 0 !important;
+}
+
+.profile-panel table.pixel-table {
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+.profile-panel table.pixel-table > thead > tr > th {
+  padding: 13px 20px !important;
+  font-family: var(--font-display) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.08em !important;
+  background-color: var(--c-wood) !important;
+  color: var(--c-text-on-wood) !important;
+  border: 0 !important;
+  text-transform: uppercase !important;
+}
+
+.profile-panel table.pixel-table > tbody > tr > td {
+  padding: 14px 20px !important;
+  font-size: 14.5px !important;
+  vertical-align: middle !important;
+}
+
+.profile-award-name {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.profile-empty-panel {
+  padding: 44px 24px !important;
+}
+
+.profile-empty-title {
+  font-family: var(--font-display);
+  font-size: 12px;
+  color: var(--c-border);
+  letter-spacing: 0.05em;
+}
+
+.profile-empty-desc {
+  font-size: 13.5px;
+  color: var(--c-text-muted);
+}
+
+/* ==========================================================================
+   TECART - Halaman Pengaturan (Settings & Profile Form)
+   ========================================================================== */
+.settings-panel {
+  padding: 36px 40px !important;
+  background-color: var(--c-card) !important;
+  border: var(--bw) solid var(--c-border) !important;
+  border-radius: var(--r-xl) !important;
+  box-shadow: var(--shadow-hard) !important;
+}
+
+@media (max-width: 767.98px) {
+  .settings-panel {
+    padding: 24px 20px !important;
+  }
+}
+
+.settings-sidebar {
+  padding: 20px 18px !important;
+}
+
+.settings-nav-btn {
+  font-family: var(--font-display) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.05em !important;
+  padding: 13px 18px !important;
+  border-radius: 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  border: 2px solid transparent !important;
+  transition: all 0.15s ease !important;
+}
+
+.settings-nav-btn.active {
+  background-color: var(--c-wood) !important;
+  color: var(--c-text-on-wood) !important;
+  border-color: var(--c-border) !important;
+  box-shadow: 2px 2px 0 var(--c-border) !important;
+}
+
+.settings-section {
+  position: relative;
+  margin-bottom: 32px !important;
+}
+
+.settings-section:last-of-type {
+  margin-bottom: 24px !important;
+}
+
+.settings-section__head {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  margin-bottom: 16px !important;
+}
+
+h3.settings-section__title,
+.settings-section__title {
+  font-family: var(--font-display) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.06em !important;
+  color: var(--c-border) !important;
+  text-transform: uppercase !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+  line-height: 1.4 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.settings-section__title i {
+  color: var(--c-wood) !important;
+  font-size: 12px !important;
+}
+
+.settings-section__line {
+  flex: 1;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--c-border) 0, var(--c-border) 4px, transparent 4px, transparent 8px);
+  opacity: 0.35;
+}
+
+.settings-section__help {
+  font-family: var(--font-body) !important;
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+  color: var(--c-text-muted) !important;
+  margin-bottom: 18px !important;
+}
+
+.settings-label {
+  font-family: var(--font-body) !important;
+  font-weight: 800 !important;
+  font-size: 13px !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+  color: var(--c-text) !important;
+  margin-bottom: 7px !important;
+  display: block !important;
+}
+
+.settings-input,
+.settings-select {
+  width: 100% !important;
+  height: 46px !important;
+  padding: 10px 16px !important;
+  font-family: var(--font-body) !important;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  color: var(--c-text) !important;
+  background-color: #ffffff !important;
+  border: 2.5px solid var(--c-border) !important;
+  border-radius: 8px !important;
+  box-shadow: 2px 2px 0 rgba(77, 61, 51, 0.2) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+textarea.settings-input {
+  height: auto !important;
+  min-height: 90px !important;
+}
+
+.settings-input:focus,
+.settings-select:focus {
+  border-color: var(--c-accent) !important;
+  box-shadow: 0 0 0 3px rgba(230, 167, 0, 0.3), 2px 2px 0 rgba(77, 61, 51, 0.3) !important;
+  outline: none !important;
+}
+
+.settings-select {
+  padding-right: 38px !important;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%234d3d33' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 14px center !important;
+  background-size: 14px 10px !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+}
+
+.settings-input-wrap {
+  position: relative !important;
+  width: 100% !important;
+  display: block !important;
+}
+
+.settings-input-wrap .settings-input {
+  padding-right: 76px !important;
+}
+
+.settings-reveal {
+  position: absolute !important;
+  top: 50% !important;
+  right: 8px !important;
+  transform: translateY(-50%) !important;
+  height: 30px !important;
+  line-height: 28px !important;
+  padding: 0 12px !important;
+  font-family: var(--font-body) !important;
+  font-weight: 800 !important;
+  font-size: 11.5px !important;
+  color: var(--c-text) !important;
+  background: rgba(154, 99, 55, 0.12) !important;
+  border: 1.5px solid var(--c-border) !important;
+  cursor: pointer !important;
+  border-radius: 6px !important;
+  z-index: 5 !important;
+  transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+
+.settings-reveal:hover {
+  background-color: var(--c-wood) !important;
+  color: #ffffff !important;
+}
+
+.settings-submit-btn {
+  font-family: var(--font-display) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  padding: 13px 28px !important;
+  border: 2.5px solid var(--c-border) !important;
+  border-radius: 8px !important;
+  box-shadow: 3px 3px 0 var(--c-border) !important;
+  background-color: var(--c-wood) !important;
+  color: var(--c-text-on-wood) !important;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease !important;
+  cursor: pointer !important;
+}
+
+.settings-submit-btn:hover {
+  background-color: #8b5a34 !important;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--c-border) !important;
+  color: #ffffff !important;
+}
+
+.settings-submit-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--c-border) !important;
+}
+
+@media (max-width: 767.98px) {
+  .settings-actions {
+    justify-content: stretch !important;
+  }
+  .settings-submit-btn {
+    width: 100% !important;
+  }
 }
 /* ==========================================================================
    Hero & Header Video Background Extensions (Responsive Heights & Overlays)
@@ -4950,9 +5483,80 @@ noscript .fishing-caption {
 [data-theme="dark"] .home-board__row {
   background-color: #171a2a !important;
   border-color: #2b324d !important;
+  box-shadow: 2px 2px 0 #0d0f1a !important;
+}
+
+[data-theme="dark"] .home-board__row:hover {
+  background-color: #1e2236 !important;
+}
+
+[data-theme="dark"] .home-board__row--top1 {
+  border-color: #ffd700 !important;
+  background: linear-gradient(90deg, #2a2618 0%, #171a2a 100%) !important;
+  box-shadow: 2px 2px 0 #8a6700 !important;
+}
+
+[data-theme="dark"] .home-board__row--top2 {
+  border-color: #a0a0a0 !important;
+  background: linear-gradient(90deg, #222533 0%, #171a2a 100%) !important;
+  box-shadow: 2px 2px 0 #555866 !important;
+}
+
+[data-theme="dark"] .home-board__row--top3 {
+  border-color: #cd7f32 !important;
+  background: linear-gradient(90deg, #292019 0%, #171a2a 100%) !important;
+  box-shadow: 2px 2px 0 #6e401b !important;
+}
+
+[data-theme="dark"] .home-board__row--self {
+  border-color: #4caf50 !important;
+  background-color: #1b2e1e !important;
+  box-shadow: 2px 2px 0 #0d1e0f !important;
+}
+
+[data-theme="dark"] .home-board__pos {
+  background-color: #252a3f;
+  color: #c5cadf;
+  border-color: #3b4363;
+}
+
+[data-theme="dark"] .home-board__pos--1 {
+  background-color: #ffd700;
+  color: #3a2b00;
+  border-color: #e6a700;
+}
+
+[data-theme="dark"] .home-board__pos--2 {
+  background-color: #d8d8d8;
+  color: #222222;
+  border-color: #a0a0a0;
+}
+
+[data-theme="dark"] .home-board__pos--3 {
+  background-color: #cd7f32;
+  color: #ffffff;
+  border-color: #a0522d;
 }
 
 [data-theme="dark"] .home-board__name {
+  color: #f3f0e8 !important;
+}
+
+[data-theme="dark"] .home-board__catches {
+  color: #9aa3be !important;
+}
+
+[data-theme="dark"] .home-board__score {
+  color: #66bb6a !important;
+}
+
+[data-theme="dark"] .home-board__unit {
+  color: #8c93ad !important;
+}
+
+[data-theme="dark"] .home-board__user-rank {
+  background-color: #1e2438 !important;
+  border-color: #4a5578 !important;
   color: #f3f0e8 !important;
 }
 
@@ -5170,4 +5774,157 @@ noscript .fishing-caption {
   color: #121420 !important;
   border-color: #0e1018 !important;
   box-shadow: 2px 2px 0 #0e1018 !important;
+}
+
+/* Dark Mode - Profile & Settings Synchronized Styling */
+[data-theme="dark"] .profile-card__stat {
+  background-color: #171a2a !important;
+  border-color: #343c5c !important;
+  box-shadow: 2px 2px 0 #0d0f1a !important;
+}
+
+[data-theme="dark"] .profile-card__stat-label {
+  color: #8c93ad !important;
+}
+
+[data-theme="dark"] .profile-card__stat-value {
+  color: #72f1b8 !important;
+}
+
+[data-theme="dark"] .profile-card__stat-value small {
+  color: #8c93ad !important;
+}
+
+[data-theme="dark"] .profile-card__stat-value--bracket {
+  color: #f5b942 !important;
+}
+
+[data-theme="dark"] .profile-panel {
+  background-color: #1a1d2e !important;
+  border-color: #343c5c !important;
+  box-shadow: 4px 4px 0 #0d0f1a !important;
+}
+
+[data-theme="dark"] .profile-panel .pixel-table-wrap {
+  border-color: #343c5c !important;
+  box-shadow: 2px 2px 0 #0a0c14 !important;
+  background-color: #131522 !important;
+}
+
+[data-theme="dark"] .profile-panel table.pixel-table > thead > tr > th {
+  background-color: #242942 !important;
+  color: #f5b942 !important;
+}
+
+[data-theme="dark"] .profile-section-title {
+  color: #f5b942 !important;
+}
+
+[data-theme="dark"] .profile-section-title i {
+  color: #f5b942 !important;
+}
+
+[data-theme="dark"] .profile-award-name {
+  color: #f3f0e8 !important;
+}
+
+[data-theme="dark"] .profile-empty-title {
+  color: #f5b942 !important;
+}
+
+[data-theme="dark"] .profile-empty-desc {
+  color: #8c93ad !important;
+}
+
+[data-theme="dark"] .pixel-badge--category {
+  background-color: #2b324d !important;
+  color: #f3f0e8 !important;
+  border-color: #3d466b !important;
+}
+
+[data-theme="dark"] .pixel-table__link {
+  color: #f3f0e8 !important;
+}
+
+[data-theme="dark"] .pixel-table__link:hover {
+  color: var(--c-gold) !important;
+}
+
+[data-theme="dark"] .pixel-table__score {
+  color: #72f1b8 !important;
+}
+
+[data-theme="dark"] .settings-panel {
+  background-color: #1a1d2e !important;
+  border-color: #343c5c !important;
+  box-shadow: 4px 4px 0 #0d0f1a !important;
+}
+
+[data-theme="dark"] .settings-sidebar {
+  background-color: #1a1d2e !important;
+  border-color: #343c5c !important;
+  box-shadow: 4px 4px 0 #0d0f1a !important;
+}
+
+[data-theme="dark"] .settings-nav-btn {
+  color: #c4c9dc !important;
+}
+
+[data-theme="dark"] .settings-nav-btn.active {
+  background-color: #f5b942 !important;
+  color: #161826 !important;
+  border-color: #0d0f1a !important;
+  box-shadow: 2px 2px 0 #0d0f1a !important;
+}
+
+[data-theme="dark"] .settings-input,
+[data-theme="dark"] .settings-select {
+  background-color: #131522 !important;
+  color: #f3f0e8 !important;
+  border-color: #343c5c !important;
+  box-shadow: 2px 2px 0 #0a0c14 !important;
+}
+
+[data-theme="dark"] .settings-select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23f5b942' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+}
+
+[data-theme="dark"] .settings-input:focus,
+[data-theme="dark"] .settings-select:focus {
+  border-color: var(--c-gold) !important;
+  box-shadow: 0 0 0 3px rgba(245, 185, 66, 0.25), 2px 2px 0 #0a0c14 !important;
+}
+
+[data-theme="dark"] .settings-label {
+  color: #c4c9dc !important;
+}
+
+[data-theme="dark"] .settings-section__title {
+  color: #f5b942 !important;
+}
+
+[data-theme="dark"] .settings-section__title i {
+  color: #f5b942 !important;
+}
+
+[data-theme="dark"] .settings-section__line {
+  background: repeating-linear-gradient(90deg, #343c5c 0, #343c5c 4px, transparent 4px, transparent 8px) !important;
+}
+
+[data-theme="dark"] .settings-reveal {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: #343c5c !important;
+  color: #8c93ad !important;
+}
+
+[data-theme="dark"] .settings-reveal:hover {
+  background: rgba(245, 185, 66, 0.2) !important;
+  color: var(--c-gold) !important;
+}
+
+[data-theme="dark"] .settings-submit-btn {
+  background-color: #825633 !important;
+  border-color: #0e1018 !important;
+  box-shadow: 3px 3px 0 #0e1018 !important;
+  color: #f3f0e8 !important;
 }

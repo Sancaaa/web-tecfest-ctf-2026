@@ -66,6 +66,34 @@
     } catch (e) { /* mode privat: abaikan */ }
   }
 
+  function submitFishingScore(score, fishCount) {
+    try {
+      var guestId = localStorage.getItem('tecart_angler_id');
+      if (!guestId) {
+        guestId = 'angler_' + Math.random().toString(36).substring(2, 10);
+        localStorage.setItem('tecart_angler_id', guestId);
+      }
+      var guestName = localStorage.getItem('tecart_angler_name') || 'Kamu (Nelayan Route XXI)';
+      var nonce = (window.init && window.init.csrfNonce) || (window.CTFd && window.CTFd.config && window.CTFd.config.csrfNonce) || '';
+
+      fetch('/api/v1/fishing/score', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'CSRF-Token': nonce
+        },
+        body: JSON.stringify({
+          score: score,
+          fish_count: fishCount,
+          guest_id: guestId,
+          guest_name: guestName
+        })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   function rand(a, b) { return a + Math.random() * (b - a); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -415,6 +443,10 @@
       this.loop = this.loop.bind(this);
       this.last = performance.now();
       requestAnimationFrame(this.loop);
+
+      if (this.totalScore > 0 || this.fishCount > 0) {
+        submitFishingScore(this.totalScore, this.fishCount);
+      }
     }
 
     /* ---------------------------- DOM ---------------------------- */
@@ -772,6 +804,14 @@
       lsSet(LS.score, this.totalScore);
       lsSet(LS.log, JSON.stringify(this.log));
       if (it.isFlag) lsSet(LS.flag, 'true');
+
+      // Beritahu leaderboard Alpine di samping agar langsung update
+      try {
+        window.dispatchEvent(new CustomEvent('fishing:score-updated', {
+          detail: { score: this.totalScore, fishCount: this.fishCount, lastGain: this.lastGain, item: it }
+        }));
+      } catch (e) {}
+      submitFishingScore(this.totalScore, this.fishCount);
 
       this.caughtT = 0;
       this.flightFrom = { x: this.bobber.x, y: this.bobber.y };
