@@ -1,221 +1,359 @@
-{#
-  TECART — beranda.
-
-  Dirender oleh core_page.html hanya untuk rute "/". Urutan bagiannya
-  mengikuti frame Figma "Home/Beranda" (node 3:3):
-
-      3:106  HeroSection        bahasa teks + parallax + dekorasi
-      3:330  ChallengeDashboard ARENA KOMPETISI: ROUTE XXI + HIGH SCORES
-      3:609  InfoSection        dua kartu: MEMAHAMI TECART / DIVISI KEAMANAN SIBER
-      3:688  HowToPlay          CARA BERMAIN, empat langkah
-      3:809  Penutup            SELAMAT BERKOMPETISI
-
-  Berkas ini adalah komponen, bukan template mandiri: ia di-include ke dalam
-  blok `content` core_page.html, jadi ia TIDAK boleh meng-extends apa pun dan
-  tidak boleh mendeklarasikan {% block %}.
-
-  Seluruh teks di bawah disalin apa adanya dari Figma, dengan SATU pengecualian
-  yang disengaja: langkah 01 CARA BERMAIN. Figma menulis "Daftar Tim", padahal
-  keputusan panitia adalah kredensial diberikan panitia dan peserta tidak
-  mendaftar sendiri. Teks beranda tidak boleh menjanjikan alur yang tidak ada.
-#}
-
-{# --------------------------------------------------------------------------
-   Hero (Figma node 3:106 — 909x440)
-   Latar video langit/pegunungan + desa pagar bawah + 6 sprite dekorasi desa.
-   -------------------------------------------------------------------------- #}
+{# TECART — beranda. Dirender oleh core_page.html hanya untuk rute "/". Urutan
+bagiannya mengikuti frame Figma "Home/Beranda" (node 3:3): 3:106 HeroSection
+bahasa teks + parallax + dekorasi 3:330 ChallengeDashboard ARENA KOMPETISI:
+ROUTE XXI + HIGH SCORES 3:609 InfoSection dua kartu: MEMAHAMI TECART / DIVISI
+KEAMANAN SIBER 3:688 HowToPlay CARA BERMAIN, empat langkah 3:809 Penutup SELAMAT
+BERKOMPETISI Berkas ini adalah komponen, bukan template mandiri: ia di-include
+ke dalam blok `content` core_page.html, jadi ia TIDAK boleh meng-extends apa pun
+dan tidak boleh mendeklarasikan {% block %}. Seluruh teks di bawah disalin apa
+adanya dari Figma, dengan SATU pengecualian yang disengaja: langkah 01 CARA
+BERMAIN. Figma menulis "Daftar Tim", padahal keputusan panitia adalah kredensial
+diberikan panitia dan peserta tidak mendaftar sendiri. Teks beranda tidak boleh
+menjanjikan alur yang tidak ada. #} {#
+-------------------------------------------------------------------------- Hero
+(Figma node 3:106 — 909x440) Latar video langit/pegunungan + desa pagar bawah +
+6 sprite dekorasi desa.
+-------------------------------------------------------------------------- #}
 <section class="parallax home-hero">
   <div class="home-hero__video-wrap" aria-hidden="true">
-    <video class="home-hero__video home-hero__video--light" autoplay loop muted playsinline>
-      <source src="{{ url_for('views.themes_beta', theme='tecart', path='videos/home.mp4') }}" type="video/mp4">
+    <video
+      class="home-hero__video home-hero__video--light"
+      autoplay
+      loop
+      muted
+      playsinline
+    >
+      <source
+        src="{{ url_for('views.themes_beta', theme='tecart', path='videos/home.mp4') }}"
+        type="video/mp4"
+      />
     </video>
-    <video class="home-hero__video home-hero__video--dark" autoplay loop muted playsinline>
-      <source src="{{ url_for('views.themes_beta', theme='tecart', path='videos/users.mp4') }}" type="video/mp4">
+    <video
+      class="home-hero__video home-hero__video--dark"
+      autoplay
+      loop
+      muted
+      playsinline
+    >
+      <source
+        src="{{ url_for('views.themes_beta', theme='tecart', path='videos/users.mp4') }}"
+        type="video/mp4"
+      />
     </video>
     <div class="home-hero__vignette-top"></div>
   </div>
 
   <div class="home-hero__scene" aria-hidden="true">
-    <div class="home-hero__ground"
-         style="background-image: url('{{ url_for('views.themes_beta', theme='tecart', path='img/footer-strip.png') }}');"></div>
+    <div
+      class="home-hero__ground"
+      style="background-image: url('{{ url_for('views.themes_beta', theme='tecart', path='img/footer-strip.png') }}');"
+    ></div>
     <div class="home-hero__vignette-bottom"></div>
 
     <div class="home-hero__stage">
-      <img class="home-hero__sprite home-hero__sprite--shop"
-           src="{{ url_for('views.themes_beta', theme='tecart', path='img/scene-shop.png') }}"
-           alt="" width="225" height="164">
-      <img class="home-hero__sprite home-hero__sprite--cat"
-           src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/cat-sleep.png') }}"
-           alt="" width="37" height="39">
-      <img class="home-hero__sprite home-hero__sprite--board"
-           src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/board.png') }}"
-           alt="" width="95" height="61">
-      <img class="home-hero__sprite home-hero__sprite--route"
-           src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/route2.png') }}"
-           alt="" width="88" height="57">
-      <img class="home-hero__sprite home-hero__sprite--tree"
-           src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/tree.png') }}"
-           alt="" width="223" height="143">
-      <img class="home-hero__sprite home-hero__sprite--coop"
-           src="{{ url_for('views.themes_beta', theme='tecart', path='img/scene-coop.png') }}"
-           alt="" width="209" height="189">
+      <img
+        class="home-hero__sprite home-hero__sprite--shop"
+        src="{{ url_for('views.themes_beta', theme='tecart', path='img/scene-shop.png') }}"
+        alt=""
+        width="225"
+        height="164"
+      />
+      <img
+        class="home-hero__sprite home-hero__sprite--cat"
+        src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/cat-sleep.png') }}"
+        alt=""
+        width="37"
+        height="39"
+      />
+      <img
+        class="home-hero__sprite home-hero__sprite--board"
+        src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/board.png') }}"
+        alt=""
+        width="95"
+        height="61"
+      />
+      <img
+        class="home-hero__sprite home-hero__sprite--route"
+        src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/route2.png') }}"
+        alt=""
+        width="88"
+        height="57"
+      />
+      <img
+        class="home-hero__sprite home-hero__sprite--tree"
+        src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/tree.png') }}"
+        alt=""
+        width="223"
+        height="143"
+      />
+      <img
+        class="home-hero__sprite home-hero__sprite--coop"
+        src="{{ url_for('views.themes_beta', theme='tecart', path='img/scene-coop.png') }}"
+        alt=""
+        width="209"
+        height="189"
+      />
     </div>
   </div>
 
   <div class="container home-hero__content">
-    <p class="home-hero__badge">{% trans %}TECART CYBERSECURITY COMPETITION{% endtrans %}</p>
-    <h1 class="home-hero__title">TECART</h1>
-    <p class="home-hero__tagline">{% trans %}Capture The Flag{% endtrans %}</p>
+    <p class="home-hero__badge">
+      {% trans %}TECHNOLOGY ARTISAN FESTIVAL{% endtrans %}
+    </p>
+    <h1 class="home-hero__title">TECFEST</h1>
+    <p class="home-hero__tagline">
+      {% trans %}Capture The Flag Competition{% endtrans %}
+    </p>
   </div>
 </section>
 
 {# --------------------------------------------------------------------------
-   ARENA KOMPETISI — ROUTE XXI (mini game memancing) + HIGH SCORES (data hidup)
-   -------------------------------------------------------------------------- #}
+ARENA KOMPETISI — ROUTE XXI (mini game memancing) + HIGH SCORES (data hidup)
+-------------------------------------------------------------------------- #}
 <section class="container home-section">
-  <p class="home-eyebrow">{% trans %}Arena Kompetisi{% endtrans %}</p>
   <h2 class="home-heading">{% trans %}Challenge Explorer{% endtrans %}</h2>
 
   <div class="home-panels">
-    {# Panel kiri: ROUTE XXI - mini game memancing "Mancing Mania" bergaya Stardew Valley.
-       Fokus hanya pada permainan (tanpa tab peta). Logika ada di js/fishing-game.js. #}
-    <article class="home-panel home-panel--fishing fishing" id="fishingPanel" aria-labelledby="fishTitle">
+    {# Panel kiri: ROUTE XXI - mini game memancing "Mancing Mania" bergaya
+    Stardew Valley. Fokus hanya pada permainan (tanpa tab peta). Logika ada di
+    js/fishing-game.js. #}
+    <article
+      class="home-panel home-panel--fishing fishing"
+      id="fishingPanel"
+      aria-labelledby="fishTitle"
+    >
       <header class="fishing__head">
         <div class="fishing__sign">
-          <h3 class="home-panel__title fishing__title" id="fishTitle">Route XXI</h3>
-          <span class="home-panel__sub fishing__sub">{% trans %}Mancing Mania{% endtrans %}</span>
+          <h3 class="home-panel__title fishing__title" id="fishTitle">
+            Kolam Keajaiban
+          </h3>
         </div>
 
         <div class="fishing__hud">
-          <span class="fishing__chip" title="{% trans %}Jumlah tangkapan{% endtrans %}">
+          <span
+            class="fishing__chip"
+            title="{% trans %}Jumlah tangkapan{% endtrans %}"
+          >
             <i class="fas fa-fish" aria-hidden="true"></i>
-            <span class="fishing__chip-label">{% trans %}Tangkapan{% endtrans %}</span>
+            <span class="fishing__chip-label"
+              >{% trans %}Tangkapan{% endtrans %}</span
+            >
             <strong id="fishStatCount">0</strong>
           </span>
-          <span class="fishing__chip fishing__chip--gold" title="{% trans %}Total skor{% endtrans %}">
+          <span
+            class="fishing__chip fishing__chip--gold"
+            title="{% trans %}Total skor{% endtrans %}"
+          >
             <i class="fas fa-star" aria-hidden="true"></i>
-            <span class="fishing__chip-label">{% trans %}Skor{% endtrans %}</span>
+            <span class="fishing__chip-label"
+              >{% trans %}Skor{% endtrans %}</span
+            >
             <strong id="fishStatScore">0</strong>
           </span>
-          <button type="button" class="fishing__icon-btn" id="fishSfxBtn" aria-pressed="true"
-                  title="{% trans %}Efek suara{% endtrans %}" aria-label="{% trans %}Efek suara{% endtrans %}">
+          <button
+            type="button"
+            class="fishing__icon-btn"
+            id="fishSfxBtn"
+            aria-pressed="true"
+            title="{% trans %}Efek suara{% endtrans %}"
+            aria-label="{% trans %}Efek suara{% endtrans %}"
+          >
             <i class="fas fa-volume-high" aria-hidden="true"></i>
           </button>
         </div>
       </header>
 
       <div class="fishing__frame">
-        <div class="fishing-stage" id="fishStage" tabindex="0" role="group"
-             aria-label="{% trans %}Mini game memancing. Tekan spasi untuk melempar kail, menarik, dan menahan gulungan.{% endtrans %}">
-          <canvas id="tecartFishingCanvas" width="640" height="384"
-                  data-tree="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/tree.png') }}"
-                  data-bush1="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/bush1.png') }}"
-                  data-bush2="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/bush2.png') }}"
-                  data-cat="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/cat-sleep.png') }}"></canvas>
+        <div
+          class="fishing-stage"
+          id="fishStage"
+          tabindex="0"
+          role="group"
+          aria-label="{% trans %}Mini game memancing. Tekan spasi untuk melempar kail, menarik, dan menahan gulungan.{% endtrans %}"
+        >
+          <canvas
+            id="tecartFishingCanvas"
+            width="640"
+            height="384"
+            data-tree="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/tree.png') }}"
+            data-bush1="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/bush1.png') }}"
+            data-bush2="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/bush2.png') }}"
+            data-cat="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/cat-sleep.png') }}"
+          ></canvas>
         </div>
 
-        {# Kotak dialog status: tepat di bawah arena, tidak menutupi permainan #}
-        <div class="fishing-banner" id="fishBanner" data-tone="info" role="status" aria-live="polite">
+        {# Kotak dialog status: tepat di bawah arena, tidak menutupi permainan
+        #}
+        <div
+          class="fishing-banner"
+          id="fishBanner"
+          data-tone="info"
+          role="status"
+          aria-live="polite"
+        >
           <i class="fas fa-fish" id="fishBannerIcon" aria-hidden="true"></i>
-          <span id="fishInstruction">{% trans %}Siap memancing! Lempar kail ke sungai.{% endtrans %}</span>
+          <span id="fishInstruction"
+            >{% trans %}Siap memancing! Lempar kail ke sungai.{% endtrans
+            %}</span
+          >
         </div>
       </div>
 
       <ol class="fishing-steps" id="fishSteps">
         <li class="fishing-step is-active" data-step="1" aria-current="step">
           <span class="fishing-step__num" aria-hidden="true">1</span>
-          <span class="fishing-step__text">{% trans %}Lempar kail{% endtrans %}</span>
+          <span class="fishing-step__text"
+            >{% trans %}Lempar kail{% endtrans %}</span
+          >
         </li>
         <li class="fishing-step" data-step="2">
           <span class="fishing-step__num" aria-hidden="true">2</span>
-          <span class="fishing-step__text">{% trans %}Tarik saat muncul “!”{% endtrans %}</span>
+          <span class="fishing-step__text"
+            >{% trans %}Tarik saat muncul “!”{% endtrans %}</span
+          >
         </li>
         <li class="fishing-step" data-step="3">
           <span class="fishing-step__num" aria-hidden="true">3</span>
-          <span class="fishing-step__text">{% trans %}Tahan, jaga ikan di bar hijau{% endtrans %}</span>
+          <span class="fishing-step__text"
+            >{% trans %}Tahan ikan di bar hijau{% endtrans %}</span
+          >
         </li>
       </ol>
 
       <div class="fishing-controls">
-        <button type="button" class="fishing-action-btn is-cast" id="fishActionBtn" aria-disabled="false">
+        <button
+          type="button"
+          class="fishing-action-btn is-cast"
+          id="fishActionBtn"
+          aria-disabled="false"
+        >
           <i class="fas fa-fish" aria-hidden="true"></i>
           <span id="fishActionLabel">{% trans %}LEMPAR KAIL{% endtrans %}</span>
         </button>
         <p class="fishing-keys">
-          <span><kbd>{% trans %}SPASI{% endtrans %}</kbd> {% trans %}atau klik/sentuh arena{% endtrans %}</span>
+          <span
+            ><kbd>{% trans %}SPASI{% endtrans %}</kbd> {% trans %}atau
+            klik/sentuh arena{% endtrans %}</span
+          >
         </p>
       </div>
 
       <section class="fishing-book" aria-labelledby="fishBookTitle">
         <div class="fishing-book__head">
-          <h4 class="fishing-book__title" id="fishBookTitle">{% trans %}Buku Tangkapan{% endtrans %}</h4>
-          <button type="button" class="fishing-flag-btn" id="fishFlagBtn" hidden>
-            <i class="fas fa-flag" aria-hidden="true"></i> {% trans %}Lihat Flag{% endtrans %}
+          <h4 class="fishing-book__title" id="fishBookTitle">
+            {% trans %}Buku Tangkapan{% endtrans %}
+          </h4>
+          <button
+            type="button"
+            class="fishing-flag-btn"
+            id="fishFlagBtn"
+            hidden
+          >
+            <i class="fas fa-flag" aria-hidden="true"></i> {% trans %}Lihat
+            Flag{% endtrans %}
           </button>
         </div>
         <ul class="fishing-slots" id="fishLog"></ul>
         <p class="fishing-caption">
-          {% trans %}Stuck on a challenge? Lempar kail di Route XXI dan temukan harta karun tersembunyi!{% endtrans %}
+          {% trans %}Ga nemu flag challenge? Mancing mania aja!{% endtrans %}
         </p>
       </section>
 
       {# Hasil tangkapan: menutup seluruh panel #}
-      <div class="fishing-loot-modal" id="fishLootModal" role="dialog" aria-modal="true"
-           aria-labelledby="fishLootTitle" aria-hidden="true">
+      <div
+        class="fishing-loot-modal"
+        id="fishLootModal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="fishLootTitle"
+        aria-hidden="true"
+      >
         <div class="fishing-loot-card">
-          <span class="fishing-loot-badge" id="fishLootBadge" hidden>{% trans %}Baru!{% endtrans %}</span>
+          <span class="fishing-loot-badge" id="fishLootBadge" hidden
+            >{% trans %}Baru!{% endtrans %}</span
+          >
           <div class="fishing-loot-icon" id="fishLootIcon"></div>
-          <h4 class="fishing-loot-title" id="fishLootTitle">{% trans %}Berhasil menangkap!{% endtrans %}</h4>
+          <h4 class="fishing-loot-title" id="fishLootTitle">
+            {% trans %}Berhasil menangkap!{% endtrans %}
+          </h4>
           <p class="fishing-loot-name" id="fishLootName"></p>
           <p class="fishing-loot-desc" id="fishLootDesc"></p>
 
           <div class="fishing-flag-banner" id="fishFlagBanner" hidden>
             <code id="fishFlagCode"></code>
-            <button type="button" class="fishing-copy-btn" id="fishCopyBtn">{% trans %}SALIN{% endtrans %}</button>
+            <button type="button" class="fishing-copy-btn" id="fishCopyBtn">
+              {% trans %}SALIN{% endtrans %}
+            </button>
           </div>
 
-          <button type="button" class="fishing-modal-close-btn" id="fishCloseModalBtn">
-            {% trans %}Lanjut Mancing{% endtrans %} <i class="fas fa-fish" aria-hidden="true"></i>
+          <button
+            type="button"
+            class="fishing-modal-close-btn"
+            id="fishCloseModalBtn"
+          >
+            {% trans %}Lanjut Mancing{% endtrans %}
+            <i class="fas fa-fish" aria-hidden="true"></i>
           </button>
         </div>
       </div>
 
       <noscript>
-        <p class="fishing-caption">{% trans %}Aktifkan JavaScript untuk memainkan mini game mancing.{% endtrans %}</p>
+        <p class="fishing-caption">
+          {% trans %}Aktifkan JavaScript untuk memainkan mini game mancing.{%
+          endtrans %}
+        </p>
       </noscript>
     </article>
 
-    {# Panel kanan: Papan Juara mini game Mancing Mania (Route XXI).
-       Menampilkan 10 pemancing terbaik secara langsung tanpa memerlukan login. #}
-    <article class="home-panel home-panel--leaderboard" x-data="HomeScoreboard" x-init="init()">
+    {# Panel kanan: Papan Juara mini game Mancing Mania (Route XXI). Menampilkan
+    10 pemancing terbaik secara langsung tanpa memerlukan login. #}
+    <article
+      class="home-panel home-panel--leaderboard"
+      x-data="HomeScoreboard"
+      x-init="init()"
+    >
       <header class="home-panel__head">
         <h3 class="home-panel__title">
           <i class="fas fa-trophy home-panel__trophy" aria-hidden="true"></i>
           {% trans %}Papan Juara Mancing{% endtrans %}
         </h3>
-        <span class="home-panel__sub">{% trans %}Top 10 Route XXI{% endtrans %}</span>
       </header>
 
       <div class="home-board" x-show="!loaded" aria-hidden="true">
         <div class="home-board__loading">
           <i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i>
-          <span class="visually-hidden">{% trans %}Memuat peringkat...{% endtrans %}</span>
+          <span class="visually-hidden"
+            >{% trans %}Memuat peringkat...{% endtrans %}</span
+          >
         </div>
       </div>
 
       <p class="home-board__empty" x-show="loaded && !rows.length" x-cloak>
-        {% trans %}Belum ada nelayan yang mencetak rekor. Lempar kailmu sekarang!{% endtrans %}
+        {% trans %}Belum ada nelayan yang mencetak rekor. Lempar kailmu
+        sekarang!{% endtrans %}
       </p>
 
       <ol class="home-board" x-show="loaded && rows.length" x-cloak>
         <template x-for="row in rows" :key="row.pos">
-          <li class="home-board__row" :class="{ 'home-board__row--self': row.is_self, 'home-board__row--top1': row.pos === 1, 'home-board__row--top2': row.pos === 2, 'home-board__row--top3': row.pos === 3 }">
-            <span class="home-board__pos" :class="'home-board__pos--' + (row.pos <= 3 ? row.pos : 'norm')" x-text="row.pos"></span>
+          <li
+            class="home-board__row"
+            :class="{ 'home-board__row--self': row.is_self, 'home-board__row--top1': row.pos === 1, 'home-board__row--top2': row.pos === 2, 'home-board__row--top3': row.pos === 3 }"
+          >
+            <span
+              class="home-board__pos"
+              :class="'home-board__pos--' + (row.pos <= 3 ? row.pos : 'norm')"
+              x-text="row.pos"
+            ></span>
             <div class="home-board__meta">
               <span class="home-board__name" x-text="row.name"></span>
-              <span class="home-board__tag" x-show="row.is_self" x-cloak>{% trans %}KAMU{% endtrans %}</span>
+              <span class="home-board__tag" x-show="row.is_self" x-cloak
+                >{% trans %}KAMU{% endtrans %}</span
+              >
             </div>
-            <span class="home-board__catches" :title="row.fish_count + ' tangkapan'">
+            <span
+              class="home-board__catches"
+              :title="row.fish_count + ' tangkapan'"
+            >
               <i class="fas fa-fish" aria-hidden="true"></i>
               <span x-text="row.fish_count"></span>
             </span>
@@ -231,9 +369,13 @@
         <div class="home-board__user-rank">
           <i class="fas fa-info-circle" aria-hidden="true"></i>
           <span>
-            {% trans %}Peringkat Kamu:{% endtrans %} <strong x-text="'#' + userRank.pos"></strong>
-            (<span x-text="formatNumber(userRank.score)"></span> PTS, <span x-text="userRank.fish_count"></span> {% trans %}ikan{% endtrans %})
-            — {% trans %}Ayo tangkap lebih banyak untuk masuk Top 10!{% endtrans %}
+            {% trans %}Peringkat Kamu:{% endtrans %}
+            <strong x-text="'#' + userRank.pos"></strong> (<span
+              x-text="formatNumber(userRank.score)"
+            ></span>
+            PTS, <span x-text="userRank.fish_count"></span> {% trans %}ikan{%
+            endtrans %}). {% trans %}Ayo tangkap lebih banyak untuk masuk Top
+            10!{% endtrans %}
           </span>
         </div>
       </template>
@@ -242,28 +384,27 @@
 </section>
 
 {# --------------------------------------------------------------------------
-   CARA BERMAIN — empat langkah
-   -------------------------------------------------------------------------- #}
+CARA BERMAIN
+-------------------------------------------------------------------------- #}
 <section class="container home-section">
   <p class="home-eyebrow">{% trans %}Panduan{% endtrans %}</p>
   <h2 class="home-heading">{% trans %}Cara Bermain{% endtrans %}</h2>
   <p class="home-lede">
-    {% trans %}Empat langkah mudah untuk memulai petualangan CTF-mu{% endtrans %}
+    {% trans %}Empat tahapan pelaksanaan kompetisi Capture The Flag TecFest
+    2026.{% endtrans %}
   </p>
 
   <ol class="home-steps">
-    {# Langkah 01 SENGAJA tidak mengikuti Figma. Figma menulis "Daftar Tim"
-       (membuat/bergabung tim sendiri), padahal keputusan panitia adalah
-       kredensial diberikan panitia. Kalau teksnya dibiarkan, peserta akan
-       mencari tombol daftar yang tidak pernah ada. #}
     <li class="home-step">
       <span class="home-step__num" aria-hidden="true">01</span>
       <span class="home-step__icon home-step__icon--blue" aria-hidden="true">
         <i class="fas fa-key"></i>
       </span>
-      <h3 class="home-step__title">{% trans %}Terima Kredensial{% endtrans %}</h3>
+      <h3 class="home-step__title">{% trans %}Akses Akun Tim{% endtrans %}</h3>
       <p class="home-step__text">
-        {% trans %}Terima kredensial tim dari panitia, lalu masuk menggunakan email yang terdaftar.{% endtrans %}
+        {% trans %}Kredensial akun dikirimkan panitia ke email ketua tim pada
+        H-2 kompetisi. Masuk ke platform menggunakan akun tersebut.{% endtrans
+        %}
       </p>
     </li>
 
@@ -274,7 +415,9 @@
       </span>
       <h3 class="home-step__title">{% trans %}Pilih Challenge{% endtrans %}</h3>
       <p class="home-step__text">
-        {% trans %}Buka halaman Challenges dan pilih tantangan yang ingin diselesaikan sesuai kemampuanmu.{% endtrans %}
+        {% trans %}Selesaikan challenge Jeopardy Style yang dibuka dalam dua
+        tahap yaitu Wave 1 pukul 10.00 WITA dan Wave 2 pukul 14.30 WITA.{%
+        endtrans %}
       </p>
     </li>
 
@@ -283,9 +426,13 @@
       <span class="home-step__icon home-step__icon--green" aria-hidden="true">
         <i class="fas fa-magnifying-glass"></i>
       </span>
-      <h3 class="home-step__title">{% trans %}Temukan Flag{% endtrans %}</h3>
+      <h3 class="home-step__title">
+        {% trans %}Submit Flag dan Solver{% endtrans %}
+      </h3>
       <p class="home-step__text">
-        {% trans %}Analisis challenge, eksplorasi sistem, dan temukan flag yang tersembunyi di dalamnya.{% endtrans %}
+        {% trans %}Temukan flag berformat TecFest26{...} lalu kirimkan bersama
+        file solver dan tautan chat AI yang valid untuk memperoleh poin.{%
+        endtrans %}
       </p>
     </li>
 
@@ -294,104 +441,199 @@
       <span class="home-step__icon home-step__icon--orange" aria-hidden="true">
         <i class="fas fa-trophy"></i>
       </span>
-      <h3 class="home-step__title">{% trans %}Kirim &amp; Dapatkan EXP{% endtrans %}</h3>
+      <h3 class="home-step__title">
+        {% trans %}Kumpulkan Write-up{% endtrans %}
+      </h3>
       <p class="home-step__text">
-        {% trans %}Submit flag yang benar untuk mendapatkan poin EXP dan menaikkan posisi tim di scoreboard!{% endtrans %}
+        {% trans %}Susun laporan write-up dalam satu dokumen dan kumpulkan
+        maksimal 24 jam setelah kompetisi berakhir pukul 19.00 WITA.{% endtrans
+        %}
       </p>
     </li>
   </ol>
 </section>
 
 {# --------------------------------------------------------------------------
-   PERATURAN KOMPETISI — Diselipkan di bawah Cara Bermain
-   -------------------------------------------------------------------------- #}
+PERATURAN KOMPETISI
+-------------------------------------------------------------------------- #}
 <section id="rules" class="container home-section home-rules">
-  <p class="home-eyebrow">{% trans %}Regulasi &amp; Etika{% endtrans %}</p>
+  <p class="home-eyebrow">{% trans %}Regulasi dan Etika{% endtrans %}</p>
   <h2 class="home-heading">{% trans %}Peraturan Kompetisi{% endtrans %}</h2>
   <p class="home-lede">
-    {% trans %}Patuhi seluruh peraturan demi terciptanya kompetisi yang adil, sportif, dan berintegritas.{% endtrans %}
+    {% trans %}Seluruh peserta wajib mematuhi regulasi resmi TecFest divisi
+    Cyber Security 2026.{% endtrans %}
   </p>
 
   <div class="home-rules__grid">
     <article class="home-rules__card">
       <div class="home-rules__header">
-        <span class="home-rules__badge home-rules__badge--blue" aria-hidden="true">
+        <span
+          class="home-rules__badge home-rules__badge--blue"
+          aria-hidden="true"
+        >
           <i class="fas fa-users"></i>
         </span>
-        <h3 class="home-rules__title">{% trans %}Peserta &amp; Tim{% endtrans %}</h3>
+        <h3 class="home-rules__title">
+          {% trans %}Ketentuan Tim{% endtrans %}
+        </h3>
       </div>
       <ul class="home-rules__list">
-        <li>{% trans %}Peserta adalah pelajar/mahasiswa yang terdaftar pada TecFest.{% endtrans %}</li>
-        <li>{% trans %}Setiap tim beranggotakan 3 orang. Susunan anggota tidak dapat diubah setelah kompetisi dimulai.{% endtrans %}</li>
-        <li>{% trans %}Kredensial akun diberikan oleh panitia. Satu akun mewakili satu tim dan dilarang berbagi akun.{% endtrans %}</li>
+        <li>
+          {% trans %}Peserta merupakan anggota aktif Kelompok Studi Technology
+          Artisan yang terdaftar dalam satu tim beranggotakan 1 hingga 3
+          orang.{% endtrans %}
+        </li>
+        <li>
+          {% trans %}Satu peserta dilarang terdaftar di lebih dari satu tim atau
+          mengikuti lebih dari satu divisi kompetisi TecFest.{% endtrans %}
+        </li>
+        <li>
+          {% trans %}Kredensial akun tim dikirimkan ke email ketua tim pada H-2
+          kompetisi dan dilarang dibagikan ke pihak di luar tim.{% endtrans %}
+        </li>
+        <li>
+          {% trans %}Setiap peserta wajib memiliki akun Discord untuk memantau
+          pengumuman dan membuka open ticket jika ada kendala.{% endtrans %}
+        </li>
       </ul>
     </article>
 
     <article class="home-rules__card">
       <div class="home-rules__header">
-        <span class="home-rules__badge home-rules__badge--gold" aria-hidden="true">
+        <span
+          class="home-rules__badge home-rules__badge--gold"
+          aria-hidden="true"
+        >
           <i class="fas fa-flag"></i>
         </span>
-        <h3 class="home-rules__title">{% trans %}Format Flag &amp; Submit{% endtrans %}</h3>
+        <h3 class="home-rules__title">
+          {% trans %}Format Flag dan Solver{% endtrans %}
+        </h3>
       </div>
       <ul class="home-rules__list">
-        <li>{% trans %}Format flag adalah <code>tecart{...}</code> dan bersifat <strong>case-sensitive</strong>.{% endtrans %}</li>
-        <li>{% trans %}Field <strong>AI Source</strong> dan <strong>Solver / Script</strong> wajib diisi saat pengumpulan flag.{% endtrans %}</li>
-        <li>{% trans %}Poin diberikan saat flag valid pertama kali dikirim. Duplikasi submit tidak menambah poin.{% endtrans %}</li>
+        <li>
+          {% trans %}Format flag resmi adalah <code>TecFest26{...}</code> dan
+          bersifat <strong>case-sensitive</strong>.{% endtrans %}
+        </li>
+        <li>
+          {% trans %}Setiap pengiriman flag wajib menyertakan solver atau bukti
+          langkah penyelesaian yang dapat diverifikasi.{% endtrans %}
+        </li>
+        <li>
+          {% trans %}Jika menggunakan AI, sertakan tautan percakapan chat AI
+          dengan format penamaan ID Tim _ Nama Challenge.{% endtrans %}
+        </li>
+        <li>
+          {% trans %}Sistem penilaian menggunakan dynamic snapshot scoring dan
+          poin langsung tercatat saat flag valid pertama kali dikirim.{%
+          endtrans %}
+        </li>
       </ul>
     </article>
 
     <article class="home-rules__card">
       <div class="home-rules__header">
-        <span class="home-rules__badge home-rules__badge--danger" aria-hidden="true">
+        <span
+          class="home-rules__badge home-rules__badge--danger"
+          aria-hidden="true"
+        >
           <i class="fas fa-ban"></i>
         </span>
-        <h3 class="home-rules__title">{% trans %}Larangan Fairplay{% endtrans %}</h3>
+        <h3 class="home-rules__title">
+          {% trans %}Batasan AI dan Fairplay{% endtrans %}
+        </h3>
       </div>
       <ul class="home-rules__list">
-        <li>{% trans %}Dilarang keras menyerang infrastruktur penyelenggara, server scoring, atau jaringan platform.{% endtrans %}</li>
-        <li>{% trans %}Dilarang menyerang, merusak, atau mengakses data milik tim peserta lain.{% endtrans %}</li>
-        <li>{% trans %}Dilarang berbagi flag, solver script, bocoran jawaban, atau writeup selama kompetisi berlangsung.{% endtrans %}</li>
-        <li>{% trans %}Dilarang brute-force, DoS/DDoS, atau pemindaian massal otomatis terhadap platform lomba.{% endtrans %}</li>
+        <li>
+          {% trans %}Penggunaan AI hanya diizinkan melalui model web whitelist
+          yaitu ChatGPT GPT-5.6 Instant, Claude Sonnet 5.5, Gemini 3.8 Flash,
+          dan DeepSeek-V3.2.{% endtrans %}
+        </li>
+        <li>
+          {% trans %}Dilarang menggunakan AI agent otomatis, local LLM, coding
+          assistant IDE, browser extension, maupun akses langsung ke target
+          challenge.{% endtrans %}
+        </li>
+        <li>
+          {% trans %}Dilarang bekerja sama antar-tim, berbagi flag, membocorkan
+          solver, atau membagikan write-up selama kompetisi berlangsung.{%
+          endtrans %}
+        </li>
+        <li>
+          {% trans %}Dilarang melakukan brute force, denial of service, scanning
+          massal, atau serangan terhadap server dan infrastruktur kompetisi.{%
+          endtrans %}
+        </li>
       </ul>
     </article>
 
     <article class="home-rules__card">
       <div class="home-rules__header">
-        <span class="home-rules__badge home-rules__badge--green" aria-hidden="true">
+        <span
+          class="home-rules__badge home-rules__badge--green"
+          aria-hidden="true"
+        >
           <i class="fas fa-scale-balanced"></i>
         </span>
-        <h3 class="home-rules__title">{% trans %}Papan Skor &amp; Sanksi{% endtrans %}</h3>
+        <h3 class="home-rules__title">
+          {% trans %}Penilaian dan Sanksi{% endtrans %}
+        </h3>
       </div>
       <ul class="home-rules__list">
-        <li>{% trans %}Papan skor akan <strong>dibekukan (freeze)</strong> menjelang akhir kompetisi.{% endtrans %}</li>
-        <li>{% trans %}Panitia berhak mengurangi poin hingga <strong>diskualifikasi langsung</strong> bagi pelanggar aturan.{% endtrans %}</li>
-        <li>{% trans %}Kendala teknis atau indikasi kecurangan wajib dilaporkan melalui kanal panitia resmi.{% endtrans %}</li>
+        <li>
+          {% trans %}Papan skor dibekukan (freeze) pada pukul 18.00 WITA dan
+          kompetisi selesai pada pukul 19.00 WITA.{% endtrans %}
+        </li>
+        <li>
+          {% trans %}Nilai akhir ditentukan dari akumulasi 70% poin kompetisi
+          dan 30% penilaian dokumen write-up.{% endtrans %}
+        </li>
+        <li>
+          {% trans %}Dokumen write-up wajib dikumpulkan dalam waktu maksimal 24
+          jam setelah kompetisi berakhir pukul 19.00 WITA.{% endtrans %}
+        </li>
+        <li>
+          {% trans %}Pelanggaran aturan, pemalsuan bukti solver, atau
+          keterlambatan respon klarifikasi lebih dari 30 menit berakibat
+          diskualifikasi langsung.{% endtrans %}
+        </li>
       </ul>
     </article>
   </div>
 </section>
 
 {# --------------------------------------------------------------------------
-   Penutup
-   -------------------------------------------------------------------------- #}
+Penutup
+-------------------------------------------------------------------------- #}
 <section class="container home-section">
   <div class="home-closing">
     <span class="home-closing__icon" aria-hidden="true">
-      <img src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/bird.png') }}"
-           alt="" width="1143" height="792" loading="lazy">
+      <img
+        src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/bird.png') }}"
+        alt=""
+        width="1143"
+        height="792"
+        loading="lazy"
+      />
     </span>
 
     <div class="home-closing__body">
-      <h2 class="home-closing__title">{% trans %}Selamat Berkompetisi!{% endtrans %}</h2>
+      <h2 class="home-closing__title">
+        {% trans %}Selamat Berkompetisi!{% endtrans %}
+      </h2>
       <p class="home-closing__text">
-        {% trans %}Tetap sportif, hormati peserta lain, dan gunakan kemampuanmu secara etis. Serangan di luar lingkup challenge tidak diperbolehkan.{% endtrans %}
+        {% trans %}Selamat Berjuang! Sukses!.{% endtrans %}
       </p>
     </div>
 
     <span class="home-closing__ghost" aria-hidden="true">
-      <img src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/route2.png') }}"
-           alt="" width="286" height="411" loading="lazy">
+      <img
+        src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/route2.png') }}"
+        alt=""
+        width="286"
+        height="411"
+        loading="lazy"
+      />
     </span>
   </div>
 </section>
