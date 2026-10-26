@@ -2682,6 +2682,10 @@ table.pixel-table a:hover {
   margin: 2px 0 0 0;
 }
 
+[data-theme="dark"] .tecart-capture__hint {
+  color: #a8988a;
+}
+
 .tecart-capture__text.is-invalid {
   border-color: #d94534 !important;
   background-color: #fff5f5 !important;

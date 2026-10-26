@@ -790,12 +790,15 @@ def _inject_capture_fields(source, challenge=None):
         + label_ai
         + '<input class="tecart-capture__text" id="tecart-ai-source" type="text" '
         'name="ai_source" maxlength="4096" autocomplete="off" '
-        'placeholder="https://...">'
+        'placeholder="https://... (link percakapan AI kamu)">'
+        + '<p class="tecart-capture__hint">'
+        "Jika tidak menggunakan AI, lampirkan link referensi / yang relevan"
+        "</p>"
         + label_file
         + '<input class="tecart-capture__file" id="tecart-solver-file" type="file" '
         'name="solver_file">'
         + '<p class="tecart-capture__hint">'
-        "…lampirkan berkas solver/script dan sumber AI yang dipakai."
+        "Jika tidak menggunakan solver/script, Lampirkan Screenshot saat mendapatkan Flag!"
         "</p>"
         + "</div>"
     )
