@@ -1,84 +1,114 @@
-# Project: Tecart CTFd Theme Visual Overhaul & Harmonization
+# Project: TecFest CyberSecurity 2026 CTFd Platform Architecture
 
-## Architecture
-The "tecart" theme for CTFd 3.8.8 implements a retro pixel-art aesthetic based on Figma file `mK7R7Z0Ip9t0sQgidwWsUn` (Main Page `0:1`, Assets Canvas `37:1239`).
-It uses a 4-tier Jinja2 template inheritance model to avoid ChoiceLoader recursion:
-`page templates -> layout.html (or auth_layout.html) -> core_base.html -> HTML document`.
-Design tokens are centralized in `tokens.css` with local fonts in `fonts.css` (`Press Start 2P` for retro headings/accents and `Nunito` for content).
-Client-side interactivity is handled by Alpine.js 3, Bootstrap 5, and custom theme scripts (`theme.js`, `scoreboard-pager.js`, `home-scoreboard.js`).
+## 1. Architectural Overview
+Platform kompetisi Capture The Flag (CTF) **TecFest CyberSecurity 2026** dibangun di atas mesin CTFd v3.8.8 dengan tema kustom retro pixel art (**TecArt**). Desain visual mengacu pada spesifikasi Figma TecFest dengan penyesuaian fungsional tingkat lanjut.
 
-## Feature Inventory
-| # | Feature | Description | Milestone | Source |
-|---|---------|-------------|-----------|--------|
-| 1 | Asset Extraction & Keying | Extract discrete SVG/PNG assets from canvas `37:1239` (buttons `37:1247`/`37:1249`, icons `37:1252`, mascots, tilesets) and key solid `#686868` backdrops | M1 | Figma Canvas `37:1239`, R2 |
-| 2 | CSS Design Tokens & Typography | Harmonize palette (`#FAE995`, `#E6A700`, `#825633`, `#4D3D33`, `#A06A3F`, `#93E281`), hard pixel drop shadows (`3px 3px 0 #4D3D33` / `#000000`), border weights (`2.67px`), fonts (`Press Start 2P`, `Nunito`) | M1 | Figma `39:1307`, R1, R2 |
-| 3 | Navbar & Navigation Bar | Responsive fixed-top navbar (`[49:626]`, `[60:132]`), logo, custom Figma menu icons (`[37:1252]`), status indicator, profile menu dropdown (`[60:128]`, `[37:1183]`) | M1 | Figma `49:626`, `60:128`, R1 |
-| 4 | Base Layout & Global Shell | `core_base.html`, `layout.html`, `base.html`, `components/footer.html`, footer strip, notification snackbar, freeze banner | M1 | R1, R3, Codebase Survey |
-| 5 | Home / Landing Page | Hero section (`[3:3]`), CTA buttons, 8-layer parallax backgrounds, mascot characters (`character-1.png`, `character-2.png`), featured top 5 rankings (`home-scoreboard.js`) | M2 | Figma `3:3`, R1 |
-| 6 | Challenges Grid & Category Filter | Category tabs, search and filter container (`[113:361]`), challenge cards, solve status indicators, points badge | M3 | Figma `86:102`, `113:361`, R1 |
-| 7 | Challenge Detail Modal | Interactive challenge modal (`[113:347]`), modal top header banner image, description, hints, flag input, submit button | M3 | Figma `113:347`, R1, R3 |
-| 8 | `tecart_capture` CSRF Nonce Fix | Add `nonce` and `CSRF-Token` header in `tecart_capture/assets/js/view.js` to prevent HTTP 403 on flag submissions | M3 | R3, Functional Survey Defect |
-| 9 | Scoreboard & Rankings Podium | Hall of fame podium top 3 (`[78:493]`), score table, pagination controls (`scoreboard-pager.js`, 12/page), graph mount container, footer strip (`[104:224]`) | M4 | Figma `78:493`, `104:224`, R1 |
-| 10 | Users & Teams Roster Listings | Roster tables in `users/users.html` and `teams/teams.html`, search inputs, pagination, retro wood borders | M5 | Figma `60:137`, `108:2710`, R1 |
-| 11 | Dedicated User Profile View | New `users/public.html` template matching Figma `[60:137]` (retro user card, solves table, award badges, radar chart container) | M5 | Figma `60:137`, R1 |
-| 12 | Dedicated Team Profile View | New `teams/public.html` template matching Figma `[108:2710]` (team card, member list, captain indicator, solves breakdown) | M5 | Figma `108:2710`, R1 |
-| 13 | Dedicated Notifications View | New `templates/notifications.html` template matching Figma `[106:1721]` (parchment feed, bell icon, timestamps) | M5 | Figma `106:1721`, R1 |
-| 14 | Authentication Pages | Centered retro parchment cards (`[122:115]`, `[118:1299]`, `[122:118]`) for Login, Register, and Reset Password, inputs, password reveal toggle, CSRF nonce integrity | M6 | Figma `122:115`, `118:1299`, R1, R3 |
-| 15 | E2E Testing Suite & Hardening | Requirement-driven test suite (Tiers 1-4: AST, contract, Playwright E2E) + Tier 5 adversarial coverage hardening | M7 & Test Track | R1, R2, R3, Testing Track |
+### Model Pewarisan Template (Template Inheritance)
+Untuk mencegah rekursi ChoiceLoader pada CTFd dengan `THEME_FALLBACK=true`, arsitektur template Jinja2 menggunakan model 4 lapis satu arah:
+1. `base.html`: Titik masuk utama CTFd yang melakukan extends ke `layout.html`.
+2. `layout.html` (atau `auth_layout.html`): Memuat aset CSS (`tokens.css`, `theme.css`) dan skrip runtime (`page.js`, `theme.js`). Melakukan extends ke `core_base.html`.
+3. `core_base.html`: Struktur pondasi HTML (head, meta, switcher tema, navbar, spanduk pembekuan skor, kontainer snackbar, modal notifikasi, dan wrapper SSE).
+4. Template Halaman Spesifik (`challenges.html`, `scoreboard.html`, `components/home.html`, dll.): Me-render konten unik ke dalam blok Jinja2 (`{% block content %}`).
 
-## Milestones
-| # | Name | Scope | Dependencies | Status |
-|---|------|-------|-------------|--------|
-| M1 | Design Tokens, Asset Pipeline & Global Shell | Features 1, 2, 3, 4 | none | PLANNED |
-| M2 | Home / Landing Page | Feature 5 | M1 | PLANNED |
-| M3 | Challenges, Detail Modal & CSRF Fix | Features 6, 7, 8 | M1 | PLANNED |
-| M4 | Scoreboard & Rankings | Feature 9 | M1 | PLANNED |
-| M5 | Users, Teams & Notifications Views | Features 10, 11, 12, 13 | M1 | PLANNED |
-| M6 | Authentication Pages | Feature 14 | M1 | PLANNED |
-| M7 | Final E2E Theme Verification & Hardening | Feature 15 (Phase 1: 100% E2E test pass; Phase 2: Tier 5 hardening) | M1-M6, TEST_READY.md | PLANNED |
+### Arsitektur Push Notifikasi Real-Time (Smart Deferred SSE)
+Untuk mengatasi kendala bawaan peramban (Chrome, Edge, Firefox) di mana koneksi streaming SSE membuat tab peramban berputar (*loading spinner*) tanpa henti dan berpotensi menyebabkan hang saat navigasi:
+- **Proxy `DeferredEventSource`**: Objek `window.EventSource` dibungkus dengan wrapper cerdas di `<head>`.
+- **Penundaan Koneksi**: Koneksi jaringan aktual ke endpoint `/events` baru dieksekusi 500ms setelah event `window.onload` selesai sempurna. Tab peramban tetap idle dan tidak pernah loading berputar.
+- **Isolasi Pengguna Tamu**: Pengguna yang belum login (`!window.init.userId`) dicegah membuka koneksi ke `/events`, menghindari perulangan error 302 redirect.
+- **Pembersihan Bersih Saat Navigasi**: Event listener `beforeunload` dan `pagehide` secara otomatis memutus koneksi streaming sebelum proses navigasi dimulai, memastikan perpindahan halaman berlangsung sekejap (0.16 detik).
 
-## Interface Contracts
-### Global Design Tokens & Typography ↔ Templates
-- Stylesheet URL helper: `{{ url_for('views.themes_beta', theme='tecart', path='css/tokens.css') }}`
-- Display font family: `var(--font-display)` -> `"Press Start 2P", monospace`
-- Body font family: `var(--font-body)` -> `"Nunito", sans-serif`
-- Pixel border token: `border: var(--bw, 3px) solid var(--c-border, #4d3d33)`
-- Hard drop shadow token: `box-shadow: 3px 3px 0 var(--c-shadow, #4d3d33)` (or `#000000`)
-- Primary button class: `.btn--primary` (Fill `#4C85AB`, stroke `#000000 wt=2.67px`, drop shadow `3px 3px 0 #000000`)
-- Secondary button class: `.btn--secondary` (Fill `#F6E6CC`, stroke `#7D6B5E wt=2.67px`, drop shadow `3px 3px 0 #4D3D33`)
+---
 
-### Template Inheritance & Context Variables
-- `layout.html` extends `core_base.html`
-- Base pages extend `layout.html`
-- Auth pages extend `auth_layout.html` (which extends `layout.html`)
-- All POST forms must render `{{ form.nonce() }}` or `<input type="hidden" name="nonce" value="{{ Session.nonce }}">`
-- Scripts requiring `alpine:init` (`scoreboard-pager.js`, `home-scoreboard.js`) must be included as synchronous scripts before Vite's `{{ Assets.js(...) }}`
+## 2. Inventaris Fitur dan Status Milestone
 
-### Challenges & `tecart_capture` Submission Contract
-- Modal container ID: `#challenge-window`
-- Flag input ID: `#challenge-input`
-- Submit button ID: `#challenge-submit`
-- Submission endpoint: `POST /api/v1/challenges/attempt`
-- For multipart submissions in `tecart_capture/assets/js/view.js`, `form.append("nonce", window.init.csrfNonce)` and header `CSRF-Token` are mandatory.
+| # | Fitur | Deskripsi | Milestone | Status |
+|---|---|---|:---:|:---:|
+| 1 | Asset Extraction & Keying | Ekstraksi aset grafis SVG/PNG pixel art (tombol, ikon, maskot, tileset pedesaan). | M1 | SELESAI |
+| 2 | CSS Design Tokens & Typography | Palet warna retro, bayangan jatuh solid pixel (`3px 3px 0`), font lokal Silkscreen dan Nunito. | M1 | SELESAI |
+| 3 | Navbar & Navigation Header | Navbar kayu retro responsif, logo TECFEST, tombol audio BGM, saklar tema siang/malam, counter notifikasi. | M1 | SELESAI |
+| 4 | Base Layout & Global Shell | Fondasi `core_base.html`, `layout.html`, `components/footer.html`, spanduk pembekuan papan skor. | M1 | SELESAI |
+| 5 | Home / Landing Page | Parallax hero section, Route XXI mini game mancing mania, panduan bermain, dan peraturan kompetisi. | M2 | SELESAI |
+| 6 | Challenges Grid & Category Filter | Kartu tantangan pixel, filter kategori, status solve, indikator poin. | M3 | SELESAI |
+| 7 | Challenge Detail Modal & Submission | Modal rilis tantangan retro, input flag, deskripsi soal, dan attachment berkas. | M3 | SELESAI |
+| 8 | Submission Integrity (`tecart_capture`) | Validasi submission dengan tautan obrolan AI (`ai_source`) dan unggah skrip solver (`solver_file`). | M3 | SELESAI |
+| 9 | Scoreboard Dua Mode | Grafik garis interaktif time-series (**Progress Tim**) dan podium juara (**Podium**). | M4 | SELESAI |
+| 10 | Users & Teams Roster | Tabel retro daftar peserta dan tim dengan pagination dan fitur pencarian. | M5 | SELESAI |
+| 11 | Dedicated User & Team Profiles | Halaman profil individu dan tim lengkap dengan rincian perolehan bendera. | M5 | SELESAI |
+| 12 | Dedicated Notifications Feed | Halaman `/notifications` dengan kartu retro perkamen, stempel waktu, dan ikon pengeras suara. | M5 | SELESAI |
+| 13 | Authentication Views | Halaman Login, Register, dan Reset Password dengan toggle intip kata sandi. | M6 | SELESAI |
+| 14 | E2E Testing Suite & Hardening | Master test runner (Tier 1 AST, Tier 2 Kontrak HTTP/DOM, Tier 3 & 4 Playwright E2E). | M7 | SELESAI |
+| 15 | Real-Time Push Notifikasi (SSE) | Push notifikasi Toast dan Modal Alert live dengan Smart Deferred EventSource. | M8 | SELESAI |
+| 16 | Freeze Leaderboard System | Spanduk pixel biru dan penguncian skor publik saat waktu freeze tiba. | M8 | SELESAI |
+| 17 | Pemutar Audio BGM Berkelanjutan | Musik latar 8-bit chiptune yang terus berputar mulus melintasi navigasi halaman. | M8 | SELESAI |
 
-## Code Layout
-- Templates: `CTFd/themes/tecart/templates/`
-  - `base.html`, `layout.html`, `core_base.html`, `core_page.html`, `page.html`, `auth_layout.html`
-  - `login.html`, `register.html`, `reset_password.html`
-  - `challenges.html`, `challenge.html`
-  - `scoreboard.html`
-  - `notifications.html` (new)
-  - `components/`: `navbar.html`, `footer.html`, `home.html`, `page_head.html`, `freeze_banner.html`
-  - `users/`: `users.html`, `public.html` (new)
-  - `teams/`: `teams.html`, `public.html` (new)
-- Stylesheets: `CTFd/themes/tecart/static/css/`
-  - `tokens.css`, `fonts.css`, `theme.css`
-- Scripts: `CTFd/themes/tecart/static/js/`
-  - `theme.js`, `scoreboard-pager.js`, `home-scoreboard.js`
-- Graphic Assets: `CTFd/themes/tecart/static/img/`
-  - `buttons/`, `icons/`, `decorations/`, `parallax/`
-- Tooling: `tools/`
-  - `figma_client.py`, `key_background.py`
-- Plugins: `.ctfd-upstream/CTFd/plugins/tecart_capture/assets/js/view.js`
-- Tests: `tests/`
-  - `tests/e2e/test_theme_e2e.py`, `tools/verify_templates_ast.py`, `tools/test_theme_contracts.py`
+---
+
+## 3. Kontrak Antarmuka (Interface Contracts)
+
+### Kontrak Token Desain Global
+- Variabel Font Judul: `var(--font-pixel, 'Silkscreen', monospace)`
+- Variabel Font Konten: `var(--font-body, system-ui, sans-serif)`
+- Border Pixel: `border: 3px solid var(--border-dark, #2b1f1d)`
+- Bayangan Jatuh Pixel: `box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35)`
+
+### Kontrak Push Notifikasi Real-Time
+- Endpoint Streaming: `GET /events` (MIME: `text/event-stream`)
+- Event Router di Klien:
+  - Event `notification` dengan `type="toast"`: Menampilkan toast di pojok kanan bawah (`[x-ref="toast"]`).
+  - Event `notification` dengan `type="alert"`: Menampilkan modal dialog di tengah layar (`[x-ref="modal"]`).
+  - Event `notification` dengan `type="background"`: Memperbarui counter badge lonceng tanpa menampilkan pop-up visual.
+- Audio Notifikasi: `/themes/core/static/sounds/notification.mp3`.
+
+### Kontrak Papan Skor (Dual View)
+- Kontainer Tombol Pengalih: `.board-switch-pill`
+  - Tombol Progress Tim: `.board-switch-btn` dengan teks `Progress Tim` (menampilkan `#score-graph`).
+  - Tombol Podium: `.board-switch-btn` dengan teks `Podium` (menampilkan kontainer podium juara).
+- State Alpine.js: Mengatur visibilitas via variabel reaktif `showGraph` (`true` untuk Progress Tim, `false` untuk Podium).
+
+### Kontrak Pembekuan Skor (Freeze Banner)
+- Kondisi: Dihitung di sisi server oleh plugin `tecart_extras` melalui context processor `scoreboard_frozen`.
+- Spanduk: Elemen `.freeze-banner` disuntikkan langsung di bawah navbar pada `core_base.html` sehingga aktif otomatis di seluruh halaman.
+
+### Kontrak Submission Tantangan (`tecart_capture`)
+- ID Jendela Modal: `#challenge-window`
+- ID Input Flag: `#challenge-input`
+- ID Tombol Submit: `#challenge-submit`
+- Header CSRF Wajib: `CSRF-Token` dan nilai nonce formulir.
+- Payload Tambahan: Field teks `ai_source` dan file binary `solver_file`.
+
+---
+
+## 4. Tata Letak Berkas Kode Utama
+
+```text
+CTFd/
+├── plugins/
+│   ├── tecart_capture/
+│   │   ├── __init__.py             # Definisi model database submission kustom
+│   │   └── assets/js/view.js       # Handler submit multipart di sisi klien
+│   └── tecart_extras/
+│       └── __init__.py             # Context processor Jinja2 dan handler freeze skor
+└── themes/
+    └── tecart/
+        ├── static/
+        │   ├── css/
+        │   │   ├── tokens.css      # Variabel warna, tipografi, dan spasi
+        │   │   ├── fonts.css       # Definisi font lokal Silkscreen dan Nunito
+        │   │   └── theme.css       # Gaya komponen spesifik tema retro
+        │   ├── js/
+        │   │   ├── theme.js        # Utilitas umum navbar, tema, dan audio
+        │   │   ├── fishing-game.js # Mesin mini game mancing mania
+        │   │   └── home-scoreboard.js # Komponen leaderboard beranda
+        │   └── sounds/             # Berkas audio efek suara dan musik 8-bit
+        └── templates/
+            ├── core_base.html      # Pondasi dokumen HTML dan wrapper SSE
+            ├── layout.html         # Penghubung CSS dan skrip utama
+            ├── challenges.html     # Kisi-kisi daftar tantangan
+            ├── scoreboard.html     # Papan skor dua mode (Progress Tim & Podium)
+            ├── notifications.html  # Halaman arsip notifikasi retro
+            └── components/
+                ├── navbar.html     # Bar navigasi kayu
+                ├── footer.html     # Footer dua kolom
+                ├── home.html       # Konten beranda dan mini game
+                └── freeze_banner.html # Spanduk status pembekuan skor
+```
