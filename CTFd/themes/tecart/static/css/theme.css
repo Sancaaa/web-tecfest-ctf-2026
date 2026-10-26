@@ -1752,6 +1752,93 @@ a.board-pager__btn {
   padding: var(--sp-13) 0;
 }
 
+/* ==========================================================================
+   TECART - Scoreboard View Switcher (Time Series vs Podium)
+   ========================================================================== */
+.board-switch-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.board-switch-pill {
+  display: inline-flex;
+  background-color: var(--c-page-alt);
+  border: 2.5px solid var(--c-border);
+  border-radius: 12px;
+  padding: 4px;
+  box-shadow: 2px 2px 0 var(--c-border);
+  gap: 4px;
+}
+
+.board-switch-btn {
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  padding: 10px 20px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--c-text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.board-switch-btn:hover {
+  color: var(--c-wood);
+  background-color: rgba(154, 99, 55, 0.12);
+}
+
+.board-switch-btn.is-active {
+  background-color: var(--c-wood);
+  color: var(--c-text-on-wood);
+  border-color: var(--c-border);
+  box-shadow: 2px 2px 0 rgba(77, 61, 51, 0.25);
+}
+
+@media (max-width: 575.98px) {
+  .board-switch-pill {
+    width: 100%;
+    display: flex;
+  }
+  .board-switch-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 10px 8px;
+    font-size: 9.5px;
+    gap: 6px;
+    white-space: nowrap;
+  }
+}
+
+/* Panel Grafik Time Series di Scoreboard */
+.board-graph-panel {
+  padding: 28px 32px !important;
+  margin-bottom: 28px !important;
+}
+
+@media (max-width: 767.98px) {
+  .board-graph-panel {
+    padding: 20px 16px !important;
+    margin-bottom: 20px !important;
+  }
+}
+
+.board-graph-canvas-wrap {
+  background-color: #fdfbf7;
+  border: 2px solid var(--c-border);
+  border-radius: 10px;
+  box-shadow: 2px 2px 0 rgba(77, 61, 51, 0.18);
+  padding: 14px 10px 10px;
+  overflow: hidden;
+  position: relative;
+}
+
 @media (max-width: 767.98px) {
   .board-list__items {
     grid-template-columns: 1fr;
@@ -5927,4 +6014,38 @@ textarea.settings-input {
   border-color: #0e1018 !important;
   box-shadow: 3px 3px 0 #0e1018 !important;
   color: #f3f0e8 !important;
+}
+
+[data-theme="dark"] .board-switch-pill {
+  background-color: #171a2a;
+  border-color: #343c5c;
+  box-shadow: 2px 2px 0 #0d0f1a;
+}
+
+[data-theme="dark"] .board-switch-btn {
+  color: #c4c9dc;
+}
+
+[data-theme="dark"] .board-switch-btn:hover {
+  color: #f5b942;
+  background-color: rgba(245, 185, 66, 0.12);
+}
+
+[data-theme="dark"] .board-switch-btn.is-active {
+  background-color: #f5b942;
+  color: #161826;
+  border-color: #0d0f1a;
+  box-shadow: 2px 2px 0 #0d0f1a;
+}
+
+[data-theme="dark"] .board-graph-panel {
+  background-color: #1a1d2e !important;
+  border-color: #343c5c !important;
+  box-shadow: 4px 4px 0 #0d0f1a !important;
+}
+
+[data-theme="dark"] .board-graph-canvas-wrap {
+  background-color: #fdfbf7;
+  border-color: #343c5c;
+  box-shadow: 2px 2px 0 #0a0c14;
 }

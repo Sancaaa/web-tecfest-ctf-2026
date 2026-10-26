@@ -26,11 +26,6 @@
   <div class="container board-page">
     {% include "components/errors.html" %}
 
-    {# Grafik ECharts core: disembunyikan, bukan dihapus (lihat catatan atas). #}
-    <div id="score-graph" class="d-none" aria-hidden="true"
-         x-data="ScoreboardDetail" x-ref="scoregraph"
-         @bracket-change.window="activeBracket=$event.detail; update();"></div>
-
     <div id="scoreboard" x-data="ScoreboardList">
 
       {# --- Filter bracket, hanya bila CTF memakai bracket ---------------- #}
@@ -50,38 +45,88 @@
         </nav>
       </template>
 
-      {# --- Hall of Fame: tiga besar ---------------------------------------- #}
-      <section class="hall" x-show="standings.length" x-data="ScoreboardPager">
-        <h2 class="hall__title">
-          <span class="hall__star" aria-hidden="true">&#9733;</span>
-          {% trans %}Hall of Fame{% endtrans %}
-          <span class="hall__star" aria-hidden="true">&#9733;</span>
-        </h2>
+      {# --- Switcher Tampilan: Grafik Garis Waktu vs Podium Juara (Opsi 2) --- #}
+      <div class="board-view-switch-container"
+           x-show="standings.length"
+           x-data="{
+             viewMode: localStorage.getItem('tecart-scoreboard-view') || 'graph',
+             setMode(mode) {
+               this.viewMode = mode;
+               try { localStorage.setItem('tecart-scoreboard-view', mode); } catch (e) {}
+               if (mode === 'graph') {
+                 this.$nextTick(() => { window.dispatchEvent(new Event('resize')); });
+                 setTimeout(() => { window.dispatchEvent(new Event('resize')); }, 80);
+               }
+             }
+           }">
 
-        {# Urutan tampil 2 - 1 - 3 supaya juara satu di tengah, seperti Figma #}
-        <ol class="hall__podium">
-          <template x-for="place in [1, 0, 2]" :key="place">
-            <li class="hall__slot" :class="`hall__slot--${place + 1}`"
-                x-show="ranked.length > place">
-              <template x-if="ranked.length > place">
-                <div class="hall__entry">
-                  <span class="hall__crown" aria-hidden="true">
-                    <i class="fas fa-crown"></i>
-                  </span>
-                  <span class="hall__name" x-text="ranked[place] && ranked[place].name"></span>
-                  <span class="hall__score">
-                    <span x-text="ranked[place] && ranked[place].score"></span>
-                    <small>pts</small>
-                  </span>
-                  <span class="hall__plinth">
-                    <span class="hall__rank" x-text="place + 1"></span>
-                  </span>
-                </div>
+        <div class="board-switch-wrap mb-4">
+          <div class="board-switch-pill" role="tablist" aria-label="{% trans %}Tampilan Scoreboard{% endtrans %}">
+            <button type="button" class="board-switch-btn"
+                    :class="{'is-active': viewMode === 'graph'}"
+                    @click="setMode('graph')"
+                    role="tab"
+                    :aria-selected="viewMode === 'graph'">
+              <i class="fas fa-chart-line me-1 me-sm-2" aria-hidden="true"></i>
+              <span>{% trans %}Progress Tim{% endtrans %}</span>
+            </button>
+            <button type="button" class="board-switch-btn"
+                    :class="{'is-active': viewMode === 'podium'}"
+                    @click="setMode('podium')"
+                    role="tab"
+                    :aria-selected="viewMode === 'podium'">
+              <i class="fas fa-trophy me-1 me-sm-2" aria-hidden="true"></i>
+              <span>{% trans %}Podium{% endtrans %}</span>
+            </button>
+          </div>
+        </div>
+
+        {# --- Tampilan 1: Progress Tim (Top 10) --- #}
+        <div class="pixel-panel profile-panel board-graph-panel mb-4" x-show="viewMode === 'graph'">
+          <div class="board-graph-canvas-wrap">
+            <div id="score-graph" class="w-100" style="min-height: 400px;"
+                 x-data="ScoreboardDetail" x-ref="scoregraph"
+                 @bracket-change.window="activeBracket=$event.detail; update();">
+            </div>
+          </div>
+        </div>
+
+        {# --- Tampilan 2: Hall of Fame (Podium Juara) --- #}
+        <div x-show="viewMode === 'podium'">
+          <section class="hall" x-data="ScoreboardPager">
+            <h2 class="hall__title">
+              <span class="hall__star" aria-hidden="true">&#9733;</span>
+              {% trans %}Hall of Fame{% endtrans %}
+              <span class="hall__star" aria-hidden="true">&#9733;</span>
+            </h2>
+
+            {# Urutan tampil 2 - 1 - 3 supaya juara satu di tengah, seperti Figma #}
+            <ol class="hall__podium">
+              <template x-for="place in [1, 0, 2]" :key="place">
+                <li class="hall__slot" :class="`hall__slot--${place + 1}`"
+                    x-show="ranked.length > place">
+                  <template x-if="ranked.length > place">
+                    <div class="hall__entry">
+                      <span class="hall__crown" aria-hidden="true">
+                        <i class="fas fa-crown"></i>
+                      </span>
+                      <span class="hall__name" x-text="ranked[place] && ranked[place].name"></span>
+                      <span class="hall__score">
+                        <span x-text="ranked[place] && ranked[place].score"></span>
+                        <small>pts</small>
+                      </span>
+                      <span class="hall__plinth">
+                        <span class="hall__rank" x-text="place + 1"></span>
+                      </span>
+                    </div>
+                  </template>
+                </li>
               </template>
-            </li>
-          </template>
-        </ol>
-      </section>
+            </ol>
+          </section>
+        </div>
+
+      </div>
 
       {# --- Daftar lengkap, dua kolom, berpaginasi -------------------------- #}
       <section class="board-list" x-show="standings.length" x-data="ScoreboardPager">
@@ -135,6 +180,20 @@
 {% endblock %}
 
 {% block scripts %}
+  {# Konfigurasi opsi grafik ECharts: sembunyikan toolbox (zoom, reset, download) dan slider zoom #}
+  <script>
+    window.scoreboardChartOptions = {
+      toolbox: {
+        show: false
+      },
+      dataZoom: [
+        {
+          show: false
+        }
+      ]
+    };
+  </script>
+
   {# URUTAN PENTING: scoreboard-pager.js harus lebih dulu dan TANPA defer,
      supaya listener `alpine:init`-nya terpasang sebelum bundle core
      (type="module", berjalan setelah parsing) memanggil Alpine.start().
@@ -142,5 +201,5 @@
      papan skor tampil kosong. #}
   <script src="{{ url_for('views.themes_beta', theme='tecart', path='js/scoreboard-pager.js') }}"></script>
   {{ Assets.js("assets/js/scoreboard.js") }}
-  <script defer src="{{ url_for('views.themes_beta', theme='tecart', path='js/theme.js') }}?v=tecart2026_rev16"></script>
+  <script defer src="{{ url_for('views.themes_beta', theme='tecart', path='js/theme.js') }}?v=tecart2026_rev27"></script>
 {% endblock %}
