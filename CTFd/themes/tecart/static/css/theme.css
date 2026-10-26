@@ -1353,6 +1353,7 @@ main {
 
 .challenge-card {
   position: relative;
+  z-index: 4;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -6316,7 +6317,7 @@ main[role="main"] {
 
 .egg-toast {
   position: absolute;
-  z-index: 5;
+  z-index: 30;
   padding: 4px 8px;
   font-family: var(--font-display);
   font-size: 8px;
@@ -6361,6 +6362,141 @@ main[role="main"] {
   .egg-rooster:active {
     width: 52px;
     height: 52px;
+  }
+}
+
+/* --- Kucing penjaga di halaman Challenges (kucingBanyak.png) -------------- */
+.board-challenges-wrap {
+  position: relative;
+}
+
+.egg-cat-rest-spot {
+  height: 0;
+  overflow: visible;
+  margin: 0;
+}
+
+.egg-cat-rest-spot.is-open {
+  height: 64px;
+  margin-top: -16px;
+  margin-bottom: 24px;
+}
+
+.egg-cat-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 3; /* di belakang .challenge-card (z-index: 4) saat bersembunyi */
+  pointer-events: none;
+  overflow: visible;
+}
+
+.egg-cat-stage.is-sleeping {
+  z-index: 20; /* di area terbuka, di atas seluruh elemen */
+}
+
+.egg-cat,
+.egg-cat:hover,
+.egg-cat:focus,
+.egg-cat:focus-visible,
+.egg-cat:active {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  margin: 0;
+  border: none !important;
+  outline: 0 none transparent !important;
+  outline-width: 0 !important;
+  outline-style: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  cursor: pointer;
+  pointer-events: auto;
+  will-change: transform;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+}
+
+.egg-cat {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.egg-cat.is-ready {
+  opacity: 1;
+}
+
+.egg-cat__img,
+.egg-cat:hover .egg-cat__img,
+.egg-cat:focus .egg-cat__img,
+.egg-cat:focus-visible .egg-cat__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+.egg-cat.is-sleeping .egg-cat__img {
+  animation: eggCatBreathe 2.4s ease-in-out infinite;
+  transform-origin: 50% 85%;
+}
+
+@keyframes eggCatBreathe {
+  0%, 100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.04, 0.96);
+  }
+}
+
+.egg-cat__zzz {
+  position: absolute;
+  top: -10px;
+  right: -6px;
+  padding: 2px 5px;
+  font-family: var(--font-display);
+  font-size: 8px;
+  line-height: 1.2;
+  color: #4d3d33;
+  background: #fff6dc;
+  border: 1.5px solid #4d3d33;
+  border-radius: 5px;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px) scale(0.85);
+  transition: opacity 0.2s ease;
+}
+
+[data-theme="dark"] .egg-cat__zzz {
+  color: #ffd166;
+  background: #1d2136;
+  border-color: #ffd166;
+}
+
+.egg-cat.is-sleeping .egg-cat__zzz {
+  opacity: 1;
+  animation: eggCatZzzFloat 2s ease-in-out infinite;
+}
+
+@keyframes eggCatZzzFloat {
+  0%, 100% {
+    transform: translateY(2px) scale(0.92);
+  }
+  50% {
+    transform: translateY(-5px) scale(1.05);
   }
 }
 

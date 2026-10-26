@@ -298,6 +298,73 @@ def _no_store(payload, status=200):
     return resp
 
 
+def _signature_for_ids(user, ids):
+    if not ids:
+        return ""
+    if is_teams_mode() and user.team_id is not None:
+        max_id = (
+            db.session.query(db.func.max(Solves.id))
+            .filter(Solves.team_id == user.team_id, Solves.challenge_id.in_(ids))
+            .scalar()
+            or 0
+        )
+    else:
+        max_id = (
+            db.session.query(db.func.max(Solves.id))
+            .filter(Solves.user_id == user.id, Solves.challenge_id.in_(ids))
+            .scalar()
+            or 0
+        )
+    raw = "%s#%s" % (",".join(str(i) for i in ids), max_id)
+    return hashlib.sha1(raw.encode("utf-8")).hexdigest()
+
+
+@easter_bp.route("/penguasa", methods=["GET"])
+def status_penguasa_flag():
+    """Cek status apakah semua challenge saat ini sudah solved dan apakah sudah diklaim."""
+    try:
+        user = get_current_user() if authed() else None
+        if user is None:
+            return _no_store({"success": True, "complete": False, "already_claimed": False})
+
+        ids, complete = _penguasa_progress(user)
+        account_id = user.account_id if user.account_id is not None else user.id
+        signature = _signature_for_ids(user, ids) if ids else ""
+
+        if not complete and signature:
+            # Kondisi reset: bila ada challenge yang belum solved pada himpunan ini,
+            # klaim untuk signature himpunan yang sama di-reset agar saat nanti semua
+            # challenge selesai kembali (x/x), kucing bisa di-tap lagi.
+            stale = EasterClaim.query.filter_by(
+                account_id=account_id, egg_key=PENGUASA_KEY, signature=signature
+            ).all()
+            if stale:
+                for row in stale:
+                    db.session.delete(row)
+                db.session.commit()
+
+        existing = EasterClaim.query.filter_by(
+            account_id=account_id, egg_key=PENGUASA_KEY
+        ).all()
+        already_claimed = bool(
+            complete and signature and any(c.signature == signature for c in existing)
+        )
+        return _no_store(
+            {
+                "success": True,
+                "complete": complete,
+                "already_claimed": already_claimed,
+                "signature": signature if complete else "",
+                "claim_count": len(existing),
+                "total_visible": len(ids),
+            }
+        )
+    except Exception:
+        db.session.rollback()
+        logger.exception("TECART: gagal memeriksa status easter egg penguasa")
+        return _no_store({"success": False, "error": "Internal error"}, 500)
+
+
 @easter_bp.route("/penguasa", methods=["POST"])
 def claim_penguasa_flag():
     try:
@@ -310,15 +377,21 @@ def claim_penguasa_flag():
             return _no_store({"success": True, "granted": False, "reason": "no_team"})
 
         ids, complete = _penguasa_progress(user)
+        account_id = user.account_id if user.account_id is not None else user.id
+        signature = _signature_for_ids(user, ids) if ids else ""
+
         if not complete:
+            if signature:
+                stale = EasterClaim.query.filter_by(
+                    account_id=account_id, egg_key=PENGUASA_KEY, signature=signature
+                ).all()
+                if stale:
+                    for row in stale:
+                        db.session.delete(row)
+                    db.session.commit()
             return _no_store(
                 {"success": True, "granted": False, "reason": "incomplete"}
             )
-
-        account_id = user.account_id if user.account_id is not None else user.id
-        signature = hashlib.sha1(
-            ",".join(str(i) for i in ids).encode("utf-8")
-        ).hexdigest()
 
         existing = EasterClaim.query.filter_by(
             account_id=account_id, egg_key=PENGUASA_KEY
@@ -326,10 +399,6 @@ def claim_penguasa_flag():
         if any(c.signature == signature for c in existing):
             return _no_store(
                 {"success": True, "granted": False, "reason": "already_claimed"}
-            )
-        if len(existing) >= PENGUASA_MAX_CLAIMS:
-            return _no_store(
-                {"success": True, "granted": False, "reason": "limit_reached"}
             )
 
         db.session.add(
@@ -356,7 +425,7 @@ def claim_penguasa_flag():
                 "granted": True,
                 "flag": PENGUASA_FLAG,
                 "claim_number": len(existing) + 1,
-                "max_claims": PENGUASA_MAX_CLAIMS,
+                "signature": signature,
             }
         )
     except Exception:

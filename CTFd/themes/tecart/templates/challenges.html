@@ -55,7 +55,30 @@
         </div>
       </div>
 
-      <div x-show="loaded">
+      <div x-show="loaded" class="board-challenges-wrap">
+        {# Stage kucing Easter Egg "Penguasa Challenge" (hasil ekstraksi kucingBanyak.png).
+           Saat masih ada challenge belum solved, kucing berkeliaran & bersembunyi di balik
+           challenge yang belum solved. Saat semua challenge solved (x/x), kucing keluar
+           ke area terbuka dalam posisi tidur dan harus di-tap untuk mendapat flag. #}
+        <div id="eggCatStage"
+             class="egg-cat-stage"
+             data-sprite-base="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/cats/') }}"
+             data-cache-bust="v=tecart2026_cat2">
+          <button type="button"
+                  id="eggCat"
+                  class="egg-cat"
+                  data-state="hiding"
+                  aria-label="Kucing penjaga challenge">
+            <img class="egg-cat__img"
+                 src="{{ url_for('views.themes_beta', theme='tecart', path='img/decorations/cats/cat_sit.png') }}?v=tecart2026_cat2"
+                 alt=""
+                 width="64"
+                 height="64"
+                 draggable="false">
+            <span class="egg-cat__zzz" aria-hidden="true">Zzz</span>
+          </button>
+        </div>
+
         {# --- Script helper untuk memilih ikon challenge & urutan kategori persis Figma [86:102] --- #}
         <script>
           /* Rule FE: urutan kategori selalu crypto -> foren -> rev -> pwn -> web -> misc */
@@ -131,6 +154,9 @@
           </span>
         </div>
 
+        {# Area terbuka di luar kartu challenge tempat kucing tidur saat semua challenge solved (x/x) #}
+        <div id="eggCatRestSpot" class="egg-cat-rest-spot" aria-hidden="true"></div>
+
         {# --- Kategori (Urutan wajib: crypto -> foren -> rev -> pwn -> web -> misc) --- #}
         <template x-for="(category, idx) in (window.tecartOrderedCategories ? window.tecartOrderedCategories(getCategories()) : getCategories())" :key="idx">
           <section class="challenge-group" :class="`challenge-group--${category.toLowerCase().replace(/[^a-z0-9]/g, '-')}`">
@@ -155,6 +181,8 @@
                       ...c.tags.map((tag) => `tag-${tag.value.replace(/ /g, '-')}`),
                     ]"
                     :value="c.id"
+                    :data-challenge-id="c.id"
+                    :data-solved="c.solved_by_me ? 'true' : 'false'"
                     @click="loadChallenge(c.id)"
                     :aria-label="c.name + ' — ' + c.value + ' points'"
                 >
@@ -217,7 +245,7 @@
      bundle core, supaya window.tecartPenguasaCheck sudah ada saat Alpine
      pertama kali mengevaluasi x-effect pada papan challenge. #}
   <script src="{{ url_for('views.themes_beta', theme='tecart', path='js/easter-chest.js') }}?v=tecart2026_egg2"></script>
-  <script src="{{ url_for('views.themes_beta', theme='tecart', path='js/easter-penguasa.js') }}?v=tecart2026_egg2"></script>
+  <script src="{{ url_for('views.themes_beta', theme='tecart', path='js/easter-penguasa.js') }}?v=tecart2026_cat2"></script>
   {{ Assets.js("assets/js/challenges.js") }}
   <script defer src="{{ url_for('views.themes_beta', theme='tecart', path='js/theme.js') }}?v=tecart2026_rev16"></script>
 {% endblock %}
