@@ -201,6 +201,13 @@ class TestThemeE2E(unittest.TestCase):
         card_count = self.page.locator(".challenge-card").count()
         self.assertGreaterEqual(card_count, 1, "At least one challenge card must be rendered")
 
+        # Verify FE category ordering rule: crypto -> foren -> rev -> pwn -> web -> misc
+        group_badges = [
+            self.page.locator(".challenge-group__badge-text").nth(i).inner_text().strip()
+            for i in range(self.page.locator(".challenge-group__badge-text").count())
+        ]
+        self.assertEqual(group_badges, ["CRYPTO", "FORENSICS", "REV", "PWN", "WEB", "MISC"])
+
         # 4. Challenge Detail Modal Opening
         first_card = self.page.locator(".challenge-card").first
         challenge_title = first_card.locator(".challenge-card__name").inner_text().strip()

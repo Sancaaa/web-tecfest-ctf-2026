@@ -56,8 +56,32 @@
       </div>
 
       <div x-show="loaded">
-        {# --- Script helper untuk memilih ikon challenge persis Figma [86:102] --- #}
+        {# --- Script helper untuk memilih ikon challenge & urutan kategori persis Figma [86:102] --- #}
         <script>
+          /* Rule FE: urutan kategori selalu crypto -> foren -> rev -> pwn -> web -> misc */
+          window.tecartCategoryRank = function(category) {
+            var cat = (category || '').toLowerCase().trim();
+            if (cat.indexOf('crypto') !== -1) return 1;
+            if (cat.indexOf('foren') !== -1) return 2;
+            if (cat.indexOf('rev') !== -1) return 3;
+            if (cat.indexOf('pwn') !== -1 || cat.indexOf('bin') !== -1) return 4;
+            if (cat.indexOf('web') !== -1) return 5;
+            if (cat.indexOf('misc') !== -1) return 6;
+            return 99;
+          };
+
+          window.tecartOrderedCategories = function(categories) {
+            if (!Array.isArray(categories)) return [];
+            return categories.slice().sort(function(a, b) {
+              var rankA = window.tecartCategoryRank(a);
+              var rankB = window.tecartCategoryRank(b);
+              if (rankA !== rankB) {
+                return rankA - rankB;
+              }
+              return String(a).localeCompare(String(b));
+            });
+          };
+
           window.tecartChallengeIcon = function(category, index) {
             var cat = (category || '').toLowerCase().trim();
             var iconsByCat = {
@@ -107,8 +131,8 @@
           </span>
         </div>
 
-        {# --- Kategori ------------------------------------------------------ #}
-        <template x-for="(category, idx) in getCategories()" :key="idx">
+        {# --- Kategori (Urutan wajib: crypto -> foren -> rev -> pwn -> web -> misc) --- #}
+        <template x-for="(category, idx) in (window.tecartOrderedCategories ? window.tecartOrderedCategories(getCategories()) : getCategories())" :key="idx">
           <section class="challenge-group" :class="`challenge-group--${category.toLowerCase().replace(/[^a-z0-9]/g, '-')}`">
             <header class="challenge-group__head">
               <div class="challenge-group__badge">
@@ -167,6 +191,28 @@
 {% endblock %}
 
 {% block scripts %}
+  <script>
+    /* Konfigurasi themeSettings untuk core CTFd getCategories() sorting:
+       crypto -> foren -> rev -> pwn -> web -> misc */
+    window.init = window.init || {};
+    window.init.themeSettings = window.init.themeSettings || {};
+    window.init.themeSettings.challenge_category_order = (function() {
+      return function(a, b) {
+        var rank = function(cat) {
+          var s = (cat || '').toLowerCase().trim();
+          if (s.indexOf('crypto') !== -1) return 1;
+          if (s.indexOf('foren') !== -1) return 2;
+          if (s.indexOf('rev') !== -1) return 3;
+          if (s.indexOf('pwn') !== -1 || s.indexOf('bin') !== -1) return 4;
+          if (s.indexOf('web') !== -1) return 5;
+          if (s.indexOf('misc') !== -1) return 6;
+          return 99;
+        };
+        var diff = rank(a) - rank(b);
+        return diff !== 0 ? diff : String(a).localeCompare(String(b));
+      };
+    }).toString();
+  </script>
   {# easter-chest.js & easter-penguasa.js: skrip klasik TANPA defer dan SEBELUM
      bundle core, supaya window.tecartPenguasaCheck sudah ada saat Alpine
      pertama kali mengevaluasi x-effect pada papan challenge. #}

@@ -183,7 +183,15 @@ INSERT INTO `challenges` VALUES
 (13,'DEMO_stack','Demo untuk uji tampilan tema. Aman dihapus.',0,200,'PWN','tecart','visible',NULL,NULL,NULL,NULL,'any',NULL,NULL,NULL,'static',0),
 (14,'DEMO_matrix','Demo untuk uji tampilan tema. Aman dihapus.',0,350,'PWN','tecart','visible',NULL,NULL,NULL,NULL,'any',NULL,NULL,NULL,'static',0),
 (15,'DEMO_undraw','Demo untuk uji tampilan tema. Aman dihapus.',0,450,'PWN','tecart','visible',NULL,NULL,NULL,NULL,'any',NULL,NULL,NULL,'static',0),
-(16,'DEMO_pwntools','Demo untuk uji tampilan tema. Aman dihapus.',0,600,'PWN','tecart','visible',NULL,NULL,NULL,NULL,'any',NULL,NULL,NULL,'static',0);
+(16,'DEMO_pwntools','Demo untuk uji tampilan tema. Aman dihapus.',0,600,'PWN','tecart','visible',NULL,NULL,NULL,NULL,'any',NULL,NULL,NULL,'static',0),
+(20,'DEMO_vault-crack','Dapatkah kamu membongkar logika verifikasi serial pada berkas binary sederhana ini?\n\nDemo untuk uji tampilan tema. Aman dihapus.',0,100,'REV','tecart','visible',NULL,NULL,NULL,NULL,'any',NULL,NULL,NULL,'static',0),
+(21,'DEMO_asm-trace','Trace alur eksekusi assembly x86_64 untuk mengungkap rahasia yang tersembunyi.\n\nDemo untuk uji tampilan tema. Aman dihapus.',0,250,'REV','tecart','visible',NULL,NULL,NULL,NULL,'any',NULL,NULL,NULL,'static',0),
+(22,'DEMO_packed-core','Binary ini diproteksi dengan custom packer. Unpack dan temukan rutinitas aslinya.\n\nDemo untuk uji tampilan tema. Aman dihapus.',0,400,'REV','tecart','visible',NULL,NULL,NULL,NULL,'any',NULL,NULL,NULL,'static',0),
+(23,'DEMO_vm-obfuscator','Sebuah custom virtual machine sederhana mengaburkan instruksi kalkulasi flag.\n\nDemo untuk uji tampilan tema. Aman dihapus.',0,500,'REV','tecart','visible',NULL,NULL,NULL,NULL,'any',NULL,NULL,NULL,'static',0),
+(24,'DEMO_sanity-check','Selamat datang di TecFest 2026! Salin flag berikut untuk memastikan koneksi Anda.\n\nDemo untuk uji tampilan tema. Aman dihapus.',0,100,'MISC','tecart','visible',NULL,NULL,NULL,NULL,'any',NULL,NULL,NULL,'static',0),
+(25,'DEMO_pixel-stego','Ada pesan tersembunyi di lapisan warna gambar retro 8-bit ini.\n\nDemo untuk uji tampilan tema. Aman dihapus.',0,200,'MISC','tecart','visible',NULL,NULL,NULL,NULL,'any',NULL,NULL,NULL,'static',0),
+(26,'DEMO_jail-escape','Sebuah lingkungan sandbox Python terbatas (pyjail). Bisakah kamu lolos dan membaca flag?\n\nDemo untuk uji tampilan tema. Aman dihapus.',0,350,'MISC','tecart','visible',NULL,NULL,NULL,NULL,'any',NULL,NULL,NULL,'static',0),
+(27,'DEMO_qr-puzzle','Susun kembali pecahan matriks QR code yang tersebar untuk membaca kontennya.\n\nDemo untuk uji tampilan tema. Aman dihapus.',0,450,'MISC','tecart','visible',NULL,NULL,NULL,NULL,'any',NULL,NULL,NULL,'static',0);
 /*!40000 ALTER TABLE `challenges` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -432,6 +440,31 @@ CREATE TABLE `flags` (
 
 LOCK TABLES `flags` WRITE;
 /*!40000 ALTER TABLE `flags` DISABLE KEYS */;
+INSERT INTO `flags` VALUES
+(4,1,'static','TECFEST{d3m0_fl4g_f0r_t3st1ng}',NULL),
+(5,2,'static','TECFEST{b4by_rs4_s0lv3d_succ3ssfully}',NULL),
+(6,20,'static','TECFEST{d3m0_r3v_v4ult_cr4ck3d}',NULL),
+(7,21,'static','TECFEST{d3m0_r3v_4sm_tr4c3_s0lv3d}',NULL),
+(8,22,'static','TECFEST{d3m0_r3v_p4ck3d_c0r3_pwned}',NULL),
+(9,23,'static','TECFEST{d3m0_r3v_vm_d30bfusc4t3d}',NULL),
+(10,24,'static','TECFEST{w3lc0m3_t0_t3cf3st_2026_m1sc}',NULL),
+(11,25,'static','TECFEST{d3m0_m1sc_p1x3l_st3g4n0}',NULL),
+(12,26,'static','TECFEST{d3m0_m1sc_pyj41l_3sc4p3d}',NULL),
+(13,27,'static','TECFEST{d3m0_m1sc_qr_m4tr1x_c0mpl3t3}',NULL),
+(14,3,'static','TECFEST{l4tt1c3_f0rm_cr4ck3d}',NULL),
+(15,4,'static','TECFEST{3ll1pt1c_0rd1n4l_s0lv3d}',NULL),
+(16,5,'static','TECFEST{mult1_t00lk1t_f0r3ns1cs}',NULL),
+(17,6,'static','TECFEST{l0st_m3m0ry_dump_4n4lyz3d}',NULL),
+(18,7,'static','TECFEST{c4nv4s_s13v3_p1x3l_r3v34l}',NULL),
+(19,8,'static','TECFEST{gh0st_1n_th3_l0g_tr4c3d}',NULL),
+(20,9,'static','TECFEST{g3n3r1c_st0r3_1dj0r_pwn}',NULL),
+(21,10,'static','TECFEST{s3ss10n_f1x4t10n_byp4ss}',NULL),
+(22,11,'static','TECFEST{sqli_0rd3r_by_3xpl01t3d}',NULL),
+(23,12,'static','TECFEST{jwt_n0n3_4lg0r1thm_h4ck}',NULL),
+(24,13,'static','TECFEST{st4ck_0v3rfl0w_b4s1c_r0p}',NULL),
+(25,14,'static','TECFEST{m4tr1x_f0rm4t_str1ng_pwn}',NULL),
+(26,15,'static','TECFEST{undr4w_us3_4ft3r_fr33}',NULL),
+(27,16,'static','TECFEST{pwnt00ls_r3t2l1bc_m4st3r}',NULL);
 /*!40000 ALTER TABLE `flags` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1063,7 +1096,15 @@ INSERT INTO `tecart_challenges` VALUES
 (13),
 (14),
 (15),
-(16);
+(16),
+(20),
+(21),
+(22),
+(23),
+(24),
+(25),
+(26),
+(27);
 /*!40000 ALTER TABLE `tecart_challenges` ENABLE KEYS */;
 UNLOCK TABLES;
 
