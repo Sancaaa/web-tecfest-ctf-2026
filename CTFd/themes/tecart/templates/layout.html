@@ -27,11 +27,11 @@
 
   {# 2. Token desain TECART: warna, tipografi, border, shadow.
         File ini juga meng-@import fonts.css yang memuat font lokal. #}
-  <link rel="stylesheet" href="{{ url_for('views.themes_beta', theme='tecart', path='css/tokens.css') }}?v=tecart2026_rev27">
+  <link rel="stylesheet" href="{{ url_for('views.themes_beta', theme='tecart', path='css/tokens.css') }}?v=tecart2026_rev29">
 
   {# 3. Gaya komponen TECART: navbar, footer, kartu, parallax.
         HARUS setelah Bootstrap, kalau tidak variabelnya tertimpa. #}
-  <link rel="stylesheet" href="{{ url_for('views.themes_beta', theme='tecart', path='css/theme.css') }}?v=tecart2026_rev27">
+  <link rel="stylesheet" href="{{ url_for('views.themes_beta', theme='tecart', path='css/theme.css') }}?v=tecart2026_rev29">
 {% endblock %}
 
 {#
@@ -49,5 +49,5 @@
 #}
 {% block scripts %}
   {{ Assets.js("assets/js/page.js") }}
-  <script defer src="{{ url_for('views.themes_beta', theme='tecart', path='js/theme.js') }}?v=tecart2026_rev27"></script>
+  <script defer src="{{ url_for('views.themes_beta', theme='tecart', path='js/theme.js') }}?v=tecart2026_rev29"></script>
 {% endblock %}

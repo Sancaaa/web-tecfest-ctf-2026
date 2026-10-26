@@ -580,9 +580,15 @@ main {
 
 .site-footer__grid {
   display: grid;
-  grid-template-columns: 1.45fr 1fr 1.15fr;
-  gap: 40px;
+  grid-template-columns: 1.35fr 1.65fr;
+  gap: 56px;
   align-items: start;
+}
+
+.site-footer__nav-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
 }
 
 .site-footer__brand {
@@ -665,6 +671,11 @@ main {
   padding-bottom: 10px;
   margin: 0 0 14px;
   border-bottom: 1.5px solid rgba(246, 230, 204, 0.24);
+}
+
+.site-footer__heading--blank {
+  visibility: hidden;
+  border-bottom-color: transparent !important;
 }
 
 .site-footer__links {
@@ -802,7 +813,12 @@ main {
 @media (max-width: 767.98px) {
   .site-footer__grid {
     grid-template-columns: 1fr;
-    gap: 28px;
+    gap: 24px;
+  }
+
+  .site-footer__nav-cols {
+    grid-template-columns: 1fr;
+    gap: 8px;
   }
 
   .site-footer__deco {
