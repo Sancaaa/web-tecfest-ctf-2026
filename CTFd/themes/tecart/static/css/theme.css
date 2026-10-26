@@ -5889,6 +5889,313 @@ textarea.settings-input {
   color: var(--c-gold);
 }
 
+/* --- Challenge Modal in Dark Theme --------------------------------------- */
+[data-theme="dark"] .challenge-modal,
+[data-bs-theme="dark"] .challenge-modal {
+  background-color: #1a1e30 !important;
+  color: #f8fafc !important;
+  border: 3.5px solid #3b4668 !important;
+  box-shadow: 0 8px 0 #0e1018, 0 0 0 2px #4e5a88, 0 16px 32px rgba(0, 0, 0, 0.7) !important;
+}
+
+[data-theme="dark"] .challenge-modal__close,
+[data-bs-theme="dark"] .challenge-modal__close {
+  background-color: #c0392b !important;
+  border-color: #0e1018 !important;
+  box-shadow: 0 2px 0 #7a1d13 !important;
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .challenge-modal__close:hover,
+[data-bs-theme="dark"] .challenge-modal__close:hover {
+  background-color: #d94534 !important;
+}
+
+[data-theme="dark"] .challenge-modal__tabs .nav-link,
+[data-bs-theme="dark"] .challenge-modal__tabs .nav-link,
+[data-theme="dark"] .challenge-modal .nav-link,
+[data-bs-theme="dark"] .challenge-modal .nav-link {
+  background-color: #242c44 !important;
+  border: 2.5px solid #3b4668 !important;
+  color: #cbd5e1 !important;
+  box-shadow: 0 2px 0 #0e1018 !important;
+}
+
+[data-theme="dark"] .challenge-modal__tabs .nav-link:hover,
+[data-bs-theme="dark"] .challenge-modal__tabs .nav-link:hover,
+[data-theme="dark"] .challenge-modal .nav-link:hover,
+[data-bs-theme="dark"] .challenge-modal .nav-link:hover {
+  background-color: #323d5e !important;
+  color: #ffd166 !important;
+}
+
+[data-theme="dark"] .challenge-modal__tabs .nav-link.active,
+[data-bs-theme="dark"] .challenge-modal__tabs .nav-link.active,
+[data-theme="dark"] .challenge-modal .nav-link.active,
+[data-bs-theme="dark"] .challenge-modal .nav-link.active {
+  background-color: #f5b942 !important;
+  border-color: #d49826 !important;
+  color: #1a1506 !important;
+  box-shadow: 0 3px 0 #946814 !important;
+}
+
+[data-theme="dark"] .challenge-modal__name,
+[data-theme="dark"] .challenge-modal .challenge-name,
+[data-bs-theme="dark"] .challenge-modal__name,
+[data-bs-theme="dark"] .challenge-modal .challenge-name {
+  color: #ffffff !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="dark"] .challenge-modal__value,
+[data-theme="dark"] .challenge-modal .challenge-value,
+[data-bs-theme="dark"] .challenge-modal__value,
+[data-bs-theme="dark"] .challenge-modal .challenge-value {
+  color: #f5b942 !important;
+  text-shadow: 0 2px 0 #7c5800;
+}
+
+[data-theme="dark"] .challenge-modal__tags .challenge-tag,
+[data-bs-theme="dark"] .challenge-modal__tags .challenge-tag {
+  background-color: #242c44 !important;
+  border: 1.5px solid #3b4668 !important;
+  color: #90caf9 !important;
+}
+
+[data-theme="dark"] .challenge-modal__ratings,
+[data-bs-theme="dark"] .challenge-modal__ratings {
+  color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .challenge-modal__ratings i.fa-thumbs-up,
+[data-bs-theme="dark"] .challenge-modal__ratings i.fa-thumbs-up {
+  color: #4ade80 !important;
+}
+
+[data-theme="dark"] .challenge-modal__ratings i.fa-thumbs-down,
+[data-bs-theme="dark"] .challenge-modal__ratings i.fa-thumbs-down {
+  color: #f87171 !important;
+}
+
+[data-theme="dark"] .challenge-modal__ratings-percentage,
+[data-bs-theme="dark"] .challenge-modal__ratings-percentage {
+  color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .challenge-modal__desc,
+[data-theme="dark"] .challenge-modal .challenge-desc,
+[data-bs-theme="dark"] .challenge-modal__desc,
+[data-bs-theme="dark"] .challenge-modal .challenge-desc {
+  color: #cbd5e1 !important;
+  line-height: 1.6;
+}
+
+[data-theme="dark"] .challenge-modal__desc a,
+[data-bs-theme="dark"] .challenge-modal__desc a {
+  color: #38bdf8 !important;
+  text-decoration: underline;
+  font-weight: 700;
+}
+
+[data-theme="dark"] .challenge-modal__desc a:hover,
+[data-bs-theme="dark"] .challenge-modal__desc a:hover {
+  color: #ffd166 !important;
+}
+
+[data-theme="dark"] .challenge-modal__desc code,
+[data-bs-theme="dark"] .challenge-modal__desc code {
+  background-color: #0f1422 !important;
+  color: #f5b942 !important;
+  border: 1.5px solid #3b4668 !important;
+}
+
+[data-theme="dark"] .challenge-modal__desc img,
+[data-theme="dark"] .challenge-desc__illustration img,
+[data-theme="dark"] .challenge-illustration-img,
+[data-bs-theme="dark"] .challenge-modal__desc img,
+[data-bs-theme="dark"] .challenge-desc__illustration img,
+[data-bs-theme="dark"] .challenge-illustration-img {
+  border-color: #3b4668 !important;
+  box-shadow: 0 4px 0 #0e1018 !important;
+}
+
+[data-theme="dark"] .challenge-modal__author,
+[data-bs-theme="dark"] .challenge-modal__author {
+  color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .challenge-modal__conn,
+[data-theme="dark"] .challenge-modal__attempts,
+[data-bs-theme="dark"] .challenge-modal__conn,
+[data-bs-theme="dark"] .challenge-modal__attempts {
+  color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .challenge-modal__conn code,
+[data-bs-theme="dark"] .challenge-modal__conn code {
+  background-color: #0f1422 !important;
+  border: 1.5px solid #3b4668 !important;
+  color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .challenge-modal__hints details,
+[data-bs-theme="dark"] .challenge-modal__hints details {
+  background-color: #242c44 !important;
+  border: 2px solid #3b4668 !important;
+  color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .challenge-modal__hints summary,
+[data-bs-theme="dark"] .challenge-modal__hints summary {
+  color: #ffd166 !important;
+}
+
+[data-theme="dark"] .challenge-file,
+[data-bs-theme="dark"] .challenge-file {
+  background-color: #23547b !important;
+  border: 2px solid #3b4668 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 0 #132f45 !important;
+}
+
+[data-theme="dark"] .challenge-file:hover,
+[data-bs-theme="dark"] .challenge-file:hover {
+  background-color: #2b6594 !important;
+}
+
+[data-theme="dark"] .tecart-capture__label,
+[data-bs-theme="dark"] .tecart-capture__label {
+  color: #ffd166 !important;
+  font-family: var(--font-display) !important;
+  letter-spacing: 0.05em;
+}
+
+[data-theme="dark"] .tecart-capture__required,
+[data-bs-theme="dark"] .tecart-capture__required {
+  color: #ff5252 !important;
+}
+
+[data-theme="dark"] .tecart-capture__text,
+[data-bs-theme="dark"] .tecart-capture__text {
+  background-color: #0f1422 !important;
+  border: 2.67px solid #3b4668 !important;
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .tecart-capture__text::placeholder,
+[data-bs-theme="dark"] .tecart-capture__text::placeholder {
+  color: #64748b !important;
+}
+
+[data-theme="dark"] .tecart-capture__text:focus,
+[data-bs-theme="dark"] .tecart-capture__text:focus {
+  border-color: #f5b942 !important;
+  background-color: #141a2d !important;
+  box-shadow: 0 0 0 3px rgba(245, 185, 66, 0.3) !important;
+}
+
+[data-theme="dark"] .tecart-solver-picker,
+[data-bs-theme="dark"] .tecart-solver-picker {
+  background-color: #0f1422 !important;
+  border: 2.67px solid #3b4668 !important;
+}
+
+[data-theme="dark"] .tecart-solver-picker__btn,
+[data-bs-theme="dark"] .tecart-solver-picker__btn {
+  background-color: #242c44 !important;
+  border: none !important;
+  border-right: 2px solid #3b4668 !important;
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .tecart-solver-picker:hover .tecart-solver-picker__btn,
+[data-bs-theme="dark"] .tecart-solver-picker:hover .tecart-solver-picker__btn {
+  background-color: #323d5e !important;
+  color: #ffd166 !important;
+}
+
+[data-theme="dark"] .tecart-solver-picker__name,
+[data-bs-theme="dark"] .tecart-solver-picker__name {
+  color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .tecart-capture__hint,
+[data-bs-theme="dark"] .tecart-capture__hint {
+  color: #a8b4cc !important;
+}
+
+[data-theme="dark"] .challenge-modal__flag,
+[data-bs-theme="dark"] .challenge-modal__flag {
+  background-color: #0f1422 !important;
+  border: 2.67px solid #3b4668 !important;
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .challenge-modal__flag::placeholder,
+[data-bs-theme="dark"] .challenge-modal__flag::placeholder {
+  color: #64748b !important;
+}
+
+[data-theme="dark"] .challenge-modal__flag:focus,
+[data-bs-theme="dark"] .challenge-modal__flag:focus {
+  border-color: #f5b942 !important;
+  background-color: #141a2d !important;
+  box-shadow: 0 0 0 3px rgba(245, 185, 66, 0.3) !important;
+}
+
+[data-theme="dark"] .challenge-modal__go,
+[data-bs-theme="dark"] .challenge-modal__go {
+  background-color: #c0392b !important;
+  border: 2.5px solid #0e1018 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 0 #7a1d13 !important;
+}
+
+[data-theme="dark"] .challenge-modal__go:hover,
+[data-bs-theme="dark"] .challenge-modal__go:hover {
+  background-color: #d94534 !important;
+}
+
+[data-theme="dark"] .challenge-modal__notice .alert-success,
+[data-bs-theme="dark"] .challenge-modal__notice .alert-success {
+  background-color: #162f20 !important;
+  border-color: #2e7d32 !important;
+  color: #a5d6a7 !important;
+}
+
+[data-theme="dark"] .challenge-modal__notice .alert-danger,
+[data-bs-theme="dark"] .challenge-modal__notice .alert-danger {
+  background-color: #36171a !important;
+  border-color: #c62828 !important;
+  color: #ef9a9a !important;
+}
+
+[data-theme="dark"] .challenge-modal__notice .alert-info,
+[data-bs-theme="dark"] .challenge-modal__notice .alert-info {
+  background-color: #132435 !important;
+  border-color: #1976d2 !important;
+  color: #90caf9 !important;
+}
+
+[data-theme="dark"] .challenge-modal .pixel-table-wrap,
+[data-bs-theme="dark"] .challenge-modal .pixel-table-wrap {
+  background-color: #0f1422 !important;
+  border: 2px solid #3b4668 !important;
+}
+
+[data-theme="dark"] .challenge-modal .pixel-table th,
+[data-bs-theme="dark"] .challenge-modal .pixel-table th {
+  background-color: #1f273d !important;
+  color: #ffd166 !important;
+  border-bottom: 2px solid #3b4668 !important;
+}
+
+[data-theme="dark"] .challenge-modal .pixel-table td,
+[data-bs-theme="dark"] .challenge-modal .pixel-table td {
+  color: #f8fafc !important;
+  border-bottom: 1px solid #272d45 !important;
+}
+
 /* Settings Nav Pills Retro Styling */
 .nav-pills .nav-link {
   color: var(--c-text, #4d3d33);
