@@ -6,9 +6,9 @@ http {
     log_format tecart escape=json '{"timestamp":$msec,"challenge_id":${WEB_CHALLENGE_ID},"kind":"http","ip":"$remote_addr","method":"$request_method","path":"$uri","status":$status,"user_agent":"$http_user_agent","duration_seconds":$request_time,"bytes_received":$request_length,"bytes_sent":$bytes_sent}';
     access_log /var/log/tecart/http.jsonl tecart;
     server {
-        listen 6969;
+        listen 8080;
         location / {
-            proxy_pass http://demo:6969;
+            proxy_pass http://demo:8080;
             proxy_set_header Host $http_host;
             # Replace participant-supplied forwarding headers at the edge.
             proxy_set_header X-Forwarded-For $remote_addr;

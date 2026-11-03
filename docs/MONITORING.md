@@ -46,7 +46,7 @@ Seed mengganti isi tabel: jangan impor ulang ke database lomba yang sudah berisi
 
 Untuk web yang sudah berjalan, jalankan `docker compose up -d ctfd` agar konfigurasi environment dan plugin dimuat ulang. Jangan impor seed lagi.
 
-Masuk melalui `http://localhost:6767/login`, lalu buka `/admin/submissions/correct` atau `/admin/submissions`. Kredensial demo dari seed adalah `admin` / `admin123`; ubah sebelum platform dapat diakses dari internet.
+Masuk melalui `http://localhost:8888/login`, lalu buka `/admin/submissions/correct` atau `/admin/submissions`. Kredensial demo dari seed adalah `admin` / `admin123`; ubah sebelum platform dapat diakses dari internet.
 
 Seed lama berisi submission tim dengan `user_id=NULL`. Template asli mencoba membangun tautan profil tanpa ID dan menghasilkan `BuildError` / HTTP 500. Override template pada plugin menangani baris ini sebagai **Tidak tercatat (data lama)**; tim, IP, dan flag yang tersimpan tetap ditampilkan. Pengirim tidak ditebak dari anggota atau kapten tim dan data submission tidak dimodifikasi. Flag atau tanggal kosong juga ditangani. Bukti tambahan dimuat per halaman; bila penyimpanan bukti gagal dibaca, tabel submission inti tetap dapat dibuka.
 
@@ -82,20 +82,20 @@ TECART_MONITOR_KEY=SECRET_YANG_SAMA_DENGAN_SERVER_A_DI_PLATFORM
 TECART_MONITOR_ALLOW_HTTP=false
 WEB_CHALLENGE_ID=9
 TCP_CHALLENGE_ID=13
-WEB_PORT=6768
+WEB_PORT=8080
 TCP_PORT=31337
 ```
 
-ID 9 dan 13 cocok dengan seed demo repo ini. Jika memakai database lain, isi ID challenge yang benar-benar ada di CTFd. Token salah, ID tidak dikenal, atau jam server lebih maju dari 5 menit akan ditolak; outbox tetap tersimpan. Sinkronkan jam PC/server.
+ID 9 dan 13 cocok dengan seed demo repo ini. Jika memakai database lain, isi ID challenge yang benar-benar ada di CTFd. Token salah membuat antrean tetap tersimpan untuk retry. Event dengan ID tidak dikenal atau metadata tidak valid disimpan terpisah di tabel `rejected` SQLite, supaya event valid berikutnya tetap terkirim. Event dengan timestamp lebih dari 5 menit di masa depan ditunda 60 detik sebelum dicoba lagi, tanpa menghambat event lain. Sinkronkan jam PC/server.
 
-Untuk pengujian **jaringan privat** tanpa HTTPS, URL dapat memakai `http://IP_PC:6767/tecart-monitor/ingest` dan `TECART_MONITOR_ALLOW_HTTP=true`. Saat semua contoh berjalan pada PC yang sama, container shipper dapat memakai `http://host.docker.internal:6767/tecart-monitor/ingest`.
+Untuk pengujian **jaringan privat** tanpa HTTPS, URL dapat memakai `http://IP_PC:8888/tecart-monitor/ingest` dan `TECART_MONITOR_ALLOW_HTTP=true`. Saat semua contoh berjalan pada PC yang sama, container shipper dapat memakai `http://host.docker.internal:8888/tecart-monitor/ingest`.
 
 ```bash
 docker compose -f compose.yml up -d
 docker compose -f compose.yml logs --tail=30 shipper
 ```
 
-Web utama CTFd memakai `6767:6969` pada Compose di root repo. Collector challenge opsional pada bagian ini menyediakan HTTP di port host 6768 yang diteruskan ke port container 6969 (`6768:6969`), serta layanan TCP echo pada port 31337. Jika `.env` server challenge masih berisi `WEB_PORT=8080` atau `WEB_PORT=6767`, ubah menjadi `WEB_PORT=6768` lalu jalankan ulang `docker compose -f compose.yml up -d` agar port dipasang ulang. Ini layanan uji konektivitas, bukan soal lomba. Pada server kedua gunakan secret berbeda dan `TECART_MONITOR_SERVER=server-b`.
+Web utama CTFd memakai `8888:8000` pada Compose di root repo. Collector challenge opsional pada bagian ini menyediakan HTTP di port 8080 (`8080:8080`), serta layanan TCP echo pada port 31337. Jika `.env` server challenge pernah memakai port khusus, kembalikan `WEB_PORT=8080`, lalu jalankan ulang `docker compose -f compose.yml up -d` agar port dipasang ulang. Ini layanan uji konektivitas, bukan soal lomba. Pada server kedua gunakan secret berbeda dan `TECART_MONITOR_SERVER=server-b`.
 
 ## 3. Uji alur peserta dan admin
 
@@ -103,8 +103,8 @@ Web utama CTFd memakai `6767:6969` pada Compose di root repo. Collector challeng
 2. Dari koneksi peserta yang sama, akses contoh soal:
 
    ```bash
-   curl http://IP_SERVER:6768/
-   curl http://IP_SERVER:6768/missing
+   curl http://IP_SERVER:8080/
+   curl http://IP_SERVER:8080/missing
    printf 'hello\n' | nc IP_SERVER 31337
    ```
 
@@ -121,6 +121,32 @@ Proxy contoh tidak mengubah payload TCP dan tidak menambahkan autentikasi pesert
 Shipper memakai Python standard library, checkpoint dan outbox SQLite pada `.data/state/`, pengiriman batch maksimal 200 kejadian, serta credential terpisah per server. Tidak perlu Redis, Grafana, Suricata, atau database tambahan. Field body/cookie/Authorization tidak diteruskan. Query string dibuang pada shipper dan penerima; gunakan `$uri`, bukan `$request_uri`, pada Nginx agar query tidak ditulis ke disk sejak awal.
 
 Kontrak ingest: `POST /tecart-monitor/ingest`, header `X-Tecart-Server` dan `X-Tecart-Key`, JSON `{"events":[...],"pending":0}`. Tiap event membawa `event_id`, `timestamp` (Unix atau ISO 8601 berzona), `challenge_id`, `ip`, `kind` (`http`/`tcp`), dan metadata protokol. Endpoint ini hanya menerima metadata server menggunakan secret terpisah. Pengiriman ulang event ID pada server yang sama tidak membuat duplikat.
+
+### Penanganan antrean dan event ditolak
+
+Collector menolak batch yang mengandung event tidak valid sebelum memasukkan event apa pun, dengan HTTP 400 dan `error_code="invalid_events"` beserta boolean `retryable`. Shipper memperkecil batch sampai event penyebab penolakan terpisah. Penolakan permanen memindahkan metadata ke tabel `rejected` dan menghapusnya dari outbox dalam satu transaksi; event valid tetap dikirim. HTTP 413 juga memperkecil batch, lalu menyimpan event terpisah jika satu event saja masih terlalu besar.
+
+Kegagalan jaringan, HTTP 401/403, 429, 5xx, respons tidak valid, dan HTTP 400 yang tidak memiliki penanda tersebut mempertahankan antrean. Timestamp masa depan tetap berada di outbox dengan jadwal retry yang bertahan setelah restart. Nilai `pending` pada panel mencakup event yang ditunda, tetapi tidak mencakup event yang sudah dipisahkan ke `rejected` atau baris log sumber yang belum dibaca.
+
+Dari folder `deploy/monitoring`, periksa jumlah antrean tanpa menghubungi collector:
+
+```bash
+docker compose -f compose.yml exec -T shipper python /monitor_shipper.py --status
+```
+
+Hasilnya JSON dengan `pending`, `deferred` (bagian dari pending), dan `rejected`. Database berada di `.data/state/shipper.sqlite`; tabel `rejected` menyimpan metadata event, alasan, dan waktu penolakan. Untuk JSON sumber rusak atau metadata yang gagal dibaca, hanya lokasi file dan offset byte yang disimpan agar body/cookie/Authorization mentah tidak ikut tersimpan. Catatan lokasi tersebut tidak bisa diantrekan ulang otomatis; periksa file log sumber sebelum terhapus oleh rotasi.
+
+Setelah penyebab penolakan diperbaiki, misalnya mapping challenge dikembalikan ke ID yang benar, antrekan ulang metadata yang tersimpan:
+
+```bash
+docker compose -f compose.yml stop shipper
+docker compose -f compose.yml run --rm --no-deps shipper python /monitor_shipper.py --retry-rejected
+docker compose -f compose.yml start shipper
+```
+
+Perintah mempertahankan `event_id`, sehingga retry event yang sudah diterima tidak membuat duplikat. Event tidak valid akan dipisahkan kembali jika penyebabnya belum diperbaiki. Metadata yang disimpan tidak otomatis diperbarui saat konfigurasi logger berubah. Catatan lokasi sumber tanpa metadata tetap ada di `rejected`.
+
+Untuk menerapkan perbaikan pada deployment yang sudah berjalan, perbarui collector platform terlebih dahulu (`docker compose up -d --force-recreate ctfd` dari root repo), lalu restart shipper pada server soal (`docker compose -f compose.yml restart shipper`). Struktur SQLite lama diperbarui otomatis tanpa menghapus antrean atau checkpoint. Collector lama yang belum mengirim penanda `invalid_events` tetap menyebabkan retry seluruh batch; jangan memperbarui shipper saja.
 
 ## 5. Rotasi dan retensi
 
@@ -141,18 +167,18 @@ Tema peserta, halaman Rules/Privacy, aturan AI, dan plugin extras tetap mengikut
 Tes integrasi memakai SQLite dan container sementara tanpa jaringan; database lokal lomba tidak disentuh. Dari root repo, PowerShell:
 
 ```powershell
-docker run --rm --network none -e PYTHONWARNINGS=ignore -v "${PWD}/CTFd/plugins/tecart_capture:/opt/CTFd/CTFd/plugins/tecart_capture:ro" -v "${PWD}/tests/test_monitoring.py:/opt/CTFd/test_monitoring.py:ro" --entrypoint python ctfd/ctfd:3.8.8 -m unittest -v test_monitoring
+docker run --rm --network none -e PYTHONWARNINGS=ignore -v "${PWD}/CTFd/plugins/tecart_capture:/opt/CTFd/CTFd/plugins/tecart_capture:ro" -v "${PWD}/tests:/opt/CTFd/tests:ro" -v "${PWD}/deploy/monitoring:/opt/CTFd/deploy/monitoring:ro" --entrypoint python ctfd/ctfd:3.8.8 -m unittest discover -s tests -p 'test_monitor*.py' -v
 python -m unittest discover -s tests -p test_monitor_shipper.py -v
 ```
 
-Tes mencakup submission standard/tecart, kewajiban link AI dan solver nonkosong pada versi final, flag benar/salah, identitas API token, login/download/detail soal, identitas tim, otorisasi admin, attachment/CSV, filter/pagination, autentikasi sensor, deduplikasi, IP ambigu, kegagalan monitoring, retensi, rotasi log, restart shipper, retry, serta penghilangan query/field sensitif.
+Tes mencakup submission standard/tecart, kewajiban link AI dan solver nonkosong pada versi final, flag benar/salah, identitas API token, login/download/detail soal, identitas tim, otorisasi admin, attachment/CSV, filter/pagination, autentikasi sensor, deduplikasi, IP ambigu, kegagalan monitoring, retensi, rotasi log, restart shipper, retry, serta penghilangan query/field sensitif. Tes antrean juga memeriksa pemisahan event rusak/ID tidak dikenal, batch terlalu besar, penundaan timestamp masa depan, transaksi karantina, migrasi SQLite lama, dan pemulihan event ditolak. Integrasi antrean memakai endpoint Flask dan database CTFd sebenarnya melalui transport test client, tanpa jaringan eksternal.
 
 Untuk smoke test jaringan menyeluruh, jalankan collector CTFd sementara dengan database in-memory dan akun fixture yang hanya ada di jaringan Docker pengujian:
 
 ```powershell
-$env:TECART_MONITOR_URL='http://collector:6969/tecart-monitor/ingest'
+$env:TECART_MONITOR_URL='http://collector:8000/tecart-monitor/ingest'
 $env:TECART_MONITOR_KEY='smoke-test-only-00000000000000000000000000000000'
-$env:WEB_PORT='6768'
+$env:WEB_PORT='18080'
 $env:TCP_PORT='18137'
 docker compose -p tecart-monitor-smoke -f deploy/monitoring/compose.yml -f tests/monitoring.compose.yml up -d
 docker compose -p tecart-monitor-smoke -f deploy/monitoring/compose.yml -f tests/monitoring.compose.yml exec -T collector python monitoring_stack_check.py

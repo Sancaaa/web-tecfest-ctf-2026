@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Ship Nginx JSONL metadata to CTFd, using only the Python standard library.
 
-The SQLite outbox and file checkpoints commit together. Failed HTTP requests
-leave the outbox intact; the receiver deduplicates retries by event_id.
+The SQLite outbox and file checkpoints commit together. Transient failures
+retain events; permanently rejected events are quarantined for review.
 """
 
 import argparse
 import glob
+import http.client
 import json
 import logging
 import os
@@ -27,6 +28,12 @@ def open_state(path):
     connection.execute("PRAGMA journal_mode=WAL")
     connection.execute("CREATE TABLE IF NOT EXISTS cursors (file_id TEXT PRIMARY KEY, offset INTEGER NOT NULL)")
     connection.execute("CREATE TABLE IF NOT EXISTS outbox (id INTEGER PRIMARY KEY, event TEXT NOT NULL)")
+    if "next_attempt" not in {row[1] for row in connection.execute("PRAGMA table_info(outbox)")}:
+        connection.execute("ALTER TABLE outbox ADD COLUMN next_attempt REAL NOT NULL DEFAULT 0")
+    connection.execute("""CREATE TABLE IF NOT EXISTS rejected (
+        id INTEGER PRIMARY KEY, event TEXT, reason TEXT NOT NULL,
+        rejected_at REAL NOT NULL, source_file TEXT, source_offset INTEGER
+    )""")
     connection.commit()
     return connection
 
@@ -34,6 +41,8 @@ def open_state(path):
 def metadata(raw):
     # Explicit whitelist: query strings, cookies, authorization and body are
     # never forwarded even if a locally supplied log format includes them.
+    if not isinstance(raw, dict):
+        raise ValueError("metadata must be an object")
     event = {key: raw[key] for key in (
         "timestamp", "challenge_id", "ip", "kind", "method", "path", "status",
         "user_agent", "bytes_received", "bytes_sent",
@@ -80,10 +89,14 @@ def collect(connection, pattern, max_lines=20000, max_pending=100000):
                             raise ValueError("line exceeds 64 KiB")
                         raw = json.loads(line)
                         event = metadata(raw)
-                    except (ValueError, TypeError, KeyError):
+                    except (ValueError, TypeError, KeyError, OverflowError) as exc:
                         # Don't log raw data: it may contain secrets from a bad
-                        # custom log configuration.
-                        LOG.warning("Skipping invalid metadata line in %s at byte %s", path.name, position)
+                        # custom log configuration. Keep its source location.
+                        connection.execute(
+                            "INSERT INTO rejected(reason, rejected_at, source_file, source_offset) VALUES (?, ?, ?, ?)",
+                            ("invalid source metadata: " + type(exc).__name__, time.time(), path.name, position),
+                        )
+                        LOG.warning("Quarantined invalid metadata location in %s at byte %s", path.name, position)
                         continue
                     connection.execute("INSERT INTO outbox(event) VALUES (?)", (json.dumps(event, separators=(",", ":")),))
                 connection.execute("INSERT OR REPLACE INTO cursors(file_id, offset) VALUES (?, ?)", (file_id, source.tell()))
@@ -98,40 +111,99 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def deliver(connection, endpoint, server_id, key, batch_size=200):
-    rows = connection.execute("SELECT id, event FROM outbox ORDER BY id LIMIT ?", (batch_size,)).fetchall()
+    rows = connection.execute(
+        "SELECT id, event FROM outbox WHERE next_attempt <= ? ORDER BY id LIMIT ?",
+        (time.time(), batch_size),
+    ).fetchall()
     pending = connection.execute("SELECT COUNT(*) FROM outbox").fetchone()[0]
     while True:
         payload = json.dumps({"events": [json.loads(row[1]) for row in rows], "pending": max(0, pending - len(rows))}, separators=(",", ":")).encode()
-        if len(payload) <= 480 * 1024 or len(rows) <= 1:
-            break
         # Non-ASCII paths/UAs can expand substantially when JSON-escaped.
-        rows = rows[:max(1, len(rows) // 2)]
-    req = urllib.request.Request(endpoint, data=payload, headers={
-        "Content-Type": "application/json", "X-Tecart-Server": server_id,
-        "X-Tecart-Key": key, "User-Agent": "tecart-monitor/1",
-    })
-    try:
-        with urllib.request.build_opener(NoRedirect()).open(req, timeout=10) as response:
-            result = json.loads(response.read(4096))
-            if response.status != 200 or result.get("success") is not True:
-                raise ValueError("unexpected collector response")
-    except urllib.error.HTTPError as exc:
-        LOG.warning("Collector returned HTTP %s; outbox retained (check endpoint, server key, challenge IDs and clock)", exc.code)
-        return False
-    except (OSError, ValueError, urllib.error.URLError):
-        LOG.warning("Collector unavailable; outbox retained")
-        return False
-    if rows:
-        with connection:
-            connection.executemany("DELETE FROM outbox WHERE id=?", [(row[0],) for row in rows])
-    return bool(rows)
+        if len(payload) > 480 * 1024 and len(rows) > 1:
+            rows = rows[:max(1, len(rows) // 2)]
+            continue
+        req = urllib.request.Request(endpoint, data=payload, headers={
+            "Content-Type": "application/json", "X-Tecart-Server": server_id,
+            "X-Tecart-Key": key, "User-Agent": "tecart-monitor/1",
+        })
+        try:
+            with urllib.request.build_opener(NoRedirect()).open(req, timeout=10) as response:
+                result = json.loads(response.read(4096))
+                if response.status != 200 or not isinstance(result, dict) or result.get("success") is not True:
+                    raise ValueError("unexpected collector response")
+        except urllib.error.HTTPError as exc:
+            # Only the collector's explicit, atomic event-validation failure
+            # permits quarantine. Auth/configuration/unknown errors retain data.
+            code = exc.code
+            try:
+                with exc:
+                    error = json.loads(exc.read(4096))
+            except (OSError, ValueError, http.client.HTTPException):
+                error = None
+            invalid = (code == 400 and isinstance(error, dict)
+                       and error.get("error_code") == "invalid_events"
+                       and isinstance(error.get("retryable"), bool))
+            if rows and (invalid or code == 413):
+                if len(rows) > 1:
+                    # Narrow the failed batch until good events can be ACKed
+                    # or a single rejected event can be handled atomically.
+                    rows = rows[:max(1, len(rows) // 2)]
+                    continue
+                with connection:
+                    if invalid and error["retryable"]:
+                        connection.execute("UPDATE outbox SET next_attempt=? WHERE id=?", (time.time() + 60, rows[0][0]))
+                    else:
+                        reason = str(error.get("error", "invalid event"))[:1024] if invalid else "event exceeds collector request size limit (HTTP 413)"
+                        connection.execute("INSERT INTO rejected(event, reason, rejected_at) VALUES (?, ?, ?)", (rows[0][1], reason, time.time()))
+                        connection.execute("DELETE FROM outbox WHERE id=?", (rows[0][0],))
+                LOG.warning("Collector HTTP %s: one event %s; remaining events can continue", code,
+                            "deferred for retry" if invalid and error["retryable"] else "quarantined")
+                return True
+            LOG.warning("Collector returned HTTP %s; outbox retained (check endpoint and server credentials)", code)
+            return False
+        except (OSError, ValueError, urllib.error.URLError, http.client.HTTPException):
+            LOG.warning("Collector unavailable or response invalid; outbox retained")
+            return False
+        if rows:
+            with connection:
+                connection.executemany("DELETE FROM outbox WHERE id=?", [(row[0],) for row in rows])
+        return bool(rows)
+
+
+def queue_status(connection):
+    pending, deferred = connection.execute(
+        "SELECT COUNT(*), COALESCE(SUM(next_attempt > ?), 0) FROM outbox", (time.time(),)
+    ).fetchone()
+    rejected = connection.execute("SELECT COUNT(*) FROM rejected").fetchone()[0]
+    return dict(pending=pending, deferred=deferred, rejected=rejected)
+
+
+def retry_rejected(connection):
+    """Replay saved metadata after the operator fixes the rejection's cause."""
+    with connection:
+        count = connection.execute("INSERT INTO outbox(event) SELECT event FROM rejected WHERE event IS NOT NULL").rowcount
+        connection.execute("DELETE FROM rejected WHERE event IS NOT NULL")
+    return count
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--once", action="store_true", help="Read logs and attempt delivery once, then exit")
+    maintenance = parser.add_mutually_exclusive_group()
+    maintenance.add_argument("--status", action="store_true", help="Print pending/deferred/rejected counts without contacting the collector")
+    maintenance.add_argument("--retry-rejected", action="store_true", help="Requeue saved rejected events, preserving event IDs, then exit")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    if args.status or args.retry_rejected:
+        connection = open_state(os.environ.get("TECART_MONITOR_STATE", "/state/shipper.sqlite"))
+        try:
+            if args.retry_rejected:
+                print(json.dumps(dict(requeued=retry_rejected(connection), **queue_status(connection))))
+            else:
+                print(json.dumps(queue_status(connection)))
+        finally:
+            connection.close()
+        return
     endpoint = os.environ.get("TECART_MONITOR_URL", "")
     server_id = os.environ.get("TECART_MONITOR_SERVER", "")
     key = os.environ.get("TECART_MONITOR_KEY", "")

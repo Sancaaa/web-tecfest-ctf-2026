@@ -203,6 +203,10 @@ def filter_time(query, column):
     return query
 
 
+class RetryableEventError(ValueError):
+    """Metadata that may become valid without editing the event."""
+
+
 def normalize_event(raw):
     """Whitelist fields; bodies, query strings, cookies and tokens aren't stored."""
     if not isinstance(raw, dict):
@@ -212,7 +216,7 @@ def normalize_event(raw):
         raise ValueError("event_id tidak valid")
     date = parse_timestamp(raw.get("timestamp"))
     if date > dt.datetime.utcnow() + dt.timedelta(minutes=5):
-        raise ValueError("timestamp lebih dari 5 menit di masa depan")
+        raise RetryableEventError("timestamp lebih dari 5 menit di masa depan")
     ip = str(ipaddress.ip_address(raw.get("ip", "")))
     challenge_id = raw.get("challenge_id")
     if isinstance(challenge_id, bool) or not isinstance(challenge_id, int) or challenge_id <= 0:
@@ -254,16 +258,22 @@ def ingest():
     if not isinstance(body, dict) or not isinstance(body.get("events"), list) or len(body["events"]) > MAX_BATCH:
         return jsonify(success=False, error="Batch harus berisi maksimum 200 event"), 400
     try:
-        events = [normalize_event(raw) for raw in body["events"]]
         pending = body.get("pending", 0)
         if isinstance(pending, bool) or not isinstance(pending, int) or not 0 <= pending <= 2**31 - 1:
             raise ValueError("pending tidak valid")
+    except ValueError as exc:
+        return jsonify(success=False, error=str(exc)), 400
+    try:
+        events = [normalize_event(raw) for raw in body["events"]]
         challenge_ids = {e["challenge_id"] for e in events}
         known = {r.id for r in Challenges.query.filter(Challenges.id.in_(challenge_ids)).all()} if challenge_ids else set()
         if known != challenge_ids:
             raise ValueError("challenge_id tidak ditemukan di CTFd")
     except (ValueError, TypeError, OverflowError, OSError) as exc:
-        return jsonify(success=False, error=str(exc)), 400
+        # No event has been inserted. Shippers can safely isolate a rejected
+        # event; older shippers keep their existing whole-batch retry behavior.
+        return jsonify(success=False, error=str(exc)[:256], error_code="invalid_events",
+                       retryable=isinstance(exc, RetryableEventError)), 400
     received = 0
     for event in events:
         # Savepoint makes retries (even concurrent ones) idempotent without

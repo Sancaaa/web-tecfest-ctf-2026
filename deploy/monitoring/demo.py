@@ -33,4 +33,4 @@ class TCPServer(socketserver.ThreadingTCPServer):
 if __name__ == "__main__":
     tcp = TCPServer(("0.0.0.0", 31337), TCP)
     threading.Thread(target=tcp.serve_forever, daemon=True).start()
-    http.server.ThreadingHTTPServer(("0.0.0.0", 6969), Web).serve_forever()
+    http.server.ThreadingHTTPServer(("0.0.0.0", 8080), Web).serve_forever()
