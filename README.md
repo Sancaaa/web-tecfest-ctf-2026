@@ -16,8 +16,7 @@ Platform kompetisi Capture The Flag (CTF) resmi **TecFest CyberSecurity 2026** y
    - [Pengujian Submission Flag](#3-pengujian-submission-flag)
 6. [Panduan Integrasi API untuk Bot dan Monitoring](#panduan-integrasi-api-untuk-bot-dan-monitoring)
 7. [Struktur Direktori Proyek](#struktur-direktori-proyek)
-8. [Automated Test Suite](#automated-test-suite)
-9. [Lisensi dan Hak Cipta](#lisensi-dan-hak-cipta)
+8. [Lisensi dan Hak Cipta](#lisensi-dan-hak-cipta)
 
 ---
 
@@ -51,7 +50,7 @@ Platform kompetisi Capture The Flag (CTF) resmi **TecFest CyberSecurity 2026** y
 
 ### 1. Menyalakan Container
 
-Web utama CTFd memakai mapping `8888:8000`, dengan launcher bawaan image CTFd 3.8.8. Akses dari luar melalui `http://IP_VPS:8888`. Proxy challenge opsional di `deploy/monitoring` memakai port host 8080 agar dapat berjalan pada mesin yang sama.
+Web utama CTFd memakai mapping `8888:8000`, dengan launcher bawaan image CTFd 3.8.8. Akses dari luar melalui `http://IP_VPS:8888`. Template monitoring di `deploy/template` dijalankan pada server soal terpisah dan mengirim metadata ke platform melalui HTTP.
 
 Buka terminal pada direktori utama proyek, lalu jalankan perintah:
 
@@ -146,7 +145,7 @@ IP, akun/tim, aktivitas web, dan flag yang dikirim beserta hasilnya. Panel ini
 hanya untuk pengamatan dan mengikuti validasi submission versi final.
 Submission lama tanpa `user_id` ditampilkan sebagai "Tidak tercatat (data lama)" tanpa mengubah data atau menebak pengirim. Pencarian, pagination, dan kontrol submission bawaan tetap tersedia; **Filter lanjutan / CSV** membuka panel bukti tambahan.
 Panduan setup dan collector opsional untuk server soal ada di
-[docs/MONITORING.md](docs/MONITORING.md).
+[docs/Monitoring_Documentation.md](docs/Monitoring_Documentation.md).
 
 Panitia yang mengembangkan bot pengumuman Discord, Telegram, atau dashboard monitoring dapat memanfaatkan REST API bawaan CTFd:
 
@@ -201,39 +200,12 @@ WebTecFest/
 │   └── seed.sql                    # Dump database awal lengkap dengan tantangan dan akun
 ├── design/                         # Dokumen dan spesifikasi desain Figma
 ├── docs/                           # Dokumentasi teknis infrastruktur dan panduan pengujian
-├── tests/                          # Test suite automated Playwright E2E
+├── deploy/template/                # Proxy dan shipper untuk server soal
 ├── tools/                          # Skrip otomasi, validator template AST, dan kontrak API
 ├── docker-compose.yml              # Konfigurasi container pengembangan
 ├── PROJECT.md                      # Dokumentasi teknis dan arsitektur pengembangan
 └── README.md                       # Dokumentasi utama proyek
 ```
-
----
-
-## Automated Test Suite
-
-Proyek ini dilengkapi dengan rangkaian pengujian otomatis multi-tier untuk memastikan stabilitas kode:
-
-### Menjalankan Seluruh Pengujian
-
-```bash
-python tools/run_all_tests.py --tier all --url http://localhost:8888
-```
-
-### Rincian Tingkatan Pengujian
-
-- **Tier 1 (Static AST Validator)**: Memeriksa sintaks Jinja2, keseimbangan tag template, keberadaan file aset statis, dan keberadaan CSRF nonce di seluruh formulir POST.
-  ```bash
-  python tools/verify_templates_ast.py
-  ```
-- **Tier 2 (Headless Contract Tests)**: Memvalidasi ketersediaan rute HTTP, integritas header aset statis, token CSRF, kontrak selektor DOM, dan respons REST API.
-  ```bash
-  python tools/test_theme_contracts.py --url http://localhost:8888
-  ```
-- **Tier 3 dan Tier 4 (Playwright E2E Journey)**: Menguji interaksi peramban nyata dari pendaftaran akun, pembuatan tim, pembukaan modal challenge, hingga simulasi submission.
-  ```bash
-  python -m unittest tests/e2e/test_theme_e2e.py
-  ```
 
 ---
 

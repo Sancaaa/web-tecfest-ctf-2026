@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Forward JSONL metadata in batches, checkpointing only acknowledged bytes."""
+# Tidak perlu mengubah kode: URL, ID server, dan secret diatur melalui .env.
 import argparse
 import glob
 import hashlib

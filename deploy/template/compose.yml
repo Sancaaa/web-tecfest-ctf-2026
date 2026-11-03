@@ -1,0 +1,43 @@
+name: tecart-challenge-monitor
+services:
+  proxy:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/monitor/start-nginx.sh"]
+    ports:
+      # Sesuaikan WEB_PORT/TCP_PORT di .env dengan port publik soal.
+      # Kiri = port host untuk peserta; kanan = listen Nginx di nginx.conf.template.
+      # Jika mengubah angka kanan, ubah listen Nginx juga.
+      - "${WEB_PORT:-8080}:8080"
+      - "${TCP_PORT:-31337}:31337"
+    environment:
+      # Isi ID challenge dan alamat backend yang benar di .env.
+      WEB_CHALLENGE_ID: ${WEB_CHALLENGE_ID:?Isi ID challenge Web di .env}
+      TCP_CHALLENGE_ID: ${TCP_CHALLENGE_ID:?Isi ID challenge TCP di .env}
+      WEB_UPSTREAM: ${WEB_UPSTREAM:?Isi nama backend Web dan port internal}
+      TCP_UPSTREAM: ${TCP_UPSTREAM:?Isi nama backend TCP dan port internal}
+    volumes:
+      - ./nginx.conf.template:/monitor/nginx.conf.template:ro
+      - ./start-nginx.sh:/monitor/start-nginx.sh:ro
+      - ./.data/logs:/var/log/tecart
+    networks: [challenges]
+  shipper:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    command: ["python", "-u", "/monitor/shipper.py"]
+    environment:
+      # URL mengarah ke Server 1; ID dan secret harus sama dengan platform.
+      TECART_MONITOR_URL: ${TECART_MONITOR_URL:?Isi URL ingest platform}
+      TECART_MONITOR_SERVER: ${TECART_MONITOR_SERVER:?Isi ID server}
+      TECART_MONITOR_KEY: ${TECART_MONITOR_KEY:?Isi secret server}
+      TECART_MONITOR_ALLOW_HTTP: ${TECART_MONITOR_ALLOW_HTTP:-true}
+    volumes:
+      - ./shipper.py:/monitor/shipper.py:ro
+      # Pertahankan log dan offset ini saat restart agar retry tetap bekerja.
+      - ./.data/logs:/logs:ro
+      - ./.data/state:/state
+networks:
+  challenges:
+    # Sesuaikan CHALLENGE_NETWORK di .env dengan jaringan container soal.
+    external: true
+    name: ${CHALLENGE_NETWORK:?Isi jaringan Docker backend soal}

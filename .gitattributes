@@ -1,3 +1,2 @@
-# The monitoring entrypoint runs inside a Linux container, including on Windows.
-/deploy/monitoring/*.sh text eol=lf
-/soal_tumbal/*.sh text eol=lf
+# Entrypoint server soal dijalankan di container Linux.
+/deploy/template/*.sh text eol=lf
