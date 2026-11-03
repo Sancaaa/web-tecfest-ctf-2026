@@ -32,4 +32,4 @@ with app.app_context():
                          provided="TecFest26{legacy-demo}", ip="198.51.100.10"))
     db.session.commit()
 
-app.run(host="0.0.0.0", port=6969, threaded=True, debug=False, use_reloader=False)
+app.run(host="0.0.0.0", port=8000, threaded=True, debug=False, use_reloader=False)

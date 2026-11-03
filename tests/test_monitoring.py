@@ -8,6 +8,8 @@ import json
 import os
 import tempfile
 import unittest
+import urllib.error
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -316,19 +318,94 @@ class MonitoringTests(unittest.TestCase):
         self.assertEqual(self.admin_client.get("/admin/tecart/platform?since=invalid").status_code, 400)
         self.assertEqual(self.admin_client.get("/admin/tecart/activity?until=invalid").status_code, 400)
 
-    def test_sensor_auth_validation_retry_deduplication_and_heartbeat(self):
+    def test_sensor_auth_deduplication_and_heartbeat(self):
         self.assertEqual(self.ingest([], key="bad").status_code, 401)
-        self.assertEqual(self.ingest([self.event(challenge_id=99999)]).status_code, 400)
-        self.assertEqual(self.ingest([self.event(duration_ms=float("nan"))]).status_code, 400)
-        self.assertEqual(self.ingest([self.event(timestamp="2026-01-01T10:00:00")]).status_code, 400)
-        self.assertEqual(self.ingest([self.event(), self.event()]).status_code, 200)
-        self.assertEqual(self.ingest([self.event()]).status_code, 200)
-        self.assertEqual(ChallengeActivity.query.count(), 1)
+        self.assertEqual(self.ingest([self.event(), self.event()]).json, dict(inserted=1, skipped=1))
+        self.assertEqual(self.ingest([self.event()]).json, dict(inserted=0, skipped=1))
         self.assertEqual(ChallengeActivity.query.one().path, "/admin")
-        self.assertEqual(self.ingest([self.event()], server="server-b").status_code, 200)
+        self.assertEqual(self.ingest([self.event()], server="server-b").json, dict(inserted=1, skipped=0))
         self.assertEqual(ChallengeActivity.query.count(), 2)
-        self.assertEqual(self.ingest([], pending=123).status_code, 200)
-        self.assertEqual(MonitorServer.query.get("server-a").pending, 123)
+        before = MonitorServer.query.get("server-a").last_seen
+        self.assertEqual(self.ingest([]).json, dict(inserted=0, skipped=0))
+        self.assertGreaterEqual(MonitorServer.query.get("server-a").last_seen, before)
+        self.assertNotIn("antrean", self.admin_client.get("/admin/tecart/activity").get_data(as_text=True))
+
+    def test_invalid_events_are_skipped_without_blocking_good_events(self):
+        invalid = [None, [], "invalid", self.event(challenge_id=str(self.challenge.id)),
+                   self.event(challenge_id=99999), self.event(challenge_id=True), self.event(ip="invalid"),
+                   self.event(event_id="bad/id"), self.event(kind="udp"), self.event(duration_ms=float("nan")),
+                   self.event(duration_ms=float("inf")), self.event(bytes_received={}),
+                   self.event(status="bad"), self.event(timestamp="2026-01-01T10:00:00")]
+        response = self.ingest([self.event(id="valid"), *invalid, self.event(id="valid-tcp", kind="tcp")])
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json, dict(inserted=2, skipped=len(invalid)))
+        self.assertEqual(ChallengeActivity.query.count(), 2)
+        self.assertIsNone(ChallengeActivity.query.filter_by(kind="tcp").one().path)
+
+    def test_future_timestamp_is_clamped_and_numeric_strings_are_converted(self):
+        before = dt.datetime.utcnow()
+        future = dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=1)
+        response = self.ingest([self.event(timestamp=future.isoformat(), status="200", duration_ms="12.5",
+                                          bytes_received="100", bytes_sent=2**100)])
+        self.assertEqual(response.json, dict(inserted=1, skipped=0))
+        event = ChallengeActivity.query.one()
+        self.assertLessEqual(before, event.date)
+        self.assertLessEqual(event.date, dt.datetime.utcnow())
+        self.assertEqual((event.status, event.duration_ms, event.bytes_received, event.bytes_sent),
+                         (200, 12.5, 100, 2**63 - 1))
+
+    def test_invalid_envelope_is_400_and_oversized_body_is_413(self):
+        headers = {"X-Tecart-Server": "server-a", "X-Tecart-Key": "a" * 64}
+        client = self.app.test_client()
+        for body in ([], {}, {"events": None}, {"events": [self.event()] * 201}):
+            self.assertEqual(client.post("/tecart-monitor/ingest", json=body, headers=headers).status_code, 400)
+        self.assertEqual(client.post("/tecart-monitor/ingest", data=b"x" * (2 * 1024 * 1024 + 1), headers=headers).status_code, 413)
+        self.assertEqual(ChallengeActivity.query.count(), 0)
+
+    def test_shipper_retry_rotation_and_mixed_metadata_end_to_end(self):
+        from test_monitor_shipper import shipper
+
+        def transport(req, timeout):
+            response = self.app.test_client().post("/tecart-monitor/ingest", data=req.data, headers=dict(req.header_items()))
+            if response.status_code >= 400:
+                raise urllib.error.HTTPError(req.full_url, response.status_code, "Rejected", {}, io.BytesIO(response.data))
+            result = io.BytesIO(response.data)
+            result.status = response.status_code
+            return result
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            log = root / "http.jsonl"
+            raw = dict(timestamp=(dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=10)).timestamp(),
+                       ip="203.0.113.10", kind="http", method="GET", path="/test?token=SECRET", status=200)
+            log.write_text("".join(json.dumps(dict(raw, challenge_id=id)) + "\n" for id in
+                                   (str(self.challenge.id), self.challenge.id, 99999, self.challenge.id)), encoding="utf-8")
+            def ship():
+                shipper.ship(str(root / "*.jsonl*"), root / "state", "https://collector/ingest", "server-a", "a" * 64)
+            with patch.object(shipper.urllib.request, "build_opener") as build:
+                build.return_value.open.side_effect = transport
+                with patch.object(Path, "replace", side_effect=OSError("crash after delivery")):
+                    with self.assertRaises(OSError):
+                        ship()
+                self.assertEqual(ChallengeActivity.query.count(), 2)
+                ship()  # The acknowledged events are reread; SQL must ignore duplicates.
+                self.assertEqual(ChallengeActivity.query.count(), 2)
+                log.rename(root / "http.jsonl.1")
+                log.write_text(json.dumps(dict(raw, challenge_id=self.challenge.id)) + "\n", encoding="utf-8")
+                ship()
+            received = ChallengeActivity.query.all()
+            self.assertEqual(len(received), 3)
+            self.assertEqual(len({row.event_id for row in received}), 3)
+            self.assertTrue(all(row.path == "/test" and row.date <= dt.datetime.utcnow() for row in received))
+            self.assertIsNotNone(MonitorServer.query.get("server-a").last_seen)
+
+    def test_full_unicode_batch_fits_without_shipper_splitting(self):
+        # Each bounded character can occupy four bytes in the UTF-8 wire payload.
+        events = [self.event(id=str(i), path="\U0001f600" * 1024, user_agent="\U0001f600" * 512) for i in range(200)]
+        response = self.app.test_client().post("/tecart-monitor/ingest", data=json.dumps({"events": events}, ensure_ascii=False).encode(),
+            headers={"Content-Type": "application/json", "X-Tecart-Server": "server-a", "X-Tecart-Key": "a" * 64})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json, dict(inserted=200, skipped=0))
 
     def test_ip_matching_lists_all_candidates_and_excludes_old_observations(self):
         now = dt.datetime.utcnow()
@@ -358,20 +435,6 @@ class MonitoringTests(unittest.TestCase):
             response = self.submit(flag="tecart{right}")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Submissions.query.one().type, "correct")
-
-    def test_retention_requires_ctf_end_and_preserves_submissions(self):
-        self.submit()
-        self.ingest([self.event()])
-        runner = self.app.test_cli_runner()
-        self.assertEqual(runner.invoke(args=["tecart-monitor-cleanup"]).exit_code, 0)
-        self.assertEqual(ChallengeActivity.query.count(), 1)
-        set_config("end", int((dt.datetime.utcnow()-dt.timedelta(days=31)).timestamp()))
-        result = runner.invoke(args=["tecart-monitor-cleanup"])
-        self.assertEqual(result.exit_code, 0, result.output)
-        self.assertEqual(ChallengeActivity.query.count(), 0)
-        self.assertEqual(IPObservation.query.count(), 0)
-        self.assertEqual(Submissions.query.count(), 1)
-
 
 
 if __name__ == "__main__":

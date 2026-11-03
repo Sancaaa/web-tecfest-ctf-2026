@@ -1,0 +1,31 @@
+worker_processes auto;
+error_log /dev/stderr warn;
+pid /var/run/nginx.pid;
+events { worker_connections 1024; }
+
+http {
+    log_format tecart escape=json '{"timestamp":$msec,"challenge_id":${WEB_CHALLENGE_ID},"kind":"http","ip":"$remote_addr","method":"$request_method","path":"$uri","status":$status,"user_agent":"$http_user_agent","duration_seconds":$request_time,"bytes_received":$request_length,"bytes_sent":$bytes_sent}';
+    access_log /var/log/tecart/http.jsonl tecart;
+
+    server {
+        listen 8080;
+        location / {
+            proxy_pass http://soal-web:8080;
+            proxy_set_header Host $http_host;
+            proxy_set_header X-Forwarded-For $remote_addr;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_buffering off;
+        }
+    }
+}
+
+stream {
+    log_format tecart_tcp escape=json '{"timestamp":$msec,"challenge_id":${TCP_CHALLENGE_ID},"kind":"tcp","ip":"$remote_addr","status":$status,"duration_seconds":$session_time,"bytes_received":$bytes_received,"bytes_sent":$bytes_sent}';
+    access_log /var/log/tecart/tcp.jsonl tecart_tcp;
+
+    server {
+        listen 31337;
+        proxy_pass soal-tcp:1337;
+        proxy_timeout 1m;
+    }
+}

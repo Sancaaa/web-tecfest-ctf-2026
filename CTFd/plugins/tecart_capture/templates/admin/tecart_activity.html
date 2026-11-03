@@ -4,7 +4,7 @@
   <h2 class="my-3">Aktivitas challenge</h2>
   {% include "admin/tecart_monitor_tabs.html" %}
   <div class="alert alert-info">Kandidat akun/tim dicocokkan dari IP dan observasi CTFd dalam ±15 menit. IP bersama atau berubah dapat membuat hasil ambigu. Log TCP muncul setelah koneksi ditutup dan hanya menunjukkan metadata koneksi.</div>
-  <div class="mb-3">{% for id in server_ids %}{% set server = servers.get(id) %}<span class="badge badge-{{ 'success' if server and (now - server.last_seen).total_seconds() < 120 else 'secondary' }}">{{ id }}</span> <small class="mr-3">{% if server %}Terakhir {{ server.last_seen.strftime('%Y-%m-%d %H:%M:%S') }} UTC · antrean {{ server.pending }}{% else %}Belum mengirim{% endif %}</small>{% else %}<p class="text-muted">Belum ada server dikonfigurasi. Lihat panduan monitoring.</p>{% endfor %}</div>
+  <div class="mb-3">{% for id in server_ids %}{% set server = servers.get(id) %}<span class="badge badge-{{ 'success' if server and (now - server.last_seen).total_seconds() < 120 else 'secondary' }}">{{ id }}</span> <small class="mr-3">{% if server %}Terakhir {{ server.last_seen.strftime('%Y-%m-%d %H:%M:%S') }} UTC{% else %}Belum mengirim{% endif %}</small>{% else %}<p class="text-muted">Belum ada server dikonfigurasi. Lihat panduan monitoring.</p>{% endfor %}</div>
   <form method="GET" class="card card-body mb-3">
     <div class="form-row">
       <div class="form-group col-md-2"><label for="activity-ip">IP</label><input class="form-control" id="activity-ip" name="ip" value="{{ request.args.get('ip', '') }}"></div>

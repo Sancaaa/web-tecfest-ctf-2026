@@ -1,0 +1,54 @@
+name: tecart-soal-tumbal
+
+services:
+  soal-web:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    command: ["python", "-u", "/app/web.py"]
+    environment:
+      FLAG: ${WEB_FLAG:?Isi WEB_FLAG}
+    volumes:
+      - ./web.py:/app/web.py:ro
+
+  soal-tcp:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    command: ["python", "-u", "/app/tcp.py"]
+    environment:
+      FLAG: ${TCP_FLAG:?Isi TCP_FLAG}
+    volumes:
+      - ./tcp.py:/app/tcp.py:ro
+
+  proxy:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/monitor/start-nginx.sh"]
+    environment:
+      WEB_CHALLENGE_ID: ${WEB_CHALLENGE_ID:?Isi ID challenge Web}
+      TCP_CHALLENGE_ID: ${TCP_CHALLENGE_ID:?Isi ID challenge TCP}
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+      - "${TCP_PORT:-31337}:31337"
+    volumes:
+      - ./nginx.conf.template:/monitor/nginx.conf.template:ro
+      - ./start-nginx.sh:/monitor/start-nginx.sh:ro
+      - ./.data/logs:/var/log/tecart
+    depends_on:
+      - soal-web
+      - soal-tcp
+
+  shipper:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    command: ["python", "-u", "/monitor_shipper.py"]
+    environment:
+      TECART_MONITOR_URL: ${TECART_MONITOR_URL:?Isi URL endpoint ingest platform}
+      TECART_MONITOR_SERVER: ${TECART_MONITOR_SERVER:?Isi ID server monitoring}
+      TECART_MONITOR_KEY: ${TECART_MONITOR_KEY:?Isi secret server monitoring}
+      TECART_MONITOR_ALLOW_HTTP: ${TECART_MONITOR_ALLOW_HTTP:-false}
+    volumes:
+      - ./shipper.py:/monitor_shipper.py:ro
+      - ./.data/logs:/logs:ro
+      - ./.data/state:/state
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

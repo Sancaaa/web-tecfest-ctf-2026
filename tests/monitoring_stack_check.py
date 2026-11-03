@@ -8,7 +8,7 @@ import time
 import urllib.parse
 import urllib.request
 
-BASE = "http://collector:6969"
+BASE = "http://collector:8000"
 
 
 def login(name):
@@ -45,7 +45,7 @@ participant.open(BASE + "/api/v1/challenges/9").read()
 
 
 def access(index):
-    req = urllib.request.Request("http://proxy:6969/probe-%s?token=MUST_NOT_BE_LOGGED" % index, headers={"X-Forwarded-For": "1.2.3.4"})
+    req = urllib.request.Request("http://proxy:8080/probe-%s?token=MUST_NOT_BE_LOGGED" % index, headers={"X-Forwarded-For": "1.2.3.4"})
     with urllib.request.urlopen(req) as response:
         assert response.status == 200
 

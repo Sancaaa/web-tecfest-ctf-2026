@@ -9,22 +9,20 @@ import os
 import re
 from pathlib import Path
 
-import click
 from flask import Blueprint, abort, current_app, jsonify, render_template, request, url_for
-from flask.cli import with_appcontext
 from sqlalchemy import or_
-from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.dialects import mysql, sqlite
+from sqlalchemy.exc import SQLAlchemyError
 
 from CTFd.models import Challenges, Submissions, Teams, Users, db
 from CTFd.plugins import bypass_csrf_protection, override_template, register_admin_plugin_menu_bar
-from CTFd.utils import get_config
 from CTFd.utils.decorators import admins_only
 from CTFd.utils.user import get_current_user
 
 bp = Blueprint("tecart_monitor", __name__, template_folder="templates")
 PAGE_SIZE = 50
 MAX_BATCH = 200
-MAX_BODY = 512 * 1024
+MAX_BODY = 2 * 1024 * 1024  # 200 bounded paths/user agents, including UTF-8.
 
 
 class IPObservation(db.Model):
@@ -65,7 +63,7 @@ class MonitorServer(db.Model):
     __tablename__ = "tecart_monitor_servers"
     server_id = db.Column(db.String(64), primary_key=True)
     last_seen = db.Column(db.DateTime, nullable=False)
-    pending = db.Column(db.Integer, nullable=False, default=0)
+    pending = db.Column(db.Integer, nullable=False, default=0)  # Legacy schema compatibility.
 
 
 def client_ip():
@@ -203,10 +201,6 @@ def filter_time(query, column):
     return query
 
 
-class RetryableEventError(ValueError):
-    """Metadata that may become valid without editing the event."""
-
-
 def normalize_event(raw):
     """Whitelist fields; bodies, query strings, cookies and tokens aren't stored."""
     if not isinstance(raw, dict):
@@ -214,9 +208,7 @@ def normalize_event(raw):
     event_id = raw.get("event_id", "")
     if not isinstance(event_id, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", event_id):
         raise ValueError("event_id tidak valid")
-    date = parse_timestamp(raw.get("timestamp"))
-    if date > dt.datetime.utcnow() + dt.timedelta(minutes=5):
-        raise RetryableEventError("timestamp lebih dari 5 menit di masa depan")
+    date = min(parse_timestamp(raw.get("timestamp")), dt.datetime.utcnow())
     ip = str(ipaddress.ip_address(raw.get("ip", "")))
     challenge_id = raw.get("challenge_id")
     if isinstance(challenge_id, bool) or not isinstance(challenge_id, int) or challenge_id <= 0:
@@ -224,17 +216,13 @@ def normalize_event(raw):
     kind = raw.get("kind")
     if kind not in ("http", "tcp"):
         raise ValueError("kind harus http atau tcp")
-    numbers = {}
-    for name in ("bytes_received", "bytes_sent"):
-        value = raw.get(name, 0)
-        if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 2**63 - 1:
-            raise ValueError(name + " tidak valid")
-        numbers[name] = value
-    duration = raw.get("duration_ms", 0)
-    if isinstance(duration, bool) or not isinstance(duration, (float, int)) or not math.isfinite(duration) or not 0 <= duration <= 365 * 86400000:
+    numbers = {name: max(0, min(int(raw.get(name, 0)), 2**63 - 1))
+               for name in ("bytes_received", "bytes_sent")}
+    duration = float(raw.get("duration_ms", 0))
+    if not math.isfinite(duration) or duration < 0:
         raise ValueError("duration_ms tidak valid")
-    status = raw.get("status")
-    if status is not None and (isinstance(status, bool) or not isinstance(status, int) or not 100 <= status <= 599):
+    status = int(raw["status"]) if raw.get("status") is not None else None
+    if status is not None and not 100 <= status <= 599:
         raise ValueError("status tidak valid")
     return dict(event_id=event_id, date=date, ip=ip, challenge_id=challenge_id, kind=kind,
                 method=str(raw.get("method", ""))[:16] if kind == "http" else None,
@@ -257,43 +245,27 @@ def ingest():
     body = request.get_json(silent=True)
     if not isinstance(body, dict) or not isinstance(body.get("events"), list) or len(body["events"]) > MAX_BATCH:
         return jsonify(success=False, error="Batch harus berisi maksimum 200 event"), 400
-    try:
-        pending = body.get("pending", 0)
-        if isinstance(pending, bool) or not isinstance(pending, int) or not 0 <= pending <= 2**31 - 1:
-            raise ValueError("pending tidak valid")
-    except ValueError as exc:
-        return jsonify(success=False, error=str(exc)), 400
-    try:
-        events = [normalize_event(raw) for raw in body["events"]]
-        challenge_ids = {e["challenge_id"] for e in events}
-        known = {r.id for r in Challenges.query.filter(Challenges.id.in_(challenge_ids)).all()} if challenge_ids else set()
-        if known != challenge_ids:
-            raise ValueError("challenge_id tidak ditemukan di CTFd")
-    except (ValueError, TypeError, OverflowError, OSError) as exc:
-        # No event has been inserted. Shippers can safely isolate a rejected
-        # event; older shippers keep their existing whole-batch retry behavior.
-        return jsonify(success=False, error=str(exc)[:256], error_code="invalid_events",
-                       retryable=isinstance(exc, RetryableEventError)), 400
-    received = 0
-    for event in events:
-        # Savepoint makes retries (even concurrent ones) idempotent without
-        # rolling back other events in this batch.
+    known = {c.id for c in Challenges.query.all()}
+    inserted = 0
+    # Both deployed MariaDB and test SQLite ignore duplicate event IDs in SQL.
+    prefix = "IGNORE" if db.engine.dialect.name in ("mysql", "mariadb") else "OR IGNORE"
+    for raw in body["events"]:
         try:
-            with db.session.begin_nested():
-                db.session.add(ChallengeActivity(server_id=server_id, **event))
-                db.session.flush()
-            received += 1
-        except IntegrityError:
-            if not ChallengeActivity.query.filter_by(server_id=server_id, event_id=event["event_id"]).first():
-                raise
-    server = MonitorServer.query.get(server_id)
-    if server is None:
-        server = MonitorServer(server_id=server_id)
-        db.session.add(server)
-    server.last_seen = dt.datetime.utcnow()
-    server.pending = pending
+            event = normalize_event(raw)
+        except (ValueError, TypeError, OverflowError, OSError):
+            continue
+        if event["challenge_id"] in known:
+            inserted += db.session.execute(ChallengeActivity.__table__.insert().prefix_with(prefix).values(
+                server_id=server_id, **event)).rowcount
+    now = dt.datetime.utcnow()
+    heartbeat = (mysql if prefix == "IGNORE" else sqlite).insert(MonitorServer.__table__).values(server_id=server_id, last_seen=now)
+    if prefix == "IGNORE":
+        heartbeat = heartbeat.on_duplicate_key_update(last_seen=now)
+    else:
+        heartbeat = heartbeat.on_conflict_do_update(index_elements=["server_id"], set_={"last_seen": now})
+    db.session.execute(heartbeat)
     db.session.commit()
-    return jsonify(success=True, inserted=received)
+    return jsonify(inserted=inserted, skipped=len(body["events"]) - inserted)
 
 
 def candidates_for(events):
@@ -331,21 +303,6 @@ def activity():
     return render_template("admin/tecart_activity.html", pagination=pagination, links=page_links(pagination), candidates=candidates_for(pagination.items), challenges={c.id: c.name for c in Challenges.query.all()}, server_ids=sorted(set(servers) | set(current_app.config["TECART_MONITOR_SERVERS"])), servers=servers, now=dt.datetime.utcnow())
 
 
-@click.command("tecart-monitor-cleanup")
-@with_appcontext
-def cleanup():
-    """Delete monitoring logs 30 days after the configured CTF end time."""
-    end = get_config("end")
-    if not end or dt.datetime.utcnow() < dt.datetime.utcfromtimestamp(int(end)) + dt.timedelta(days=30):
-        click.echo("Belum melewati 30 hari setelah akhir lomba; tidak ada log dihapus.")
-        return
-    count = 0
-    for model in (ChallengeActivity, IPObservation, MonitorServer):
-        count += model.query.delete(synchronize_session=False)
-    db.session.commit()
-    click.echo("%s baris log monitoring dihapus. Submission dan attachment tetap tersimpan." % count)
-
-
 def load(app):
     raw = os.environ.get("TECART_MONITOR_SERVERS") or "{}"
     servers = json.loads(raw)
@@ -358,5 +315,4 @@ def load(app):
         override_template("admin/submissions.html", source.read_text(encoding="utf-8"))
     app.jinja_env.globals["tecart_submission_evidence"] = submission_evidence
     app.after_request(observe_ip)
-    app.cli.add_command(cleanup)
     register_admin_plugin_menu_bar("Monitoring", "/admin/submissions")
