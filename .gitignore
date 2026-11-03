@@ -5,6 +5,7 @@
 
 # Runtime Data & Storage (Database MariaDB, Redis, Uploads peserta, Logs)
 .data/
+**/.data/
 
 # Python & Virtual Environment
 __pycache__/

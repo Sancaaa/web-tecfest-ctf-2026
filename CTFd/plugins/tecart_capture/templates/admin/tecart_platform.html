@@ -1,0 +1,36 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="container-fluid px-4">
+  <h2 class="my-3">Aktivitas web peserta</h2>
+  {% include "admin/tecart_monitor_tabs.html" %}
+  <p class="text-muted">Riwayat login, buka detail challenge, unduh berkas, dan percobaan submit sejak monitoring aktif. Identitas diambil dari akun yang sedang login.</p>
+  <form method="GET" class="card card-body mb-3">
+    {% for key in ['user_id', 'team_id', 'challenge_id'] %}{% if request.args.get(key) %}<input type="hidden" name="{{ key }}" value="{{ request.args[key] }}">{% endif %}{% endfor %}
+    <div class="form-row align-items-end">
+      <div class="form-group col-md-3"><label for="platform-q">Cari akun / tim / challenge / flag</label><input class="form-control" id="platform-q" name="q" value="{{ request.args.get('q', '') }}"></div>
+      <div class="form-group col-md-3"><label for="platform-ip">IP</label><input class="form-control" id="platform-ip" name="ip" value="{{ request.args.get('ip', '') }}"></div>
+      <div class="form-group col-md-3"><label for="platform-action">Aktivitas</label><select class="custom-select" id="platform-action" name="action">{% for value, label in [('', 'Semua'), ('login', 'Login'), ('challenge_view', 'Buka challenge'), ('download', 'Unduh berkas'), ('submission', 'Submit flag')] %}<option value="{{ value }}" {% if request.args.get('action', '') == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="form-row align-items-end">
+      {% for key, label in [('since', 'Mulai'), ('until', 'Sampai')] %}<div class="form-group col-md-4"><label for="platform-{{ key }}">{{ label }} (ISO 8601 + zona waktu)</label><input class="form-control" id="platform-{{ key }}" name="{{ key }}" value="{{ request.args.get(key, '') }}" placeholder="2026-10-26T10:00:00Z"></div>{% endfor %}
+      <div class="form-group col-md-4"><button class="btn btn-primary">Terapkan / Refresh</button> <a class="btn btn-outline-secondary" href="{{ url_for('tecart_monitor.platform') }}">Reset filter</a></div>
+    </div>
+  </form>
+  {% include "admin/tecart_monitor_pager.html" %}
+  <div class="table-responsive"><table class="table table-sm table-hover">
+    <thead class="thead-light"><tr><th>Waktu (UTC)</th><th>Akun / tim</th><th>IP</th><th>Aktivitas</th><th>Challenge / flag</th></tr></thead>
+    <tbody>
+      {% for event, user, team, challenge, submission in pagination.items %}
+      <tr>
+        <td class="text-nowrap">{{ event.date.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+        <td><a href="{{ url_for('tecart_monitor.platform', user_id=user.id) }}">{{ user.name }}</a> <small>#{{ user.id }}</small><br>{% if team %}<a href="{{ url_for('tecart_monitor.platform', team_id=team.id) }}">{{ team.name }}</a>{% else %}-{% endif %}</td>
+        <td><code>{{ event.ip }}</code><br><small><a href="{{ url_for('tecart_admin_captures', ip=event.ip) }}">Flag dari IP ini</a> · <a href="{{ url_for('tecart_monitor.activity', ip=event.ip) }}">Server soal</a></small></td>
+        <td>{{ {'login': 'Login', 'challenge_view': 'Buka challenge', 'download': 'Unduh berkas', 'submission': 'Submit flag'}.get(event.action, event.action) }}<br><small><code>{{ event.path or '-' }}</code> · HTTP {{ event.status or '-' }}</small></td>
+        <td style="max-width:24rem; overflow-wrap:anywhere">{{ challenge.name if challenge else '-' }}{% if submission %}<br><code>{{ submission.provided }}</code><br><span class="badge badge-{{ 'success' if submission.type == 'correct' else 'danger' }}">{{ submission.type }}</span> <small>#{{ submission.id }}</small>{% elif event.action == 'submission' %}<br><small class="text-muted">Percobaan tanpa submission baru (mis. sudah solved atau ditolak).</small>{% endif %}</td>
+      </tr>
+      {% else %}<tr><td colspan="5" class="text-center py-4">Belum ada aktivitas yang cocok.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% include "admin/tecart_monitor_pager.html" %}
+</div>
+{% endblock %}

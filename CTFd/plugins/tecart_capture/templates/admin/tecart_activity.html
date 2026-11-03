@@ -1,0 +1,31 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="container-fluid px-4">
+  <h2 class="my-3">Aktivitas challenge</h2>
+  {% include "admin/tecart_monitor_tabs.html" %}
+  <div class="alert alert-info">Kandidat akun/tim dicocokkan dari IP dan observasi CTFd dalam ±15 menit. IP bersama atau berubah dapat membuat hasil ambigu. Log TCP muncul setelah koneksi ditutup dan hanya menunjukkan metadata koneksi.</div>
+  <div class="mb-3">{% for id in server_ids %}{% set server = servers.get(id) %}<span class="badge badge-{{ 'success' if server and (now - server.last_seen).total_seconds() < 120 else 'secondary' }}">{{ id }}</span> <small class="mr-3">{% if server %}Terakhir {{ server.last_seen.strftime('%Y-%m-%d %H:%M:%S') }} UTC{% else %}Belum mengirim{% endif %}</small>{% else %}<p class="text-muted">Belum ada server dikonfigurasi. Lihat panduan monitoring.</p>{% endfor %}</div>
+  <form method="GET" class="card card-body mb-3">
+    <div class="form-row">
+      <div class="form-group col-md-2"><label for="activity-ip">IP</label><input class="form-control" id="activity-ip" name="ip" value="{{ request.args.get('ip', '') }}"></div>
+      <div class="form-group col-md-2"><label for="activity-server">Server</label><select class="custom-select" id="activity-server" name="server_id"><option value="">Semua</option>{% for id in server_ids %}<option value="{{ id }}" {% if request.args.get('server_id') == id %}selected{% endif %}>{{ id }}</option>{% endfor %}</select></div>
+      <div class="form-group col-md-3"><label for="activity-challenge">Challenge</label><select class="custom-select" id="activity-challenge" name="challenge_id"><option value="">Semua</option>{% for id, name in challenges.items() %}<option value="{{ id }}" {% if request.args.get('challenge_id') == id|string %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>
+      <div class="form-group col-md-2"><label for="activity-kind">Protokol</label><select class="custom-select" id="activity-kind" name="kind">{% for value, label in [('', 'Semua'), ('http', 'HTTP'), ('tcp', 'TCP')] %}<option value="{{ value }}" {% if request.args.get('kind', '') == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    </div>
+    <div class="form-row align-items-end">
+      {% for key, label in [('since', 'Mulai'), ('until', 'Sampai')] %}<div class="form-group col-md-4"><label for="activity-{{ key }}">{{ label }} (ISO 8601 + zona waktu)</label><input class="form-control" id="activity-{{ key }}" name="{{ key }}" value="{{ request.args.get(key, '') }}" placeholder="2026-10-24T10:00:00Z"></div>{% endfor %}
+      <div class="form-group col-md-2"><button class="btn btn-primary">Terapkan / Refresh</button></div>
+    </div>
+  </form>
+  {% include "admin/tecart_monitor_pager.html" %}
+  <div class="table-responsive"><table class="table table-sm table-hover"><thead><tr><th>Waktu (UTC)</th><th>Server / challenge</th><th>IP</th><th>Aktivitas</th><th>Kandidat akun / tim</th></tr></thead><tbody>
+    {% for event in pagination.items %}<tr>
+      <td class="text-nowrap">{{ event.date.strftime('%Y-%m-%d %H:%M:%S') }}</td><td>{{ event.server_id }}<br>{{ challenges.get(event.challenge_id, event.challenge_id) }}</td>
+      <td><a href="{{ url_for('tecart_admin_captures', ip=event.ip) }}"><code>{{ event.ip }}</code></a></td>
+      <td style="max-width:35rem; overflow-wrap:anywhere">{% if event.kind == 'http' %}<code>{{ event.method }} {{ event.path }}</code> → {{ event.status }}<br><small>{{ event.user_agent }}</small>{% else %}Koneksi TCP · status {{ event.status }}{% endif %}<br><small>{{ event.duration_ms|round(1) }} ms · masuk {{ event.bytes_received }} B · keluar {{ event.bytes_sent }} B</small></td>
+      <td>{% for match in candidates.get(event.id, []) %}<div><a href="{{ url_for('tecart_monitor.platform', user_id=match.user.id) }}">{{ match.user.name }}</a> / {{ match.team.name if match.team else '-' }}<br><small>Observasi {{ match.date.strftime('%Y-%m-%d %H:%M:%S') }} UTC</small></div>{% else %}<span class="text-muted">Belum teridentifikasi</span>{% endfor %}</td>
+    </tr>{% else %}<tr><td colspan="5" class="text-center py-4">Belum ada aktivitas yang cocok.</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% include "admin/tecart_monitor_pager.html" %}
+</div>
+{% endblock %}

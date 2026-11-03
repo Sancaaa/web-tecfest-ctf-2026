@@ -1,0 +1,2 @@
+# Entrypoint server soal dijalankan di container Linux.
+/deploy/template/*.sh text eol=lf
