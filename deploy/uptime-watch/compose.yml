@@ -1,0 +1,12 @@
+name: tecart-uptime-watch
+services:
+  watch:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    command: ["python", "-u", "/app/watch.py"]
+    env_file: .env
+    volumes:
+      - ./watch.py:/app/watch.py:ro
+      # Salin targets.json.example -> targets.json dan isi sebelum menjalankan.
+      - ./targets.json:/app/targets.json:ro
+    # Perlu akses keluar ke Discord; jangan dibatasi ke network internal saja.

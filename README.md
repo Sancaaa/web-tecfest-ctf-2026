@@ -200,7 +200,8 @@ WebTecFest/
 │   └── seed.sql                    # Dump database awal lengkap dengan tantangan dan akun
 ├── design/                         # Dokumen dan spesifikasi desain Figma
 ├── docs/                           # Dokumentasi teknis infrastruktur dan panduan pengujian
-├── deploy/template/                # Proxy dan shipper untuk server soal
+├── deploy/template/                # Proxy dan shipper untuk server soal (anti-cheat)
+├── deploy/uptime-watch/            # Alert Discord kalau server soal down
 ├── tools/                          # Skrip otomasi, validator template AST, dan kontrak API
 ├── docker-compose.yml              # Konfigurasi container pengembangan
 ├── PROJECT.md                      # Dokumentasi teknis dan arsitektur pengembangan

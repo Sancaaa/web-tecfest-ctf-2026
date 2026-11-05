@@ -91,3 +91,7 @@ Periksa `docker compose -f compose.yml logs --tail=50 proxy shipper`:
 Setelah mengubah `.env`, jalankan `docker compose -f compose.yml up -d`. Setelah mengubah template Nginx, restart proxy. Untuk uji retry, hentikan shipper, akses soal, lalu hidupkan kembali: log yang belum terkirim dibaca dari offset terakhir.
 
 Pertahankan `.data/logs` dan `.data/state` saat restart. Jika perlu rotasi, gunakan rename + USR1 ke Nginx, dan simpan file lama tanpa kompresi sampai terkirim; hindari `copytruncate` karena inode/offset dapat dipakai ulang. File yang dihapus sebelum terkirim tidak dapat dipulihkan. Bersihkan data monitoring secara manual setelah lomba; submission dan attachment dikelola terpisah. Shipper SQLite lama tidak dibaca; log lama dapat terkirim ulang saat beralih versi.
+
+## Uptime watch: alert Discord kalau server soal down
+
+Sistem di atas mencatat aktivitas untuk anti-cheat, bukan untuk tahu real-time apakah sebuah server soal masih hidup — heartbeat-nya hanya menandakan proxy+shipper aktif, bukan backend di baliknya, dan tidak ada notifikasi otomatis. Untuk itu ada alat terpisah dan independen: [`deploy/uptime-watch`](../deploy/uptime-watch). Satu container memantau semua port publik soal sekaligus (TCP maupun HTTP) dan kirim alert ke channel Discord privat panitia saat salah satu down atau pulih. Setup lengkap ada di `deploy/uptime-watch/README.md`.

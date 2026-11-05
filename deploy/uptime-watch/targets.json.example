@@ -1,0 +1,14 @@
+[
+  {"name": "CTFd Platform", "kind": "http", "host": "GANTI_IP_VPS_PLATFORM", "port": 8888, "path": "/"},
+
+  {"name": "Nilou (PWN A)", "kind": "tcp", "host": "GANTI_IP_SERVER_PWN", "port": 10001},
+  {"name": "Furina (PWN C)", "kind": "tcp", "host": "GANTI_IP_SERVER_PWN", "port": 10002},
+  {"name": "Sandrone (PWN D)", "kind": "tcp", "host": "GANTI_IP_SERVER_PWN", "port": 10003},
+  {"name": "Istaroth (PWN E)", "kind": "tcp", "host": "GANTI_IP_SERVER_PWN", "port": 10004},
+  {"name": "Columbina (PWN F)", "kind": "tcp", "host": "GANTI_IP_SERVER_PWN", "port": 10005},
+
+  {"name": "Asmoday (Misc C)", "kind": "tcp", "host": "GANTI_IP_SERVER_PWN", "port": 13337},
+
+  {"name": "Web A - File Upload", "kind": "http", "host": "GANTI_IP_HOMELAB", "port": 8081, "path": "/"},
+  {"name": "Web D - Rahade Lab", "kind": "http", "host": "GANTI_IP_HOMELAB", "port": 8080, "path": "/"}
+]
