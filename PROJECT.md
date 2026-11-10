@@ -78,7 +78,7 @@ Untuk mengatasi kendala bawaan peramban (Chrome, Edge, Firefox) di mana koneksi 
 - Payload Tambahan: Field teks `ai_source` dan file binary `solver_file`.
 
 ### Kontrak Scoring Snapshot (`tecart_capture`)
-- Dipilih per challenge lewat `challenges.function = "snapshot"` (kolom bawaan CTFd, tanpa migrasi). Parameter memakai kolom bawaan `initial`, `decay`, `minimum` (default form admin 500 / 50 / 100).
+- Dipilih per challenge di form **New** (kolom Scoring: Snapshot default / Static) atau di form Edit, lewat `challenges.function = "snapshot"` (kolom bawaan CTFd, tanpa migrasi). Parameter memakai kolom bawaan `initial`, `decay`, `minimum` (default form admin 500 / 50 / 100).
 - Solver ke-`n` mendapat `max(minimum, initial - decay * (n - 1))`, dikunci saat solve. Urutan dihitung dari `id` solve (tahan terhadap submit bersamaan), akun `hidden`/`banned` tidak dihitung.
 - Poin disimpan sebagai `Awards` (kategori `snapshot`, nama `Solve: <challenge>`), sedangkan `challenges.value` bernilai 0 supaya tidak terhitung ganda. Tabel `tecart_snapshots` menghubungkan solve ke award-nya; award dihapus otomatis saat solve dihapus/ditandai salah atau challenge dihapus.
 - Nilai di papan challenge dan detail adalah poin untuk solver berikutnya (disuntikkan oleh `read()` dan hook `after_request`). Tabel admin dan daftar solve di profil menampilkan `value` 0 untuk challenge snapshot; poin sebenarnya ada di Awards.

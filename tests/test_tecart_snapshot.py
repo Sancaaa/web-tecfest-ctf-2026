@@ -400,6 +400,36 @@ def form_admin_menampilkan_opsi_snapshot(app, admin):
 
 
 @test
+def form_new_mengirim_payload_seperti_js_admin(app, admin):
+    """/admin/challenges/new: form di-serialize JSON, angka berupa string."""
+    types = admin.get("/api/v1/challenges/types").get_json()["data"]
+    create_html = types["tecart"]["create"]
+    assert "tecart-function" in create_html and 'value="snapshot"' in create_html
+    assert 'value="static"' in create_html
+
+    base = {"name": "viaform", "category": "Misc", "description": "d",
+            "state": "hidden", "type": "tecart"}
+    # Snapshot (default form): Value tidak dikirim.
+    r = admin.post("/api/v1/challenges", json=dict(
+        base, function="snapshot", initial="500", decay="50", minimum="100"))
+    assert r.get_json()["success"], r.get_json()
+    cid = r.get_json()["data"]["id"]
+    with app.app_context():
+        c = Challenges.query.get(cid)
+        assert (c.type, c.function, c.value, c.initial, c.decay, c.minimum) == (
+            "tecart", "snapshot", 0, 500, 50, 100), (
+            c.type, c.function, c.value, c.initial, c.decay, c.minimum)
+    # Static: Value dikirim, Initial/Decay/Minimum tidak.
+    r = admin.post("/api/v1/challenges", json=dict(
+        base, name="viaform-static", function="static", value="100"))
+    assert r.get_json()["success"], r.get_json()
+    cid2 = r.get_json()["data"]["id"]
+    with app.app_context():
+        c = Challenges.query.get(cid2)
+        assert (c.function, c.value) == ("static", 100), (c.function, c.value)
+
+
+@test
 def validasi_wajib_ai_source_dan_file_tetap_jalan(app, admin):
     cid = make_challenge(admin, "strict")
     register(app, "strict1")

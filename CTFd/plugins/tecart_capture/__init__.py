@@ -606,9 +606,10 @@ class TecartCaptureChallenge(CTFdStandardChallenge):
         if challenge.function == SNAPSHOT_FUNCTION:
             # Poin dikunci per solve lewat Awards, jadi `value` harus 0
             # supaya solve tidak dihitung dua kali.
-            challenge.initial = _first(challenge.initial, SNAPSHOT_DEFAULT_INITIAL)
-            challenge.decay = _first(challenge.decay, SNAPSHOT_DEFAULT_DECAY)
-            challenge.minimum = _first(challenge.minimum, SNAPSHOT_DEFAULT_MINIMUM)
+            # Form admin mengirim angka sebagai string, jadi dipaksa integer.
+            challenge.initial = int(_first(challenge.initial, SNAPSHOT_DEFAULT_INITIAL))
+            challenge.decay = int(_first(challenge.decay, SNAPSHOT_DEFAULT_DECAY))
+            challenge.minimum = int(_first(challenge.minimum, SNAPSHOT_DEFAULT_MINIMUM))
             challenge.value = 0
             db.session.commit()
 

@@ -3,10 +3,10 @@
 {#
   Formulir "Create Challenge" untuk tipe TECART.
 
-  Isinya sengaja sama persis dengan tipe `standard` — tipe ini memang
-  standard, hanya saja jawabannya ikut membawa AI Source dan Solver/Script.
-  Karena itu tidak ada kolom khusus di sisi panitia: peserta yang mengisi
-  kedua kolom itu, bukan panitia yang mengaturnya.
+  Sama dengan tipe `standard` (peserta memasukkan flag, lalu mengisi AI Source
+  dan Solver/Script — itu diisi peserta, bukan panitia), ditambah pilihan
+  scoring di sini: Snapshot (default) atau Static. Bagian Initial / Decay /
+  Minimum hanya tampil untuk Snapshot; logikanya ada di js/create.js.
 #}
 
 {% block header %}
@@ -16,8 +16,60 @@
   (link)</strong> dan mengunggah <strong>Solver / Script</strong>. Keduanya
   dikumpulkan di halaman <em>Admin &rarr; TECART Captures</em> untuk
   diperiksa manual.
-  Mode scoring (<em>Snapshot</em> / Static) dipilih di halaman edit setelah
-  challenge dibuat.
+</div>
+{% endblock %}
+
+{% block value %}
+<div class="form-group">
+  <label>
+    Scoring:<br>
+    <small class="form-text text-muted">
+      Cara poin challenge dihitung.
+    </small>
+  </label>
+  <select name="function" class="form-control custom-select tecart-function">
+    <option value="snapshot" selected>Snapshot (dynamic: poin dikunci saat submit)</option>
+    <option value="static">Static (poin tetap, untuk sanity check)</option>
+  </select>
+  <small class="form-text text-muted tecart-function-help-snapshot">
+    Solver ke-<code>n</code> mendapat <code>max(Minimum, Initial - Decay &times; (n - 1))</code>
+    poin. Nilai itu <strong>dikunci</strong> untuk solver tersebut dan tidak turun
+    saat solver berikutnya masuk. Contoh 500 / 50 / 100: 500, 450, 400, ... lalu
+    tertahan di 100. Mode tidak bisa diganti setelah challenge punya solve.
+  </small>
+</div>
+
+<div class="tecart-snapshot-fields">
+  <div class="form-row">
+    <div class="form-group col-md-4">
+      <label>Initial<br>
+        <small class="form-text text-muted">Poin solver pertama</small>
+      </label>
+      <input type="number" class="form-control tecart-initial" name="initial" value="500" min="0" required>
+    </div>
+    <div class="form-group col-md-4">
+      <label>Decay<br>
+        <small class="form-text text-muted">Berkurang per solver</small>
+      </label>
+      <input type="number" class="form-control tecart-decay" name="decay" value="50" min="0" required>
+    </div>
+    <div class="form-group col-md-4">
+      <label>Minimum<br>
+        <small class="form-text text-muted">Batas terendah</small>
+      </label>
+      <input type="number" class="form-control tecart-minimum" name="minimum" value="100" min="0" required>
+    </div>
+  </div>
+</div>
+
+<div class="form-group tecart-static-fields" style="display: none;">
+  <label>
+    Value:<br>
+    <small class="form-text text-muted">
+      Poin tetap untuk setiap solver (sanity check: 100).
+    </small>
+  </label>
+  <input type="number" class="form-control tecart-value" name="value" placeholder="Enter value" disabled>
 </div>
 {% endblock %}
 
