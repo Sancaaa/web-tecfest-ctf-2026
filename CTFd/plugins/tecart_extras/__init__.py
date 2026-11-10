@@ -57,19 +57,6 @@ class FishingScore(db.Model):
     )
 
 
-DEFAULT_ANGLERS = [
-    {"name": "Willy (Master Angler)", "score": 1250, "fish_count": 18},
-    {"name": "Linus (Penjaga Danau)", "score": 980, "fish_count": 14},
-    {"name": "Elliott (Pondok Pantai)", "score": 820, "fish_count": 11},
-    {"name": "Demetrius (Peneliti Air)", "score": 690, "fish_count": 9},
-    {"name": "Abigail (Petualang)", "score": 540, "fish_count": 8},
-    {"name": "Sebastian (Malam Dermaga)", "score": 450, "fish_count": 6},
-    {"name": "Haley (Pantai Pasir)", "score": 360, "fish_count": 5},
-    {"name": "Pam (Dermaga Bus)", "score": 270, "fish_count": 4},
-    {"name": "Sam (Pancing Kayu)", "score": 180, "fish_count": 3},
-    {"name": "Lewis (Walikota Pelican)", "score": 100, "fish_count": 2},
-]
-
 fishing_bp = Blueprint("fishing", __name__, url_prefix="/api/v1/fishing")
 
 
@@ -105,22 +92,8 @@ def get_fishing_leaderboard():
                     "score": r.score,
                     "fish_count": r.fish_count,
                     "is_self": is_self,
-                    "is_npc": False,
                 }
             )
-
-        # Gabungkan dengan default anglers jika belum ada di daftar
-        for npc in DEFAULT_ANGLERS:
-            if not any(e["name"] == npc["name"] for e in entries):
-                entries.append(
-                    {
-                        "name": npc["name"],
-                        "score": npc["score"],
-                        "fish_count": npc["fish_count"],
-                        "is_self": False,
-                        "is_npc": True,
-                    }
-                )
 
         entries.sort(key=lambda x: (x["score"], x["fish_count"]), reverse=True)
 
@@ -154,11 +127,7 @@ def get_fishing_leaderboard():
         )
     except Exception:
         logger.exception("TECART: gagal mengambil leaderboard mancing")
-        fallback = [
-            dict(item, pos=i + 1, is_self=False)
-            for i, item in enumerate(DEFAULT_ANGLERS[:10])
-        ]
-        return jsonify({"success": True, "data": fallback, "user": None})
+        return jsonify({"success": False, "data": [], "user": None}), 500
 
 
 @fishing_bp.route("/score", methods=["POST"])

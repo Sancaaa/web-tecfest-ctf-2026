@@ -12,19 +12,6 @@
 
   var TOP_N = 10;
 
-  var DEFAULT_ANGLERS = [
-    { name: "Willy (Master Angler)", score: 1250, fish_count: 18 },
-    { name: "Linus (Penjaga Danau)", score: 980, fish_count: 14 },
-    { name: "Elliott (Pondok Pantai)", score: 820, fish_count: 11 },
-    { name: "Demetrius (Peneliti Air)", score: 690, fish_count: 9 },
-    { name: "Abigail (Petualang)", score: 540, fish_count: 8 },
-    { name: "Sebastian (Malam Dermaga)", score: 450, fish_count: 6 },
-    { name: "Haley (Pantai Pasir)", score: 360, fish_count: 5 },
-    { name: "Pam (Dermaga Bus)", score: 270, fish_count: 4 },
-    { name: "Sam (Pancing Kayu)", score: 180, fish_count: 3 },
-    { name: "Lewis (Walikota Pelican)", score: 100, fish_count: 2 },
-  ];
-
   function getGuestId() {
     var id = localStorage.getItem("tecart_angler_id");
     if (!id) {
@@ -96,20 +83,11 @@
             });
         },
 
-        /* Fallback offline/kegagalan: gabungkan skor lokal dengan default anglers */
+        /* Fallback offline/kegagalan: tampilkan skor lokal pemain saja (kalau ada) */
         loadFallback: function () {
           var localScore = parseInt(localStorage.getItem("tecart_fish_score") || "0", 10);
           var localCount = parseInt(localStorage.getItem("tecart_fish_count") || "0", 10);
           var list = [];
-
-          DEFAULT_ANGLERS.forEach(function (a) {
-            list.push({
-              name: a.name,
-              score: a.score,
-              fish_count: a.fish_count,
-              is_self: false,
-            });
-          });
 
           if (localScore > 0 || localCount > 0) {
             list.push({

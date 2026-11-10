@@ -201,6 +201,35 @@ curl http://10.10.0.4:8888   # test dari Raspi5 sendiri
 Login admin pertama kali via browser di jaringan rumah dulu (sebelum publik lewat
 VPS-A) untuk setup akun admin + ganti password default.
 
+### 3a. Mode registrasi: peserta daftar sendiri, tim sudah dibuat panitia
+
+Alurnya: **peserta registrasi akun sendiri** (standar), tapi **tim sudah dibuat
+panitia duluan** — peserta tidak boleh bikin tim baru, cuma join tim yang sudah ada.
+
+Saat setup wizard pertama kali (atau di **Admin Panel → Config → General**), pastikan
+**User Mode = Teams**. Lalu di **Admin Panel → Config → Accounts**, set:
+
+```
+Team Creation = Disabled
+```
+
+Dengan ini, endpoint `/teams/new` otomatis ditolak CTFd (403 "Team creation is
+currently disabled. Please join an existing team.") — jadi peserta yang baru
+registrasi hanya dapat tombol **Join Team**, tombol **Create Team** tidak akan
+berfungsi walau masih tampil di halaman.
+
+Sebelum peserta mulai daftar, panitia bikin tim-tim-nya duluan lewat
+**Admin Panel → Teams → New Team** (isi nama tim + password tim) — satu per tim yang
+sudah terdaftar dari data pendaftaran. Kalau jumlah timnya banyak dan bikin manual
+kerasa lama, bisa di-skrip lewat CTFd REST API (`POST /api/v1/teams`, butuh admin API
+token dari **Settings → Access Tokens**) dari daftar nama tim yang sudah ada.
+
+Alur peserta: registrasi akun individu seperti biasa di `/register` → diarahkan ke
+halaman "Join or Create Team" → klik **Join Team** → masukkan **nama tim + password
+tim** yang panitia bagikan ke tim tersebut lewat jalur privat (WA group/email per tim,
+**bukan** dicantumkan di deskripsi soal atau halaman publik manapun — password tim
+setara kredensial, perlakukan sama seperti flag: jangan bocor ke peserta lain).
+
 ---
 
 ## 4. VPS-A 2GB — Load Balancer + Monitoring
