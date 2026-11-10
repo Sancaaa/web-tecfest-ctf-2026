@@ -36,6 +36,7 @@ kelak memakai resolver `tecart_abstract` itu tanda upstream sudah naik versi.
 
 import datetime
 import io
+import json
 import os
 import re
 import shutil
@@ -52,18 +53,24 @@ from flask import (
     send_file,
     url_for,
 )
-from sqlalchemy import event
+from sqlalchemy import and_, event, func, select
 from sqlalchemy.exc import SQLAlchemyError
 
-from CTFd.exceptions.challenges import ChallengeSolveException
-from CTFd.models import Challenges, Submissions, Teams, Users, db
+from CTFd.exceptions.challenges import (
+    ChallengeCreateException,
+    ChallengeSolveException,
+    ChallengeUpdateException,
+)
+from CTFd.models import Awards, Challenges, Solves, Submissions, Teams, Users, db
 from CTFd.plugins import register_plugin_assets_directory
 from CTFd.plugins.challenges import (
     CHALLENGE_CLASSES,
     BaseChallenge,
     CTFdStandardChallenge,
 )
+from CTFd.plugins.challenges.decay import get_solve_count
 from CTFd.utils import get_config
+from CTFd.utils.modes import get_model
 from CTFd.utils.decorators import admins_only
 from CTFd.utils.security.signing import serialize
 from CTFd.utils.user import get_current_user
@@ -85,6 +92,20 @@ MAX_FILENAME_CHARS = 160
 
 PLUGIN_NAME = "tecart_capture"
 CAPTURE_TYPE = "tecart"
+
+# --------------------------------------------------------------------------
+# Scoring "snapshot"
+# --------------------------------------------------------------------------
+# Disimpan sebagai nilai baru di kolom bawaan `challenges.function` (di samping
+# `static`, `linear`, `logarithmic`), jadi tidak ada migrasi. Parameternya
+# memakai kolom bawaan `initial`, `decay`, `minimum`.
+SNAPSHOT_FUNCTION = "snapshot"
+SNAPSHOT_AWARD_CATEGORY = "snapshot"
+
+# Nilai awal yang diisikan form admin saat panitia memilih mode snapshot.
+SNAPSHOT_DEFAULT_INITIAL = 500
+SNAPSHOT_DEFAULT_DECAY = 50
+SNAPSHOT_DEFAULT_MINIMUM = 100
 
 # Nama-nama yang dipakai di formulir. Ditaruh di satu tempat supaya template,
 # JavaScript, dan Python tidak bisa berbeda pendapat.
@@ -168,6 +189,80 @@ class TecartCapture(db.Model):
     @property
     def is_complete(self):
         return self.has_file and self.has_ai_source
+
+
+class TecartSnapshot(db.Model):
+    """Penghubung satu solve ke `Awards` yang membawa poin snapshot-nya.
+
+    CTFd menghitung skor dengan menjumlahkan `challenges.value` untuk setiap
+    solve, sehingga nilai itu tidak bisa dibekukan per solve. Untuk challenge
+    bermode snapshot, `challenges.value` dibuat 0 dan poin tiap solver ditulis
+    sebagai satu `Awards` (kategori `snapshot`) saat solve terjadi. Scoreboard
+    dan grafik sudah menjumlahkan Awards, jadi tidak ada query inti CTFd yang
+    perlu diubah. Tabel ini hanya mencatat award mana milik solve mana, supaya
+    award ikut terhapus saat solve dihapus panitia.
+    """
+
+    __tablename__ = "tecart_snapshots"
+
+    id = db.Column(db.Integer, primary_key=True)
+    solve_id = db.Column(
+        db.Integer,
+        db.ForeignKey("submissions.id", ondelete="CASCADE"),
+        unique=True,
+        index=True,
+    )
+    award_id = db.Column(db.Integer, db.ForeignKey("awards.id", ondelete="CASCADE"))
+    challenge_id = db.Column(
+        db.Integer, db.ForeignKey("challenges.id", ondelete="CASCADE"), index=True
+    )
+    rank = db.Column(db.Integer)
+    value = db.Column(db.Integer)
+
+
+def _first(*candidates):
+    """Nilai pertama yang bukan None / string kosong (atau None kalau tak ada)."""
+    for candidate in candidates:
+        if candidate is not None and candidate != "":
+            return candidate
+    return None
+
+
+def snapshot_value(initial, decay, minimum, rank):
+    """Poin untuk solver urutan ke-`rank` (1 = solver pertama).
+
+    `initial - decay * (rank - 1)`, dijepit ke [minimum, initial]. Solver
+    pertama selalu mendapat `initial`; nilai ini dikunci saat solve dan tidak
+    berubah ketika solver berikutnya masuk.
+    """
+    initial = int(initial if initial is not None else SNAPSHOT_DEFAULT_INITIAL)
+    decay = int(decay if decay is not None else SNAPSHOT_DEFAULT_DECAY)
+    minimum = int(minimum if minimum is not None else SNAPSHOT_DEFAULT_MINIMUM)
+    rank = max(1, int(rank))
+    return max(minimum, min(initial, initial - decay * (rank - 1)))
+
+
+def snapshot_params_error(initial, decay, minimum):
+    """Pesan galat untuk parameter snapshot yang tidak masuk akal, atau None."""
+    try:
+        initial, decay, minimum = int(initial), int(decay), int(minimum)
+    except (TypeError, ValueError):
+        return "Initial, Decay, dan Minimum harus berupa bilangan bulat"
+    if minimum < 0 or decay < 0:
+        return "Minimum dan Decay tidak boleh negatif"
+    if initial < minimum:
+        return "Initial tidak boleh lebih kecil dari Minimum"
+    return None
+
+
+def snapshot_next_value(challenge):
+    """Poin yang akan didapat solver berikutnya (untuk tampilan di papan)."""
+    return snapshot_value(
+        challenge.initial,
+        challenge.decay,
+        challenge.minimum,
+        get_solve_count(challenge) + 1,
+    )
 
 
 # --------------------------------------------------------------------------
@@ -292,6 +387,98 @@ def _remember_submission(mapper, connection, submission):
         inserted[(submission.user_id, submission.challenge_id)] = submission.id
 
 
+@event.listens_for(Solves, "after_insert")
+def _snapshot_award(mapper, connection, solve):
+    """Kunci poin snapshot sebagai Award saat sebuah solve dibuat.
+
+    Dipasang di mapper `Solves`, bukan di `solve()`, supaya semua jalur ikut
+    tercakup: submit peserta, dan panitia yang menandai submission "correct"
+    dari panel admin (CTFd membuat `Solves` langsung tanpa lewat `solve()`).
+    Urutan (rank) dihitung dari `id` solve, bukan dari waktu, sehingga submit
+    yang bersamaan tetap mendapat urutan berbeda dan hasilnya deterministik.
+    Berjalan di dalam transaksi yang sama dengan solve: kalau award gagal
+    ditulis, solve-nya ikut dibatalkan, bukan tercatat dengan 0 poin.
+    """
+    challenges = Challenges.__table__
+    row = connection.execute(
+        select(
+            challenges.c.function,
+            challenges.c.initial,
+            challenges.c.decay,
+            challenges.c.minimum,
+            challenges.c.name,
+        ).where(challenges.c.id == solve.challenge_id)
+    ).first()
+    if row is None or row.function != SNAPSHOT_FUNCTION:
+        return
+
+    Model = get_model()
+    accounts = Model.__table__
+    submissions = Submissions.__table__
+    solves = Solves.__table__
+    account_id = (
+        submissions.c.team_id
+        if get_config("user_mode") == "teams"
+        else submissions.c.user_id
+    )
+    rank = connection.execute(
+        select(func.count())
+        .select_from(
+            solves.join(submissions, solves.c.id == submissions.c.id).join(
+                accounts, account_id == accounts.c.id
+            )
+        )
+        .where(
+            and_(
+                submissions.c.challenge_id == solve.challenge_id,
+                solves.c.id <= solve.id,
+                accounts.c.hidden == False,  # noqa: E712
+                accounts.c.banned == False,  # noqa: E712
+            )
+        )
+    ).scalar()
+    rank = max(1, int(rank or 0))
+    value = snapshot_value(row.initial, row.decay, row.minimum, rank)
+
+    awarded = connection.execute(
+        Awards.__table__.insert().values(
+            user_id=solve.user_id,
+            team_id=solve.team_id,
+            type="standard",
+            name=("Solve: %s" % (row.name or ""))[:80],
+            description="Snapshot scoring: solver ke-%d, %d poin" % (rank, value),
+            date=solve.date or datetime.datetime.utcnow(),
+            value=value,
+            category=SNAPSHOT_AWARD_CATEGORY,
+            icon="",
+        )
+    )
+    connection.execute(
+        TecartSnapshot.__table__.insert().values(
+            solve_id=solve.id,
+            award_id=awarded.inserted_primary_key[0],
+            challenge_id=solve.challenge_id,
+            rank=rank,
+            value=value,
+        )
+    )
+
+
+@event.listens_for(Solves, "before_delete")
+def _snapshot_cleanup(mapper, connection, solve):
+    """Hapus Award snapshot milik solve yang dihapus (poinnya ikut hilang)."""
+    snapshots = TecartSnapshot.__table__
+    row = connection.execute(
+        select(snapshots.c.id, snapshots.c.award_id).where(
+            snapshots.c.solve_id == solve.id
+        )
+    ).first()
+    if row is None:
+        return
+    connection.execute(snapshots.delete().where(snapshots.c.id == row.id))
+    connection.execute(Awards.__table__.delete().where(Awards.__table__.c.id == row.award_id))
+
+
 def _record(challenge, submission_id):
     """Tulis satu baris `tecart_captures`. Tidak pernah melempar.
 
@@ -404,7 +591,27 @@ class TecartCaptureChallenge(CTFdStandardChallenge):
 
     @classmethod
     def create(cls, request):
+        data = request.form or request.get_json() or {}
+        if data.get("function") == SNAPSHOT_FUNCTION:
+            error = snapshot_params_error(
+                _first(data.get("initial"), SNAPSHOT_DEFAULT_INITIAL),
+                _first(data.get("decay"), SNAPSHOT_DEFAULT_DECAY),
+                _first(data.get("minimum"), SNAPSHOT_DEFAULT_MINIMUM),
+            )
+            if error:
+                raise ChallengeCreateException(error)
+
         challenge = super().create(request)
+
+        if challenge.function == SNAPSHOT_FUNCTION:
+            # Poin dikunci per solve lewat Awards, jadi `value` harus 0
+            # supaya solve tidak dihitung dua kali.
+            challenge.initial = _first(challenge.initial, SNAPSHOT_DEFAULT_INITIAL)
+            challenge.decay = _first(challenge.decay, SNAPSHOT_DEFAULT_DECAY)
+            challenge.minimum = _first(challenge.minimum, SNAPSHOT_DEFAULT_MINIMUM)
+            challenge.value = 0
+            db.session.commit()
+
         # Tanpa membersihkan identity map, `challenge_model` bisa di-resolve
         # dari salinan basi dan CTFd melempar
         # `ValidationError: {id: ['Unknown field.']}`.
@@ -412,8 +619,57 @@ class TecartCaptureChallenge(CTFdStandardChallenge):
         return challenge
 
     @classmethod
+    def read(cls, challenge):
+        data = super().read(challenge)
+        if challenge.function == SNAPSHOT_FUNCTION:
+            # Yang ditampilkan ke peserta: poin untuk solver berikutnya.
+            # `challenges.value` sendiri 0 (lihat `create`).
+            data["value"] = snapshot_next_value(challenge)
+        return data
+
+    @classmethod
     def update(cls, challenge, request):
+        data = request.form or request.get_json() or {}
+        old_function = challenge.function
+        new_function = data.get("function", old_function)
+        was_snapshot = old_function == SNAPSHOT_FUNCTION
+        is_snapshot = new_function == SNAPSHOT_FUNCTION
+
+        if was_snapshot != is_snapshot and Solves.query.filter_by(
+            challenge_id=challenge.id
+        ).count():
+            # Poin solve yang sudah ada tersimpan dengan cara yang berbeda
+            # (Awards vs `challenges.value`); mengganti mode di tengah jalan
+            # membuat poin mereka hilang atau terhitung ganda.
+            raise ChallengeUpdateException(
+                "Mode scoring snapshot tidak bisa diganti setelah challenge "
+                "memiliki solve"
+            )
+
+        if is_snapshot:
+            error = snapshot_params_error(
+                _first(data.get("initial"), challenge.initial, SNAPSHOT_DEFAULT_INITIAL),
+                _first(data.get("decay"), challenge.decay, SNAPSHOT_DEFAULT_DECAY),
+                _first(data.get("minimum"), challenge.minimum, SNAPSHOT_DEFAULT_MINIMUM),
+            )
+            if error:
+                raise ChallengeUpdateException(error)
+
         result = super().update(challenge, request)
+
+        if is_snapshot:
+            challenge.initial = _first(challenge.initial, SNAPSHOT_DEFAULT_INITIAL)
+            challenge.decay = _first(challenge.decay, SNAPSHOT_DEFAULT_DECAY)
+            challenge.minimum = _first(challenge.minimum, SNAPSHOT_DEFAULT_MINIMUM)
+            challenge.value = 0
+            db.session.commit()
+        elif was_snapshot:
+            # Keluar dari snapshot (hanya mungkin tanpa solve): kembalikan
+            # nilai tetap yang dikirim form, atau pakai `initial` lama.
+            if challenge.value in (None, 0):
+                challenge.value = _first(challenge.initial, 0)
+                db.session.commit()
+
         db.session.expire_all()
         return result
 
@@ -427,6 +683,19 @@ class TecartCaptureChallenge(CTFdStandardChallenge):
                 shutil.rmtree(directory, ignore_errors=True)
         except OSError:
             pass
+        # Penghapusan massal solve di `super().delete()` tidak memicu event
+        # ORM, jadi Award snapshot milik challenge ini dibersihkan di sini.
+        award_ids = [
+            award_id
+            for (award_id,) in db.session.query(TecartSnapshot.award_id).filter_by(
+                challenge_id=challenge.id
+            )
+        ]
+        TecartSnapshot.query.filter_by(challenge_id=challenge.id).delete()
+        if award_ids:
+            Awards.query.filter(Awards.id.in_(award_ids)).delete(
+                synchronize_session=False
+            )
         TecartCapture.query.filter_by(challenge_id=challenge.id).delete()
         return super().delete(challenge)
 
@@ -822,6 +1091,49 @@ def _inject_capture_fields(source, challenge=None):
     return source[:element_start] + fields + source[element_start:]
 
 
+def _show_snapshot_values(response):
+    """Tampilkan poin "untuk solver berikutnya" di daftar challenge.
+
+    `GET /api/v1/challenges` membaca `challenges.value` langsung dari
+    database, yang bernilai 0 untuk challenge bermode snapshot. Detail satu
+    challenge sudah benar lewat `read()`; daftar tidak punya hook per tipe,
+    jadi nilainya diganti di sini. Hanya mengubah isi respons, tidak ada
+    yang ditulis ke database, dan gagal-aman: bila apa pun salah, respons
+    asli dikembalikan apa adanya.
+    """
+    try:
+        if (
+            request.endpoint != "api.challenges_challenge_list"
+            or response.status_code != 200
+            or not response.is_json
+        ):
+            return response
+        payload = response.get_json()
+        items = payload.get("data") if isinstance(payload, dict) else None
+        if not isinstance(items, list):
+            return response
+        # Field `type` di daftar berisi nama tampilan tipe, bukan id-nya,
+        # jadi pencocokan memakai id challenge dan tipenya dicek di database.
+        ids = [item.get("id") for item in items if isinstance(item, dict)]
+        if not ids:
+            return response
+        changed = False
+        for challenge in Challenges.query.filter(
+            Challenges.id.in_(ids),
+            Challenges.type == CAPTURE_TYPE,
+            Challenges.function == SNAPSHOT_FUNCTION,
+        ):
+            for item in items:
+                if item.get("id") == challenge.id:
+                    item["value"] = snapshot_next_value(challenge)
+                    changed = True
+        if changed:
+            response.set_data(json.dumps(payload))
+    except Exception:  # noqa: BLE001 - tampilan tidak boleh merusak API
+        current_app.logger.exception("[tecart_capture] gagal menyesuaikan nilai snapshot")
+    return response
+
+
 def _refresh_edit_views(app):
     """Perbarui `type_data` yang dipakai preview admin.
 
@@ -894,6 +1206,9 @@ def load(app):
 
     # Kolom AI Source + Solver disisipkan ke markup modal yang sudah dirender.
     app.jinja_env.filters["tecart_capture_fields"] = _inject_capture_fields
+
+    # Poin challenge bermode snapshot di daftar challenge.
+    app.after_request(_show_snapshot_values)
 
     CHALLENGE_CLASSES[CAPTURE_TYPE] = TecartCaptureChallenge
     register_plugin_assets_directory(app, base_path="/plugins/%s/assets/" % PLUGIN_NAME)

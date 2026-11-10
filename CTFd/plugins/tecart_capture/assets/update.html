@@ -1,7 +1,7 @@
 {% extends "admin/challenges/update.html" %}
 
-{# Formulir "Edit Challenge" untuk tipe TECART. Sama seperti create.html:
-   tidak ada setelan tambahan, jadi blok yang diubah hanya keterangan atas. #}
+{# Formulir "Edit Challenge" untuk tipe TECART. Sama seperti standard, ditambah
+   pilihan scoring "Snapshot" di blok `function`. #}
 
 {% block header %}
 <div class="alert alert-secondary" role="alert">
@@ -9,5 +9,29 @@
   <strong>AI Source (link)</strong> dan berkas <strong>Solver / Script</strong>.
   Keduanya tersimpan otomatis dan bisa diperiksa di
   <a href="{{ url_for('tecart_admin_captures') }}">TECART Captures</a>.
+</div>
+{% endblock %}
+
+{% block function %}
+<div class="form-group">
+  <label for="function">
+    Scoring Function<br>
+    <small class="form-text text-muted">
+      <span>Cara poin challenge dihitung</span>
+    </small>
+  </label>
+  <select name="function" class="custom-select chal-function">
+    <option value="snapshot" {% if challenge.function == "snapshot" %}selected{% endif %}>Snapshot (dynamic, poin dikunci saat submit)</option>
+    <option value="static" {% if challenge.function == "static" %}selected{% endif %}>Static</option>
+    <option value="linear" {% if challenge.function == "linear" %}selected{% endif %}>Linear (poin semua solver ikut turun)</option>
+    <option value="logarithmic" {% if challenge.function == "logarithmic" %}selected{% endif %}>Logarithmic (poin semua solver ikut turun)</option>
+  </select>
+  <small class="form-text text-muted">
+    <ul>
+      <li>Snapshot: solver ke-<code>n</code> mendapat <code>max(Minimum, Initial - Decay * (n - 1))</code> poin. Nilai itu <strong>dikunci</strong> untuk solver tersebut dan tidak turun saat solver berikutnya masuk. Contoh 500 / 50 / 100: 500, 450, 400, ... lalu tertahan di 100. Mode ini tidak bisa diganti setelah challenge punya solve.</li>
+      <li>Static: Challenge <code>Value</code> diberikan apa adanya (dipakai untuk sanity check)</li>
+      <li>Linear / Logarithmic: bawaan CTFd, poin <em>semua</em> solver dihitung ulang tiap ada solve baru</li>
+    </ul>
+  </small>
 </div>
 {% endblock %}

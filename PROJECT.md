@@ -77,6 +77,14 @@ Untuk mengatasi kendala bawaan peramban (Chrome, Edge, Firefox) di mana koneksi 
 - Header CSRF Wajib: `CSRF-Token` dan nilai nonce formulir.
 - Payload Tambahan: Field teks `ai_source` dan file binary `solver_file`.
 
+### Kontrak Scoring Snapshot (`tecart_capture`)
+- Dipilih per challenge lewat `challenges.function = "snapshot"` (kolom bawaan CTFd, tanpa migrasi). Parameter memakai kolom bawaan `initial`, `decay`, `minimum` (default form admin 500 / 50 / 100).
+- Solver ke-`n` mendapat `max(minimum, initial - decay * (n - 1))`, dikunci saat solve. Urutan dihitung dari `id` solve (tahan terhadap submit bersamaan), akun `hidden`/`banned` tidak dihitung.
+- Poin disimpan sebagai `Awards` (kategori `snapshot`, nama `Solve: <challenge>`), sedangkan `challenges.value` bernilai 0 supaya tidak terhitung ganda. Tabel `tecart_snapshots` menghubungkan solve ke award-nya; award dihapus otomatis saat solve dihapus/ditandai salah atau challenge dihapus.
+- Nilai di papan challenge dan detail adalah poin untuk solver berikutnya (disuntikkan oleh `read()` dan hook `after_request`). Tabel admin dan daftar solve di profil menampilkan `value` 0 untuk challenge snapshot; poin sebenarnya ada di Awards.
+- Mode tidak bisa diganti (snapshot ↔ lainnya) setelah challenge punya solve. Static dipakai untuk sanity check (100 poin).
+- Test: `python tests/test_tecart_snapshot.py` (container CTFd sementara dengan SQLite in-memory, tidak menyentuh database lomba).
+
 ### Kontrak Easter Egg Tambahan (Scoreboard Rooster & Penguasa Challenge)
 - **Scoreboard Rooster (`#eggRooster`)**: Ayam pixel-art transparan (`img/decorations/rooster.png`) melayang acak di halaman `/scoreboard`. Tetap muncul meskipun sudah pernah diklik, dan setiap klik membuka animasi peti `rooster` (`TecartChest.open`) berisi flag `TecFest26{aY4M_ay4m_4pA_Y4nG_BeS4r???_Ay4m_5em3St4}`.
 - **Penguasa Challenge (`POST /api/v1/tecart/easter/penguasa`)**: Saat progres tantangan peserta pada halaman `/challenges` mencapai penuh (`x/x` dari tantangan yang tersedia saat itu), klien memanggil endpoint server untuk memverifikasi penyelesaian seluruh tantangan. Maksimal diklaim **2 kali per akun/tim** (1x per Wave, disimpan pada tabel `tecart_easter_claims` berdasarkan tanda tangan himpunan challenge) dan menampilkan animasi peti `ruler` (`TecartChest.open`) dengan flag `Tecfest26{P3nGu45A_FL4G_T3cF3st}`.
