@@ -1,0 +1,105 @@
+# ==========================================================================
+# TECART CTF — Instance KEDUA, khusus hari-H (kompetisi), terpisah dari
+# docker-compose.yml (instance warm-up, port 8888).
+#
+# Kenapa ada file terpisah (Opsi B dari deploy/competition-setup/README.md
+# bagian 5): warm-up dan kompetisi perlu hidup BERSAMAAN, jadi tidak bisa
+# reuse satu instance + reset. Konsekuensinya Raspi5 (4GB RAM ARM) nanggung
+# 2x stack CTFd+MariaDB+Redis sekaligus -- pantau `docker stats` saat kedua
+# instance jalan bareng, dan siap stop instance warm-up manual
+# (`docker compose stop`, bukan file ini) kalau RAM mepet pas hari-H.
+#
+# Jalankan dari folder yang sama dengan docker-compose.yml (WebTecFest/),
+# pakai -f dan -p supaya tidak tabrakan nama container/network/volume dengan
+# instance warm-up:
+#
+#   docker compose -f docker-compose.competition.yml -p tecfest-competition up -d
+#
+# Port host 8889 (bukan 8888 -- itu punya warm-up), container port tetap 8000
+# (sama seperti warm-up, cuma host-side yang beda, skema ini TIDAK ikut port
+# 5 digit K-CC-W-I -- itu cuma buat chall.tecfest.site, lihat
+# ARSITEKTUR_INFRA_DAN_ANCAMAN.md bagian 3a).
+# ==========================================================================
+
+services:
+  ctfd-competition:
+    image: ctfd/ctfd:3.8.8
+    restart: unless-stopped
+    ports:
+      - "100.125.149.124:8889:8000"
+    environment:
+      - UPLOAD_FOLDER=/var/uploads
+      - DATABASE_URL=mysql+pymysql://ctfd:ctfd@db-competition/ctfd
+      - REDIS_URL=redis://cache-competition:6379
+      - WORKERS=1
+      - LOG_FOLDER=/var/log/CTFd
+      - ACCESS_LOG=-
+      - ERROR_LOG=-
+      - REVERSE_PROXY=true
+      # JSON map of server ID -> secret; empty means ingestion is disabled.
+      - TECART_MONITOR_SERVERS=${TECART_MONITOR_SERVERS:-}
+      - THEME_FALLBACK=true
+      - SERVER_SENT_EVENTS=true
+    volumes:
+      - ./.data/CTFd-competition/logs:/var/log/CTFd
+      - ./.data/CTFd-competition/uploads:/var/uploads
+      - ./CTFd/themes/tecart:/opt/CTFd/CTFd/themes/tecart:ro
+      - ./CTFd/plugins/tecart_extras:/opt/CTFd/CTFd/plugins/tecart_extras
+      - ./CTFd/plugins/tecart_capture:/opt/CTFd/CTFd/plugins/tecart_capture
+    depends_on:
+      permissions-competition:
+        condition: service_completed_successfully
+      db-competition:
+        condition: service_started
+      cache-competition:
+        condition: service_started
+    networks:
+      default:
+      internal-competition:
+
+  # Sama seperti instance warm-up: container CTFd jalan sebagai UID 1001,
+  # tanpa chown ini upload file gagal diam-diam.
+  permissions-competition:
+    image: alpine:3.20
+    user: root
+    volumes:
+      - ./.data/CTFd-competition/logs:/var/log/CTFd
+      - ./.data/CTFd-competition/uploads:/var/uploads
+    command: chown -R 1001:1001 /var/uploads /var/log/CTFd
+    networks:
+      internal-competition:
+
+  db-competition:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      # GANTI dari default "ctfd" -- password baru yang kuat, beda dari
+      # instance warm-up (lihat deploy/warmup-setup/README.md bagian 2).
+      - MARIADB_ROOT_PASSWORD=ctfd
+      - MARIADB_USER=ctfd
+      - MARIADB_PASSWORD=ctfd
+      - MARIADB_DATABASE=ctfd
+      - MARIADB_AUTO_UPGRADE=1
+    volumes:
+      - ./.data/mysql-competition:/var/lib/mysql
+    networks:
+      internal-competition:
+    command:
+      - mysqld
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --wait_timeout=28800
+      - --log-warnings=0
+
+  cache-competition:
+    image: redis:4
+    restart: unless-stopped
+    volumes:
+      - ./.data/redis-competition:/data
+    networks:
+      internal-competition:
+
+networks:
+  default:
+  internal-competition:
+    internal: true

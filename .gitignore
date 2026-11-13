@@ -3,6 +3,12 @@
 .env.*
 !.env.example
 
+# Kredensial tim asli (email peserta + password tim) -- bukan flag, jangan ikut
+# commit walau repo privat (lihat deploy/team-setup/generate_team_creds.py)
+deploy/team-setup/teams.csv
+deploy/team-setup/team_credentials.csv
+deploy/team-setup/*_credentials.csv
+
 # Runtime Data & Storage (Database MariaDB, Redis, Uploads peserta, Logs)
 .data/
 **/.data/

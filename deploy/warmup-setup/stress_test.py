@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stress test ringan untuk validasi jalur VPS-A -> WireGuard -> backend.
+"""Stress test ringan untuk validasi jalur Cloudflare/DNS -> nginx LB -> tailnet -> backend.
 
 Stdlib saja (konsisten dengan deploy/uptime-watch). Kirim traffic HTTP paralel ke
 CTFd & Diluc, dan buka banyak koneksi TCP paralel ke Mona, lalu cetak ringkasan
@@ -114,19 +114,20 @@ def main() -> None:
     ap.add_argument("--timeout", type=float, default=5.0)
     args = ap.parse_args()
 
-    vps_ip = env_str("VPS_A_PUBLIC_IP", "")
-    if not vps_ip:
-        raise SystemExit("Isi VPS_A_PUBLIC_IP di .env dulu (lihat .env.example)")
+    ctfd_url = env_str("CTFD_URL", "")
+    chall_host = env_str("CHALL_HOST", "")
+    if not ctfd_url or not chall_host:
+        raise SystemExit("Isi CTFD_URL dan CHALL_HOST di .env dulu (lihat .env.example)")
 
-    ctfd_url = f"http://{vps_ip}:{env_str('CTFD_PORT', '80')}/"
-    diluc_url = f"http://{vps_ip}:{env_str('DILUC_PORT', '8090')}/"
-    mona_port = env_int("MONA_PORT", 10110)
+    diluc_port = env_str("DILUC_PORT", "50111")
+    diluc_url = f"http://{chall_host}:{diluc_port}/"
+    mona_port = env_int("MONA_PORT", 40111)
 
-    print(f"Target: VPS-A {vps_ip} -- CTFd:{env_str('CTFD_PORT', '80')} Diluc:{env_str('DILUC_PORT', '8090')} Mona:{mona_port}")
+    print(f"Target: CTFd={ctfd_url} Diluc={diluc_url} Mona={chall_host}:{mona_port}")
 
     run_http_test("CTFd Platform", ctfd_url, args.concurrency, args.duration, args.timeout)
     run_http_test("Diluc (Web warmup)", diluc_url, args.concurrency, args.duration, args.timeout)
-    run_tcp_test("Mona (Pwn warmup)", vps_ip, mona_port, args.concurrency, args.duration, args.timeout, hold=1.0)
+    run_tcp_test("Mona (Pwn warmup)", chall_host, mona_port, args.concurrency, args.duration, args.timeout, hold=1.0)
 
     print("\nSelesai. Gagal tinggi di concurrency rendah = ada yang perlu dibenerin")
     print("sebelum lanjut (cek nginx/WireGuard/docker logs), bukan isu kapasitas.")
