@@ -77,7 +77,7 @@ saja. #}
           >
             {% if solves is defined and solves is not none %} {{
             ngettext("%(num)d Solve", "%(num)d Solves", solves) }} {% else %}
-            240 Solves {% endif %}
+            {% trans %}Solves{% endtrans %} {% endif %}
           </button>
         </li>
         {% endblock %}
@@ -101,8 +101,9 @@ saja. #}
           </div>
           {% endif %}
 
+          {# Hanya tampil kalau challenge sudah punya rating sungguhan. #}
+          {% block ratings %} {% if ratings and ratings.count %}
           <div class="challenge-modal__ratings">
-            {% block ratings %} {% if ratings and ratings.count %}
             <span
               ><i class="fa-solid fa-thumbs-up" aria-hidden="true"></i> {{
               ratings.up }}</span
@@ -115,17 +116,8 @@ saja. #}
               ><i class="fa-solid fa-thumbs-down" aria-hidden="true"></i> {{
               ratings.down }}</span
             >
-            {% else %}
-            <span
-              ><i class="fa-solid fa-thumbs-up" aria-hidden="true"></i> 30</span
-            >
-            <span class="challenge-modal__ratings-percentage">(97% liked)</span>
-            <span
-              ><i class="fa-solid fa-thumbs-down" aria-hidden="true"></i>
-              1</span
-            >
-            {% endif %} {% endblock %}
           </div>
+          {% endif %} {% endblock %}
 
           <div class="challenge-desc challenge-modal__desc">
             {% block description %}{{ challenge.html }}{% endblock %}
