@@ -1,0 +1,117 @@
+# ==========================================================================
+# TECART CTF — Instance KETIGA, rehearsal/staging. Tailscale-only, TIDAK ada
+# route nginx (tidak publik, tidak ada DNS/Cloudflare record). Tujuannya
+# cuma buat tes sebelum sentuh instance kompetisi beneran (8889):
+#
+#   - konsistensi upload 37 soal (bulk-upload script dari CSV)
+#   - scheduled publish time + reveal Wave 2
+#   - freeze leaderboard
+#   - "end competition" (lock submission, BUKAN shutdown infra)
+#
+# Setelah semua di atas tervalidasi: 1) copy SELEKTIF database (challenges/
+# flags/hints/files/pages/config tema -- BUKAN users/teams/submissions, dan
+# RESET ctf_start/ctf_end/freeze ke jadwal asli) + folder uploads/ ke instance
+# 8889, lalu 2) matikan & buang stack ini (`docker compose -f
+# docker-compose.staging.yml -p tecfest-staging down -v`). Jangan dibiarkan
+# nyala bareng hari-H.
+#
+# Raspi5 4GB ARM -- JANGAN jalankan 3 stack CTFd+MariaDB+Redis sekaligus.
+# Stack competition (8889) belum dipakai beneran, jadi stop dulu sebelum
+# nyalain staging:
+#
+#   docker compose -f docker-compose.competition.yml -p tecfest-competition stop
+#   docker compose -f docker-compose.staging.yml -p tecfest-staging up -d
+#
+# Host bind ke IP Tailscale node ini (contoh di bawah: Raspi5,
+# 100.125.149.124 -- ganti kalau stack ini dijalankan di node lain). TIDAK
+# ada server block nginx yang mengarah ke port ini -- akses murni lewat
+# `http://<tailscale-ip>:8887` dari device yang sudah join tailnet.
+#
+# Port host 8887 (bukan 8888 warm-up, bukan 8889 competition). Container port
+# tetap 8000. Skema ini TIDAK ikut port 5 digit K-CC-W-I -- itu cuma buat
+# chall.tecfest.site (lihat ARSITEKTUR_INFRA_DAN_ANCAMAN.md bagian 3a).
+# ==========================================================================
+
+services:
+  ctfd-staging:
+    image: ctfd/ctfd:3.8.8
+    restart: unless-stopped
+    ports:
+      - "100.125.149.124:8887:8000"
+    environment:
+      - UPLOAD_FOLDER=/var/uploads
+      - DATABASE_URL=mysql+pymysql://ctfd:ctfd@db-staging/ctfd
+      - REDIS_URL=redis://cache-staging:6379
+      - WORKERS=1
+      - LOG_FOLDER=/var/log/CTFd
+      - ACCESS_LOG=-
+      - ERROR_LOG=-
+      - REVERSE_PROXY=false
+      # JSON map of server ID -> secret; empty means ingestion is disabled.
+      - TECART_MONITOR_SERVERS=${TECART_MONITOR_SERVERS:-}
+      - THEME_FALLBACK=true
+      - SERVER_SENT_EVENTS=true
+    volumes:
+      - ./.data/CTFd-staging/logs:/var/log/CTFd
+      - ./.data/CTFd-staging/uploads:/var/uploads
+      - ./CTFd/themes/tecart:/opt/CTFd/CTFd/themes/tecart:ro
+      - ./CTFd/plugins/tecart_extras:/opt/CTFd/CTFd/plugins/tecart_extras
+      - ./CTFd/plugins/tecart_capture:/opt/CTFd/CTFd/plugins/tecart_capture
+    depends_on:
+      permissions-staging:
+        condition: service_completed_successfully
+      db-staging:
+        condition: service_started
+      cache-staging:
+        condition: service_started
+    networks:
+      default:
+      internal-staging:
+
+  # Sama seperti instance warm-up/competition: container CTFd jalan sebagai
+  # UID 1001, tanpa chown ini upload file gagal diam-diam.
+  permissions-staging:
+    image: alpine:3.20
+    user: root
+    volumes:
+      - ./.data/CTFd-staging/logs:/var/log/CTFd
+      - ./.data/CTFd-staging/uploads:/var/uploads
+    command: chown -R 1001:1001 /var/uploads /var/log/CTFd
+    networks:
+      internal-staging:
+
+  db-staging:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      # Password default "ctfd" sengaja dibiarkan apa adanya -- instance ini
+      # throwaway dan Tailscale-only, beda dengan warm-up/competition yang
+      # wajib ganti password sebelum dipakai beneran.
+      - MARIADB_ROOT_PASSWORD=ctfd
+      - MARIADB_USER=ctfd
+      - MARIADB_PASSWORD=ctfd
+      - MARIADB_DATABASE=ctfd
+      - MARIADB_AUTO_UPGRADE=1
+    volumes:
+      - ./.data/mysql-staging:/var/lib/mysql
+    networks:
+      internal-staging:
+    command:
+      - mysqld
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --wait_timeout=28800
+      - --log-warnings=0
+
+  cache-staging:
+    image: redis:4
+    restart: unless-stopped
+    volumes:
+      - ./.data/redis-staging:/data
+    networks:
+      internal-staging:
+
+networks:
+  default:
+  internal-staging:
+    internal: true
