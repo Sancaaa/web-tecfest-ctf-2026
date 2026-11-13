@@ -265,6 +265,46 @@ def snapshot_next_value(challenge):
     )
 
 
+def _is_snapshot(challenge):
+    return (
+        getattr(challenge, "type", None) == CAPTURE_TYPE
+        and getattr(challenge, "function", None) == SNAPSHOT_FUNCTION
+    )
+
+
+def tecart_points(challenge):
+    """Poin yang ditampilkan untuk sebuah challenge di template.
+
+    Template tema membaca `challenge.value` mentah dari database, yang
+    bernilai 0 untuk challenge bermode snapshot. Fungsi ini dipakai template
+    sebagai gantinya: snapshot -> poin untuk solver berikutnya, lainnya ->
+    `challenge.value` apa adanya.
+    """
+    try:
+        if _is_snapshot(challenge):
+            return snapshot_next_value(challenge)
+    except Exception:  # noqa: BLE001 - tampilan tidak boleh merusak halaman
+        current_app.logger.exception("[tecart_capture] gagal menghitung poin")
+    return challenge.value
+
+
+def tecart_solve_points(solve):
+    """Poin yang dikunci pada satu solve (untuk daftar solve di profil).
+
+    Challenge snapshot menyimpan poin tiap solver di `tecart_snapshots`;
+    selain itu nilainya `challenge.value`.
+    """
+    challenge = solve.challenge
+    try:
+        if _is_snapshot(challenge):
+            row = TecartSnapshot.query.filter_by(solve_id=solve.id).first()
+            if row is not None:
+                return row.value
+    except Exception:  # noqa: BLE001
+        current_app.logger.exception("[tecart_capture] gagal membaca poin solve")
+    return challenge.value
+
+
 # --------------------------------------------------------------------------
 # Penyimpanan berkas
 # --------------------------------------------------------------------------
@@ -1210,6 +1250,9 @@ def load(app):
 
     # Poin challenge bermode snapshot di daftar challenge.
     app.after_request(_show_snapshot_values)
+    # ... dan di template (modal challenge, daftar solve di profil).
+    app.jinja_env.globals["tecart_points"] = tecart_points
+    app.jinja_env.globals["tecart_solve_points"] = tecart_solve_points
 
     CHALLENGE_CLASSES[CAPTURE_TYPE] = TecartCaptureChallenge
     register_plugin_assets_directory(app, base_path="/plugins/%s/assets/" % PLUGIN_NAME)

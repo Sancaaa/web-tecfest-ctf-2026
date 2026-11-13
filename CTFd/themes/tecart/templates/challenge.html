@@ -90,7 +90,7 @@ saja. #}
             {{ challenge.name }}
           </h2>
           <p class="challenge-value challenge-modal__value">
-            <span>{{ challenge.value }}</span>
+            <span>{{ tecart_points(challenge) if tecart_points is defined else challenge.value }}</span>
           </p>
 
           {% if tags %}

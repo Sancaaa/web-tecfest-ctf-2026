@@ -64,6 +64,7 @@ def _stop_mariadb():
 
 def launch_in_docker(use_mariadb=False):
     plugin = os.path.join(PROJECT_ROOT, "CTFd", "plugins", "tecart_capture")
+    theme = os.path.join(PROJECT_ROOT, "CTFd", "themes", "tecart")
     me = os.path.abspath(__file__)
     cmd = [
         "run", "--rm",
@@ -71,6 +72,8 @@ def launch_in_docker(use_mariadb=False):
         "-e", "PYTHONDONTWRITEBYTECODE=1",
         "-e", "PYTHONPATH=/opt/CTFd",
         "-v", plugin + ":/opt/CTFd/CTFd/plugins/tecart_capture:ro",
+        # Tema ikut dipasang: modal dan profil dirender oleh templatenya.
+        "-v", theme + ":/opt/CTFd/CTFd/themes/tecart:ro",
         "-v", me + ":/opt/tecart_test/test_tecart_snapshot.py:ro",
         "--entrypoint", "python",
         "-w", "/opt/CTFd",
@@ -146,7 +149,7 @@ def make_app(user_mode="users"):
             c.post("/setup", data={
                 "ctf_name": "T", "ctf_description": "T", "name": "admin",
                 "email": "admin@example.com", "password": "password",
-                "user_mode": user_mode, "nonce": nonce, "ctf_theme": "core",
+                "user_mode": user_mode, "nonce": nonce, "ctf_theme": "tecart",
             })
     return app
 
@@ -437,6 +440,45 @@ def validasi_wajib_ai_source_dan_file_tetap_jalan(app, admin):
     assert submit(c, cid, ai="") == "incorrect"
     assert submit(c, cid, with_file=False) == "incorrect"
     assert score(app, "strict1") == 0
+
+
+def view_points(client, cid):
+    """Angka yang tampil di modal: isi HTML `view`, bukan JSON `value`."""
+    import re
+    view = client.get("/api/v1/challenges/%d" % cid).get_json()["data"]["view"]
+    m = re.search(r'challenge-modal__value">\s*<span>\s*(\d+)\s*</span>', view)
+    i = view.find("challenge-value")
+    assert m, "angka poin tidak ditemukan di modal: %r" % view[max(0, i - 20):i + 200]
+    return int(m.group(1))
+
+
+@test
+def modal_dan_profil_menampilkan_poin_sebenarnya(app, admin):
+    snap = make_challenge(admin, "modalsnap")
+    admin.patch("/api/v1/challenges/%d" % snap, json={
+        "function": "snapshot", "initial": 500, "decay": 50, "minimum": 100})
+    stat = make_challenge(admin, "modalstat", value=100)
+    register(app, "mod1")
+    register(app, "mod2")
+    c1, c2 = login(app, "mod1"), login(app, "mod2")
+
+    # Sebelum ada solve: modal snapshot menampilkan 500 (bukan 0), static 100.
+    assert view_points(c1, snap) == 500
+    assert view_points(c1, stat) == 100
+
+    assert submit(c1, snap) == "correct"
+    assert submit(c1, stat) == "correct"
+    # Untuk solver berikutnya: 450. Static tetap 100.
+    assert view_points(c2, snap) == 450
+    assert view_points(c2, stat) == 100
+
+    # Profil publik mod1: solve snapshot menampilkan poin terkunci 500.
+    with app.app_context():
+        uid = Users.query.filter_by(name="mod1").first().id
+    assert submit(c2, snap) == "correct"
+    html = c2.get("/users/%d" % uid).get_data(as_text=True)
+    assert "500 EXP" in html and "100 EXP" in html, "poin solve di profil salah"
+    assert ">0 EXP<" not in html.replace(" ", "").replace("\n", "")
 
 
 def team_mode(app, admin):

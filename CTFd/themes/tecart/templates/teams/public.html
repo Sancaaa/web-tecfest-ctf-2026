@@ -145,7 +145,7 @@
                     <span class="pixel-badge pixel-badge--category">{{ solve.challenge.category }}</span>
                   </td>
                   <td class="text-center">
-                    <span class="pixel-table__score">{{ solve.challenge.value }} EXP</span>
+                    <span class="pixel-table__score">{{ tecart_solve_points(solve) if tecart_solve_points is defined else solve.challenge.value }} EXP</span>
                   </td>
                   <td class="solve-time text-center">
                     <span data-time="{{ solve.date | isoformat }}"></span>
